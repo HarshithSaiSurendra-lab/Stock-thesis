@@ -3332,3 +3332,95 @@ The user asked to verify the cost arithmetic on the exact backtest implementatio
 - B18's _reset_order_rate workaround is now unnecessary in principle but left untouched.
 - Live-only blockers for B20 (user, Nov 29, 2026): live-leg mirroring gap (the entire mirror layer is paper-only) and separate fill attribution (first-leg-wins close). Tracked as B20; they block the live path only, not the paper path.
 - The B18 soak-readiness question is STILL unanswered (the B18 report's widget is pending); the disabled-live-leg zero-submissions precondition is now verified, but soak readiness itself is the user's call. Daily job stays in preview; January criteria frozen; OCO/bracket deferred.
+
+## User decisions — Nov 29, 2026 (five) — provenance, v3, 10-K, challenger, soak checks
+
+The user gave five decisions (18:28 EST) after Milo's decision list.
+Verbatim intent preserved; Milo's verification is in the sub-bullets.
+
+1. **January base: use the original rounds 1/2 comparison.** Provenance
+   VERIFIED Nov 29, 2026: the archived driver `run_real_backtest.py`
+   calls `evaluate_variants` with `rebalance_every=1` and does not pass
+   `min_hold_days` (default 1, in both `evaluate_variants` and
+   `BacktestConfig`); `exp-technical-only-v1.json` meta records
+   `"rebalance_every": 1`. The archived comparison used construction
+   (a): `v4_regime_quality_risk` panel, rebalance 1, min hold 1 — NOT
+   (b). The frozen −4.33%/−8.45% figures ARE (a)'s numbers (verified by
+   exact reproduction in the Nov 27 zero-signal trace). Step 5's
+   candidate rules and the reader's experiment-ID check do not establish
+   the base's construction (the user's correction of Milo's earlier
+   reasoning). Runbook Step 4 amended to (a) + per-leg cost units;
+   Step 5 clarified as candidates-only; the reader's ID check is a
+   file-label requirement, not a construction claim. Commit 8fe1ce0,
+   remote agentic-p0 4b72b75.
+2. **exp-technical-v3 registered** (research-historical):
+   positive-only selection as a separate technical-engine experiment
+   (v2 panel + unconditional `top = top[top > 0]`). January's base
+   UNCHANGED. Reconciliation (verified Nov 29): signal field =
+   composite v2 panel values in `signal_to_weights` (top-5 `nlargest`);
+   predicate = none of the top-5 > 0 (all exactly 0.0 in the observed
+   data); "20" = the 370 SMA-baseline entries restricted to the
+   prev-close-<=SMA50 bucket (design doc line 79); "41" = the same 370
+   with no restriction (20 + 21 above SMA50). Already observed
+   (diagnostic only): v2 train +1.53pp @10bps, holdout −0.43pp @10bps.
+   Train for development; any claim of improvement reserved for
+   genuinely unseen data. Design doc + registry entry written Nov 29
+   (registry 43 -> 45 lines with the challenger); commit pending with
+   the 10-K results.
+3. **exp-filing-delta-10k-only-v1 run STARTED** (subagent,
+   research-historical): train only, existing thresholds, log under
+   its own ID; report distinct issuers + filings; verify the
+   ≥10-sentence minimum on BOTH sides of every comparison; between
+   DROP and promotion = INCONCLUSIVE; parent DROP untouched.
+4. **exp-ml-ranker-fundamentals-v1 registered** (research-historical)
+   as a SEPARATE CHALLENGER: January ranker stays FROZEN. Step 0
+   first: point-in-time coverage audit (trailing as-of; forward P/E &
+   PEG need dated historical analyst estimates — today's estimates
+   cannot reconstruct then-knowledge, excluded if no dated source
+   exists; coverage, missing values, negative-earnings handling
+   documented before training). Evaluation on a separately designated
+   future window. Design doc + registry entry written Nov 29; commit
+   pending with the 10-K results; audit not yet run.
+5. **Soak readiness stays PENDING on two checks.** (a) Zero live
+   adapter calls + zero live intents across paper entries, exits, and
+   restart — build started (subagent, agentic-p0): guard every
+   live-leg adapter invocation on the leg being enabled; the B19
+   guardian test's `live_submit_calls == 4` becomes 0. (b) Read-only
+   IEX quote at the scheduled decision time on a trading day — script
+   `scripts/check_iex_quote_freshness.py` written and tested Nov 29
+   (Sunday: SPY/NVDA quotes stamped Fri Nov 27 18:19/18:00 UTC, age
+   ~53h, verdict stale, runner would skip; SPY ask=0.0 recorded as
+   `non_positive_bid_ask` after a reason-precedence fix); one-time cron
+   `iex-quote-freshness-nov30` set for Mon Nov 30, 2026 16:15 EST.
+   B20's live-account work stays deferred. Daily job stays in preview.
+   Starting a paper soak remains a separate decision after January's
+   review.
+
+## exp-filing-delta-10k-only-v1 — DROP (train only, Nov 29, 2026)
+
+Registered Nov 27, run Nov 29 (subagent, verified by Milo: 19/19 tests
+passed, baseline reproduced exactly, sentence rule verified from the
+delta table). Train 2024-01-02..2026-08-17, $0 spend, 396s.
+
+Coverage: 278 in-scope 10-K, 265 known (128 issuers, 103 event dates),
+84,721 IC events. Sentence rule: 265 pass both sides, 4 fail both, 0
+fail one side only; 0 known filings with <10 sentences on either side.
+Primary (IC change): +0.0084 (paired NW t 1.37; bootstrap 95% CI
+[-0.0054, +0.0241]) — the tilt improves the ranking, CI includes 0.
+Delta-alone IC -0.0238 (t -1.74, 611 days) — the Lazy Prices direction,
+weak. Portfolio @10bps: baseline +53.86% vs experiment +25.53%
+(net diff -28.33pp; -27.93pp @0bps, -28.70pp @20bps). Sharpe 0.909 vs
+0.493; max DD -23.65% vs -25.13%; trades 798 vs 522; turnover
+0.0184 vs 0.0273. Sensitivities: leave-one-out NVDA -> net10 diff
+-52.50pp, IC change +0.0090 (collapse broad-based, not one name);
+delay entry 1d -> net10 diff -30.68pp. Decision: DROP (net diff <= 0
+@10bps). Parent DROP stands. Diagnostic (a) reproduced EXACTLY
+(10-K-only delta IC -0.0219, t -1.59, n=269, 611 days); diagnostic
+(b) (+0.0351, t +1.78, 497 days, 260 filings) did NOT reproduce under
+either construction (10-K-only both-sides -0.0238; all-forms
+both-sides -0.0074) — exact construction not determinable from the
+record; post-hoc motivation only, verdict unaffected. The tilt
+improves the ranking IC but craters the portfolio: the daily rank IC
+and the concentrated top-5 cohort book measure different things.
+Sheet row 222; registry status failed. Research commit local 853a9ff,
+remote 341af07.
