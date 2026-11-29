@@ -306,7 +306,7 @@ def test_e2e_fault_injection_through_main(tmp_path):
     assert len(alerts) == 1 and alerts[0]["resolved"] == 0, alerts
     state1 = _broker_state(fixture)
     assert _order_count(state1) == 1 and state1["submit_calls"] == 1, state1
-    assert state1["live_submit_calls"] == 1, state1
+    assert state1["live_submit_calls"] == 0, state1  # disabled live leg is never invoked
     assert list(state1["orders"].values())[0]["symbol"] == "NVDA", state1
     assert state1["drop_next_response"] is False, "the drop was consumed exactly once"
 
@@ -334,7 +334,7 @@ def test_e2e_fault_injection_through_main(tmp_path):
     assert len(alerts) == 1 and alerts[0]["resolved"] == 0, "alert persists"
     state2 = _broker_state(fixture)
     assert _order_count(state2) == 1 and state2["submit_calls"] == 1, state2
-    assert state2["live_submit_calls"] == 1, "the blocked run never reached the live leg"
+    assert state2["live_submit_calls"] == 0, "the blocked run never reached the live leg"
 
     # --- Run 3: polls exhausted -> lookup returns the original order.
     rc, out = _run_main(home, fixture, ["--mode", "regular", "--broker", "fake"])
@@ -351,7 +351,7 @@ def test_e2e_fault_injection_through_main(tmp_path):
     assert len(alerts) == 1 and alerts[0]["resolved"] == 1, "alert resolved on adoption"
     state3 = _broker_state(fixture)
     assert _order_count(state3) == 1 and state3["submit_calls"] == 1, "still exactly one attempt, one order"
-    assert state3["live_submit_calls"] == 2, state3
+    assert state3["live_submit_calls"] == 0, state3  # disabled live leg is never invoked
     # B17 / Detail 3: the adopted order is UNFILLED, so no trailing
     # stop is attached at entry time — the stop is sized to the
     # FILLED qty (the protective quantity), not the entry qty, and
@@ -409,7 +409,7 @@ def test_exit_goes_through_manager_after_entry(tmp_path):
     assert exit_intent["attempts"] == 1
     state = _broker_state(fixture)
     assert _order_count(state) == 2 and state["submit_calls"] == 2, state
-    assert state["live_submit_calls"] == 2, state
+    assert state["live_submit_calls"] == 0, state  # disabled live leg is never invoked
     # The buy was cancelled by the exit (not left working).
     buy = [o for o in state["orders"].values() if o["side"] == "buy"][0]
     assert buy["status"] == "cancelled" and buy["filled_qty"] == 1.0

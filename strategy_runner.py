@@ -21,7 +21,7 @@ from indicators import build_feature_frame
 from memory import SignalSnapshot, TradeMemory
 from notifier import Notifier, format_daily
 from order_manager import OrderManager, build_intent, compute_inputs_hash
-from reconcile import _open_orders_for_leg, _open_orders_including_done_for_day, reconcile
+from reconcile import _live_leg_enabled, _open_orders_for_leg, _open_orders_including_done_for_day, reconcile
 from sector_map import sector_benchmark_for, sector_benchmarks_for
 from trade_signal import composite_signal, composite_score, trend_quality_score
 from universe import StaleBarsError, fetch_symbol_frame, select_universe
@@ -392,19 +392,36 @@ def _entry_intent_inputs(item: dict, price_for_sizing: float,
     return inputs
 
 
-def _live_leg_enabled(broker) -> bool:
-    """Is the live leg enabled (B17.5)? The real AlpacaLeg exposes
-    cfg.enabled; the fake leg exposes .enabled. A disabled live leg
-    must NEVER get an intent (submitting to it returns None, which
-    would wrongly become UNKNOWN) — the live entry/exit stay the
-    direct no-op calls they are today."""
-    live = getattr(broker, "live", None)
-    if live is None:
-        return False
-    cfg = getattr(live, "cfg", None)
-    if cfg is not None and getattr(cfg, "enabled", None) is not None:
-        return bool(cfg.enabled)
-    return bool(getattr(live, "enabled", False))
+# _live_leg_enabled lives in reconcile.py (imported above) — the one
+# rule for "is the live leg enabled", shared with reconcile(). A
+# disabled live leg must NEVER be invoked: no intent, no adapter
+# call, and the live entry/exit branches are skipped entirely.
+
+
+def _latest_quote(broker, symbol: str) -> Optional[dict]:
+    """The latest quote for `symbol`, paper leg first. The live leg
+    is consulted ONLY when it is enabled — a disabled live leg must
+    never be invoked, not even as a quote fallback when the paper
+    quote is missing. When the live leg is disabled the result is
+    exactly what the paper leg returned (None when the paper quote
+    is missing — the same value the disabled real leg's
+    latest_quote returns, so the "valid quote unavailable" skip
+    behaves identically)."""
+    quote = broker.paper.latest_quote(symbol)
+    if not quote and _live_leg_enabled(broker):
+        quote = broker.live.latest_quote(symbol)
+    return quote
+
+
+def _account_leg_enabled(broker, account: str) -> bool:
+    """Is the leg for `account` callable? The paper leg always is;
+    the live leg only when _live_leg_enabled(broker). The
+    pending-exit / protection paths select a leg by the record's
+    account — a live-account record must never invoke the adapter
+    while the live leg is disabled. No live record can exist then
+    (no live intent is ever created while disabled), but a stale
+    one from an enabled era must not revive the calls either."""
+    return account != "live" or _live_leg_enabled(broker)
 
 
 def _submit_live_via_manager(order: dict, intent: dict, manager: OrderManager, broker) -> Optional[dict]:
@@ -412,8 +429,9 @@ def _submit_live_via_manager(order: dict, intent: dict, manager: OrderManager, b
     the B3 OrderManager (account="live"), inside the guardian's gate
     and breaker — the same exact-once protection the paper leg has
     (B17.5). Called ONLY when the live leg is enabled; while it is
-    disabled the caller uses the direct broker.live.submit no-op
-    instead, and no intent is ever created for a disabled leg.
+    disabled the caller skips the live branch entirely — the live
+    adapter is never invoked and no intent is ever created for a
+    disabled leg.
     Returns the broker-shaped result dict on success, None when no
     broker order exists (REJECTED / BLOCKED), and raises TimeoutError
     when the outcome is UNKNOWN — exactly the paper leg's path.
@@ -777,10 +795,14 @@ def _cancel_entry_orders_for_exit(broker, symbol: str, entry_side: str, *,
     on the paper leg and the live leg, and report how many shares the
     entry holds. Returns (ok, filled_qty, reason); ok False means the
     exit must NOT proceed. The paper leg determines the exit size; the
-    live leg is cancelled the same way (a no-op while disabled) so the
-    behaviour is identical if it is ever enabled."""
+    live leg is cancelled the same way when enabled, and skipped
+    entirely while disabled (a disabled live leg is never invoked —
+    there is no live entry to cancel, since no live order is ever
+    submitted while disabled)."""
     filled = 0.0
     for leg_name in ("paper", "live"):
+        if leg_name == "live" and not _live_leg_enabled(broker):
+            continue
         leg = getattr(broker, leg_name, None)
         if leg is None:
             continue
@@ -940,11 +962,13 @@ def _cancel_trailing_stop_on_leg(leg, symbol, *, trail_stop_id=None, trail_stop_
 def _cancel_trailing_stops_for_exit(broker, symbol, *, trail_stop_id=None, trail_stop_coid=None,
                                     live_trail_stop_id=None, live_trail_stop_coid=None):
     """Cancel the trailing stop for `symbol` on the paper leg AND the
-    live leg (a no-op while the live leg is disabled). Both legs must
-    confirm; a failure on either vetoes the exit (fail-closed).
-    Returns (ok, reason, fills): fills is the confirmed stop fills
-    from both legs (B17.3/B17.4), each tagged with its "account"
-    (B18.3) so the oversell check can split them by leg."""
+    live leg (skipped while the live leg is disabled — a disabled
+    live leg is never invoked; there is no live stop to cancel).
+    Both legs must confirm; a failure on either vetoes the exit
+    (fail-closed). Returns (ok, reason, fills): fills is the
+    confirmed stop fills from both legs (B17.3/B17.4), each tagged
+    with its "account" (B18.3) so the oversell check can split them
+    by leg."""
     fills: list[dict] = []
     if broker.paper is not None:
         ok, reason, leg_fills = _cancel_trailing_stop_on_leg(
@@ -953,7 +977,7 @@ def _cancel_trailing_stops_for_exit(broker, symbol, *, trail_stop_id=None, trail
         if not ok:
             return False, f"paper: {reason}", fills
         fills.extend(leg_fills)
-    if broker.live is not None:
+    if broker.live is not None and _live_leg_enabled(broker):
         ok, reason, leg_fills = _cancel_trailing_stop_on_leg(
             broker.live, symbol, account="live",
             trail_stop_id=live_trail_stop_id,
@@ -1635,7 +1659,10 @@ def _protection_record(broker, manager, state, symbol: str, pending: dict) -> di
     account = str(pending.get("account") or "paper")
     leg = getattr(broker, account, None)
     held = 0.0
-    if leg is not None:
+    # A live-account record never invokes the adapter while the live
+    # leg is disabled (no live record can exist then; a stale one
+    # from an enabled era must not revive the calls either).
+    if leg is not None and _account_leg_enabled(broker, account):
         try:
             held = abs(float(((leg.positions() or {}).get(symbol, {}) or {}).get("qty", 0.0) or 0.0))
         except Exception:
@@ -1643,7 +1670,7 @@ def _protection_record(broker, manager, state, symbol: str, pending: dict) -> di
     exit_pending = float(pending.get("qty") or 0.0) - float(pending.get("filled_qty") or 0.0)
     protected = 0.0
     record = (getattr(state, "open_entries", None) or {}).get(symbol)
-    if record is not None and leg is not None:
+    if record is not None and leg is not None and _account_leg_enabled(broker, account):
         # B18.2: the stop fields are per leg — a live pending exit
         # reads the LIVE stop, not the paper one (which may be a
         # different order entirely). In practice the stop is
@@ -1721,7 +1748,11 @@ def _close_pending_exit_decision(broker, pending: dict, intent: dict,
     exit_price = None
     leg = getattr(broker, account, None) if broker is not None else None
     lookup_fn = getattr(leg, "get_by_client_order_id", None) if leg is not None else None
-    if lookup_fn is not None:
+    # A live-account record never invokes the adapter while the live
+    # leg is disabled: the price stays unfetchable, so the close
+    # records realized_pl NULL (unknown, not 0) + a CRITICAL alert —
+    # the fail-closed B17.3 standard.
+    if lookup_fn is not None and _account_leg_enabled(broker, account):
         try:
             found = lookup_fn(pending.get("exit_intent_id"))
         except Exception:
@@ -1862,7 +1893,9 @@ def _sync_pending_exits(broker, manager, state, guardian, memory=None,
             account = str(pending.get("account") or "paper")
             leg = getattr(broker, account, None)
             held = 0.0
-            if leg is not None:
+            # A live-account record never invokes the adapter while
+            # the live leg is disabled (see _protection_record).
+            if leg is not None and _account_leg_enabled(broker, account):
                 try:
                     held = abs(float(((leg.positions() or {}).get(symbol, {}) or {}).get("qty", 0.0) or 0.0))
                 except Exception:
@@ -2478,7 +2511,11 @@ def run_daily(
     quote_feed = cfg.run.market_data_feed
     quote_entries: list[dict] = []
     safety_ok = guardian.can_trade()
-    if not safety_ok and not broker.live.floor_tripped():
+    # A disabled live leg is never invoked: its floor cannot be
+    # tripped (it never trades), so it reports False — the same
+    # value the disabled real leg's floor_tripped returns.
+    live_floor_tripped = broker.live.floor_tripped() if _live_leg_enabled(broker) else False
+    if not safety_ok and not live_floor_tripped:
         summary = {
             "date": today,
             "status": "halted",
@@ -2761,7 +2798,7 @@ def run_daily(
         # a reason and a null spread, never silently dropped. The
         # snapshot feeds nothing: no gate, ranking, sizing, skip, or
         # order-type decision reads it (see _quote_snapshot).
-        raw_quote = broker.paper.latest_quote(symbol) or broker.live.latest_quote(symbol)
+        raw_quote = _latest_quote(broker, symbol)
         quote_entries.append(_quote_entry(
             symbol, raw_quote, quote_feed,
             max_quote_age_seconds=cfg.risk.max_quote_age_seconds))
@@ -2847,11 +2884,16 @@ def run_daily(
     selected = candidates[: cfg.sizing.target_n_positions]
 
     paper_equity = broker.paper.equity()
-    live_equity = broker.live.equity()
+    # A disabled live leg is never invoked: its equity is None (the
+    # same value the disabled real leg's equity() returns when it is
+    # not 0.0 — both are falsy, so account_equity is unchanged) and
+    # its positions are {} (the same value its positions() returns),
+    # so account_equity and blocked_symbols behave exactly as today.
+    live_equity = broker.live.equity() if _live_leg_enabled(broker) else None
     account_equity = paper_equity or live_equity or cfg.paper.starting_capital
     equity = _strategy_equity(cfg, account_equity)
     paper_positions = broker.paper.positions()
-    live_positions = broker.live.positions()
+    live_positions = broker.live.positions() if _live_leg_enabled(broker) else {}
     strategy_symbols = _strategy_owned_symbols(state)
     existing_strategy_notional = _positions_notional(paper_positions, strategy_symbols)
     # B15: reserve budget for open buy orders (paper leg). A filled
@@ -3034,8 +3076,12 @@ def run_daily(
             paper_result = guardian.submit(order, broker.paper.submit)
         live_result = None
         live_intent = None
-        if not broker.live.floor_tripped():
-            if manager is not None and _live_leg_enabled(broker):
+        # A disabled live leg is NEVER invoked — the branch is
+        # skipped entirely (no submit, no floor check, no intent).
+        # Only an enabled live leg reaches the floor check and the
+        # manager / direct branches below.
+        if _live_leg_enabled(broker) and not broker.live.floor_tripped():
+            if manager is not None:
                 # B17.5: the live leg is enabled — route the live
                 # entry through the OrderManager (account="live",
                 # with the live leg's lookup), the same exact-once
@@ -3051,25 +3097,12 @@ def run_daily(
                     order,
                     lambda o, _intent=live_intent: _submit_live_via_manager(o, _intent, manager, broker),
                 )
-            elif _live_leg_enabled(broker):
+            else:
                 # Live leg enabled but no manager (a direct run_daily
                 # call without one; dry-run never reaches here): a
                 # real order, so it still goes through the guardian
                 # and counts like any submission.
                 live_result = guardian.submit(order, broker.live.submit)
-            else:
-                # B19: disabled live leg — NEVER through
-                # guardian.submit. The direct no-op call records the
-                # invocation at the broker and places nothing, but
-                # routing it through the guardian counted a phantom
-                # order toward orders_today and the 5/min rate
-                # ceiling. A restart or several legitimate paper
-                # orders in one run can already trip that ceiling
-                # without phantom submissions consuming it.
-                # live_result stays None, exactly as before; the
-                # return is discarded — a disabled leg places nothing,
-                # and nothing downstream may treat it as a fill.
-                broker.live.submit(order)
 
         if paper_result is not None:
             paper_fill = _entry_price_from_result(paper_result, price_for_sizing, quote, side)
@@ -3215,7 +3248,7 @@ def run_daily(
             })
             log.info("skipping exit for %s: trailing-stop state unknown", symbol)
             continue
-        quote = _quote_with_spread_pct(broker.paper.latest_quote(symbol) or broker.live.latest_quote(symbol))
+        quote = _quote_with_spread_pct(_latest_quote(broker, symbol))
         exit_side = "sell" if record.get("side") == "buy" else "buy"
         entry_qty = record.get("qty", 0)
         if entry_qty <= 0:
@@ -3459,14 +3492,14 @@ def run_daily(
                     manager.record_alert(
                         exit_intent_id, "paper", symbol, _oversell["note"])
             # B17.5: the live exit through the OrderManager when the
-            # live leg is enabled (account="live"); while it is
-            # disabled, the direct no-op call (no intent is created
-            # for a disabled leg, and — B19 — it never goes through
-            # guardian.submit, so it consumes no guardian accounting).
+            # live leg is enabled (account="live"). While it is
+            # disabled, the live branch is skipped entirely — the
+            # live adapter is never invoked and no live intent is
+            # created for a disabled leg.
             live_result = None
             live_exit_intent_id = None
-            if not broker.live.floor_tripped():
-                if manager is not None and _live_leg_enabled(broker):
+            if _live_leg_enabled(broker) and not broker.live.floor_tripped():
+                if manager is not None:
                     live_exit_inputs = dict(exit_inputs)
                     live_exit_intent = _live_intent(exit_order, live_exit_inputs, today, account="live")
                     live_exit_intent_id = live_exit_intent["intent_id"]
@@ -3503,16 +3536,10 @@ def run_daily(
                                 "stop_fill_price": live_stop_price,
                                 "stop_pl": live_stop_pl,
                             }
-                elif _live_leg_enabled(broker):
+                else:
                     # Live leg enabled but no manager: a real exit,
                     # still through the guardian so it counts.
                     guardian.submit(exit_order, broker.live.submit)
-                else:
-                    # B19: disabled live leg — never through
-                    # guardian.submit (see the entry loop). The no-op
-                    # records the invocation at the broker and places
-                    # nothing; its return is discarded.
-                    broker.live.submit(exit_order)
             # B18.3: live-leg oversell detection after the live exit
             # submits — the same detection-not-prevention check as
             # the paper leg, against the LIVE stop (by order id) and

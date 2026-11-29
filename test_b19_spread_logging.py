@@ -49,6 +49,7 @@ B19 code.
 from __future__ import annotations
 
 import json
+import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -348,21 +349,24 @@ def test_e2e_regime_blocked_quote_snapshot(tmp_path):
 
 def test_e2e_disabled_live_leg_consumes_zero_guardian_submissions(tmp_path):
     """A disabled live leg must consume ZERO guardian submissions
-    (B19, from Milo's B18 verification): the exit/entry loops used to
+    (B19, from Milo's B18 verification) AND must never be invoked at
+    all (the zero-invocation rule): the entry/exit loops used to
     route the disabled leg's no-op submit through guardian.submit,
     which counted a phantom order toward orders_today and the 5/min
     rate ceiling — a restart or several legitimate paper orders in
-    one run could trip it. The no-op still goes to the broker (the
-    invocation is recorded there), but never through the guardian.
+    one run could trip it. Now the live branch is skipped entirely
+    while disabled: no submit, no quote, no positions, no equity, no
+    lookup, no cancel, no stop — the live adapter records zero calls
+    (live_calls == {}) and zero intents, and the guardian counts
+    exactly the paper submissions.
 
     Run 1 submits 2 paper orders (NVDA + AMD). A simulated restart
     with fresh market data (a second run, fresh process; the fixture
     cycles flip so AAPL + MSFT now qualify while NVDA/AMD stay open
     and unfilled) submits 2 more paper orders. The guardian must
     therefore count exactly the 4 paper submissions (2 + 2) and
-    nothing else, while the broker records 4 live-leg invocations.
-    Had the disabled live leg still gone through guardian.submit,
-    orders_today would be 8, not 4.
+    nothing else. Had the disabled live leg still gone through
+    guardian.submit, orders_today would be 8, not 4.
     """
     _guard_timing()
     home = tmp_path / "home"
@@ -384,7 +388,8 @@ def test_e2e_disabled_live_leg_consumes_zero_guardian_submissions(tmp_path):
     assert g1["halted"] is False, g1
     b1 = _broker_state(fixture)
     assert _order_count(b1) == 2 and b1["submit_calls"] == 2, b1
-    assert b1["live_submit_calls"] == 2, b1  # live leg WAS invoked...
+    assert b1["live_submit_calls"] == 0, b1  # the live leg is never invoked
+    assert b1.get("live_calls", {}) == {}, b1  # zero live adapter calls of any kind
 
     # --- Simulated restart (fresh process, fresh market data).
     _write_fixture(fixture, quoted_spread_bps=10.0, cycles={
@@ -403,7 +408,113 @@ def test_e2e_disabled_live_leg_consumes_zero_guardian_submissions(tmp_path):
     b2 = _broker_state(fixture)
     assert _order_count(b2) == 4, b2  # 2 entries + 2 fresh entries
     assert b2["submit_calls"] == 4, b2
-    assert b2["live_submit_calls"] == 4, b2  # ...invoked 4 times, 0 counted
+    assert b2["live_submit_calls"] == 0, b2  # still never invoked, across the restart
+    assert b2.get("live_calls", {}) == {}, b2  # zero live adapter calls of any kind
+
+
+def _live_intent_count(home: Path) -> int:
+    """Intents recorded for the live account — zero while the live
+    leg is disabled (no live intent is ever created)."""
+    with sqlite3.connect(home / "order_intents.db") as conn:
+        return int(conn.execute(
+            "SELECT COUNT(*) FROM intents WHERE account = 'live'"
+        ).fetchone()[0])
+
+
+def _intent_accounts(home: Path) -> set[str]:
+    with sqlite3.connect(home / "order_intents.db") as conn:
+        return {str(r[0]) for r in conn.execute(
+            "SELECT DISTINCT account FROM intents")}
+
+
+def test_e2e_disabled_live_leg_zero_calls_zero_intents_entries_exits_restart(tmp_path):
+    """Zero live adapter calls AND zero live intents across paper
+    entries, paper exits, and a restart — the first check of the
+    user's decision 5 (Nov 29, 2026).
+
+    Run 1 submits 2 paper entries (NVDA + AMD). Both fill fully.
+    Run 2 (fresh process, cycles flipped so NVDA/AMD lose their
+    signal) submits 2 paper exits (the filled qty only). Run 3
+    (fresh process, same flipped fixture — a restart with open paper
+    positions: the exits accepted but unfilled) submits nothing.
+    Across all three runs the live leg must record zero adapter calls
+    of any kind (live_calls == {} — no submit, quote, positions,
+    equity, lookup, cancel, or stop), zero live submits, zero live
+    intents, and the guardian must count exactly the 4 paper
+    submissions (2 entries + 2 exits), never halted.
+    """
+    _guard_timing()
+    home = tmp_path / "home"
+    fixture = tmp_path / "fixture"
+    home.mkdir(parents=True)
+    up = (0.016, 0.016, -0.016)
+    down = (-0.016, -0.016, 0.016)
+    _write_fixture(fixture, quoted_spread_bps=10.0)
+
+    # --- Run 1: 2 paper entries.
+    rc, out = _run_main(home, fixture, ["--mode", "regular", "--broker", "fake"],
+                        exit_on_signal_loss=1)
+    assert rc == 0, out
+    log1 = _latest_decision_log(home)
+    assert log1["status"] == "ok", out
+    assert sorted(o["symbol"] for o in log1["orders"]) == ["AMD", "NVDA"], log1
+    b1 = _broker_state(fixture)
+    assert _order_count(b1) == 2 and b1["submit_calls"] == 2, b1
+    assert b1["live_submit_calls"] == 0, b1
+    assert b1.get("live_calls", {}) == {}, b1
+    assert _live_intent_count(home) == 0
+    assert _intent_accounts(home) == {"paper"}
+    g1 = _read_guardian_state(home)
+    assert g1["orders_today"] == 2 and g1["halted"] is False, g1
+
+    # Fill both entries fully (the exits sell the filled qty only).
+    from fake_dual_broker import FileBackedFakeBroker
+    store = FileBackedFakeBroker(fixture)
+    for order in b1["orders"].values():
+        store.fill(order["client_order_id"], f"fill-{order['symbol']}",
+                   float(order["qty"]), float(order["limit_price"]))
+
+    # --- Run 2 (fresh process): NVDA/AMD lose their signal -> exits.
+    _write_fixture(fixture, quoted_spread_bps=10.0, cycles={
+        "NVDA": down, "AMD": down, "AAPL": down, "MSFT": down,
+    })
+    rc, out = _run_main(home, fixture, ["--mode", "regular", "--broker", "fake"],
+                        exit_on_signal_loss=1)
+    assert rc == 0, out
+    log2 = _latest_decision_log(home)
+    assert log2["status"] == "ok", out
+    assert log2["orders"] == [], "no new entry while exiting"
+    b2 = _broker_state(fixture)
+    assert _order_count(b2) == 4 and b2["submit_calls"] == 4, b2
+    assert b2["live_submit_calls"] == 0, b2
+    assert b2.get("live_calls", {}) == {}, b2
+    assert _live_intent_count(home) == 0
+    assert _intent_accounts(home) == {"paper"}
+    g2 = _read_guardian_state(home)
+    assert g2["orders_today"] == 4 and g2["halted"] is False, g2
+    # The exits are the 2 new orders, selling the filled qty only.
+    sells = [o for o in b2["orders"].values() if o["side"] == "sell"]
+    assert len(sells) == 2, b2
+    buys = {o["symbol"]: float(o["qty"])
+            for o in b2["orders"].values() if o["side"] == "buy"}
+    assert {o["symbol"]: float(o["qty"]) for o in sells} == buys, b2
+
+    # --- Run 3 (fresh process): restart with open paper positions
+    # (exits accepted but unfilled) — submits nothing.
+    rc, out = _run_main(home, fixture, ["--mode", "regular", "--broker", "fake"],
+                        exit_on_signal_loss=1)
+    assert rc == 0, out
+    log3 = _latest_decision_log(home)
+    assert log3["status"] == "ok", out
+    assert log3["orders"] == [], "restart submits nothing"
+    b3 = _broker_state(fixture)
+    assert _order_count(b3) == 4 and b3["submit_calls"] == 4, b3
+    assert b3["live_submit_calls"] == 0, b3
+    assert b3.get("live_calls", {}) == {}, b3
+    assert _live_intent_count(home) == 0
+    assert _intent_accounts(home) == {"paper"}
+    g3 = _read_guardian_state(home)
+    assert g3["orders_today"] == 4 and g3["halted"] is False, g3
 
 
 # ---------------------------------------------------------------- log-only proof

@@ -805,21 +805,39 @@ class DualBroker:
         Path(self.cfg.state_path).write_text(json.dumps(self.state, indent=2))
 
     def status(self) -> dict:
+        # A disabled live leg is never invoked: report its disabled
+        # values (the same values its methods return — equity None,
+        # can_trade False, market_open None, floor_tripped False, no
+        # positions) without calling them.
+        if self.live.cfg.enabled:
+            live_status = {
+                "equity": self.live.equity(),
+                "can_trade": self.live.can_trade(),
+                "market_open": self.live.is_market_open(),
+                "floor_tripped": self.live.floor_tripped(),
+                "positions": len(self.live.positions()),
+            }
+        else:
+            live_status = {
+                "equity": None,
+                "can_trade": False,
+                "market_open": None,
+                "floor_tripped": False,
+                "positions": 0,
+            }
         return {
             "paper": {"equity": self.paper.equity(),
                       "can_trade": self.paper.can_trade(),
                       "market_open": self.paper.is_market_open(),
                       "positions": len(self.paper.positions())},
-            "live": {"equity": self.live.equity(),
-                     "can_trade": self.live.can_trade(),
-                     "market_open": self.live.is_market_open(),
-                     "floor_tripped": self.live.floor_tripped(),
-                     "positions": len(self.live.positions())},
+            "live": live_status,
         }
 
     def is_market_open(self) -> bool:
         paper_open = self.paper.is_market_open()
-        live_open = self.live.is_market_open()
+        # A disabled live leg is never invoked (its is_market_open
+        # returns None, which is falsy — the same result).
+        live_open = self.live.is_market_open() if self.live.cfg.enabled else None
         return bool(paper_open or live_open)
 
 

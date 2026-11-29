@@ -12,7 +12,7 @@ from data_clock import DataClock
 from guardian import Guardian, GuardianConfig, TelegramAlerter
 from memory import TradeMemory
 from session_router import run_routed
-from strategy_runner import _strategy_equity
+from strategy_runner import _live_leg_enabled, _strategy_equity
 
 
 def build_components(cfg: TradingConfig, broker_name: str = "alpaca"):
@@ -52,7 +52,12 @@ def build_components(cfg: TradingConfig, broker_name: str = "alpaca"):
     broker.live.data_clock = clock
 
     def guarded_account() -> dict:
-        account_equity = broker.paper.equity() or broker.live.equity() or cfg.sizing.strategy_capital
+        # A disabled live leg is never invoked: its equity is None
+        # (the same falsy value the disabled real leg's equity()
+        # returns when it is not 0.0), so the account equity is
+        # exactly what the paper leg reports.
+        live_equity = broker.live.equity() if _live_leg_enabled(broker) else None
+        account_equity = broker.paper.equity() or live_equity or cfg.sizing.strategy_capital
         return {"equity": _strategy_equity(cfg, account_equity)}
 
     guardian = Guardian(

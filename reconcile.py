@@ -28,6 +28,49 @@ def _positions_for_leg(leg) -> dict:
         return {}
 
 
+def _live_leg_enabled(broker) -> bool:
+    """Is the live leg enabled? The real AlpacaLeg exposes
+    cfg.enabled; the fake leg exposes .enabled. A disabled live leg
+    must NEVER be invoked — no intent is created for it and no
+    adapter method is called on it (no submit, no quote, no
+    positions, no equity, no lookup, no cancel, no stop); the live
+    entry/exit branches are skipped entirely. (B17.5 introduced
+    this check for intents; the zero-invocation rule extends it to
+    every call. Moved here from strategy_runner so reconcile() —
+    which strategy_runner already imports — shares the one rule
+    instead of duplicating it.)"""
+    live = getattr(broker, "live", None)
+    if live is None:
+        return False
+    cfg = getattr(live, "cfg", None)
+    if cfg is not None and getattr(cfg, "enabled", None) is not None:
+        return bool(cfg.enabled)
+    return bool(getattr(live, "enabled", False))
+
+
+def _live_leg_disabled(broker) -> bool:
+    """True only when the live leg POSITIVELY reports disabled.
+
+    Unlike _live_leg_enabled (false when the flag is absent), this
+    is false when the leg reports no enabled flag at all — a leg
+    that does not say it is disabled is reconciled as today (a
+    missed position is worse than an extra read). reconcile() uses
+    this: its unit-test stub legs carry no flag, while the live leg
+    of the real/fake broker always carries one, so only a genuinely
+    disabled live leg is skipped — with no adapter call at all, and
+    actual["live"] = {} (the expected live positions are empty too:
+    no live order is ever submitted while disabled)."""
+    live = getattr(broker, "live", None)
+    if live is None:
+        return True
+    cfg = getattr(live, "cfg", None)
+    if cfg is not None and getattr(cfg, "enabled", None) is not None:
+        return not bool(cfg.enabled)
+    if hasattr(live, "enabled"):
+        return not bool(live.enabled)
+    return False
+
+
 def _open_orders_for_leg(leg) -> list[dict]:
     """Open orders for a leg, [] if the leg does not expose them.
     A leg without open_orders() (older adapters) behaves as before:
@@ -190,6 +233,15 @@ def reconcile(broker, memory, cfg: TradingConfig, guardian=None, manager=None) -
     expected = state.get("expected_positions", {})
     actual = {}
     for leg_name in ("paper", "live"):
+        if leg_name == "live" and _live_leg_disabled(broker):
+            # Disabled live leg: no positions, no open orders, no
+            # intents — and no adapter call at all (no positions(),
+            # no open_orders(), no lookup). The expected live
+            # positions are empty too (no live order is ever
+            # submitted while disabled), so an empty actual is the
+            # honest record, not a shortcut.
+            actual[leg_name] = {}
+            continue
         leg = getattr(broker, leg_name)
         # The DONE_FOR_DAY quantities come from the intent store; the
         # lookup for each leg is that leg's own (the intents are

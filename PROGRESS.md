@@ -3424,3 +3424,43 @@ improves the ranking IC but craters the portfolio: the daily rank IC
 and the concentrated top-5 cohort book measure different things.
 Sheet row 222; registry status failed. Research commit local 853a9ff,
 remote 341af07.
+
+## B19a — zero live adapter calls + zero live intents (decision 5a, Nov 29, 2026)
+
+Decision 5(a) PROVEN in simulation (fake broker, live disabled). The
+B19 direct-submit no-op branches are deleted: when the live leg is
+disabled the live entry/exit branches are skipped entirely — no
+submit, quote, positions, equity, lookup, cancel, or stop. One shared
+rule, `_live_leg_enabled` (reconcile.py, positively enabled), plus
+`_live_leg_disabled` for reconcile() (positively disabled — a flag-less
+stub leg is still reconciled; production legs always carry the flag).
+Guards: `_latest_quote` (paper first, live only if enabled) at both
+quote sites; `_account_leg_enabled` on the pending-exit/protection
+paths (a stale live record fails closed to realized_pl NULL +
+CRITICAL alert); safety floor, equity/positions, entry + exit loops,
+`_cancel_entry_orders_for_exit`, `_cancel_trailing_stops_for_exit`;
+`DualBroker.status()`/`is_market_open()` (real + fake) report the
+disabled values without invoking the leg; `main.py guarded_account()`
+reads live equity only if enabled. Fake broker: persistent `live_calls`
+counter (method -> count, noted BEFORE the enabled check in all 12
+FakeLeg methods); a disabled submit still refuses + records
+(defense-in-depth). NEW e2e test
+`test_e2e_disabled_live_leg_zero_calls_zero_intents_entries_exits_restart`:
+Run 1 = 2 paper entries (NVDA+AMD, both fill); Run 2 (fresh process,
+cycles flipped) = 2 paper exits at the filled qty; Run 3 (fresh
+process, exits unfilled) = nothing submitted. Across all three:
+`live_calls == {}`, `live_submit_calls == 0`, zero live intents, all
+intents account == "paper", guardian orders_today 2 -> 4, halted
+False. B19 guardian test updated live_submit_calls 2/4 -> 0/0 (+
+`live_calls == {}`); B13 fault-injection/exit assertions 1/1/2/2 ->
+0. Full suite 431 passed, 0 failed, 0 skipped (Milo's run, 344.20s;
+agent's run 290.93s, same count). Live-enabled path unchanged (all
+B17.5 live-enabled e2e tests pass). REMAINING: after_hours.py still
+calls the live leg (floor/quote/equity/positions/submit, lines 152,
+223, 371-377, 465-466) — reachable only via --mode after-hours/auto;
+the daily cron runs --mode regular, so it is out of this build's
+scope (noted, not fixed). The B18 `_reset_order_rate` workaround is
+now unnecessary in principle but left untouched (harmless no-op).
+Decision 5(a) PROVEN; soak readiness still needs check (b) — the
+Monday Nov 30 16:15 ET IEX quote capture. Sheet row 223; registry
+`B19a-zero-live-adapter-calls` (passed).

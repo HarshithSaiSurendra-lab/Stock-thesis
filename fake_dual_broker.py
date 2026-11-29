@@ -15,9 +15,11 @@ It lets `main.py --broker fake` drive the REAL live-loop code
   accepted order entirely.
 
 The paper leg submits to the persistent fake broker; the live leg is
-disabled (mirroring production with ALLOW_LIVE=0: its submit is
-called by the loop but refuses and records the call — it never
-places an order). No network, no .env keys, no Alpaca client.
+disabled (mirroring production with ALLOW_LIVE=0: the loop never
+invokes it at all — no submit, no quote, no positions, no equity, no
+lookup, no cancel, no stop — and its submit still refuses and records
+the call if anything ever does invoke it, so a stray call is visible,
+not silent). No network, no .env keys, no Alpaca client.
 
 Fixture dir layout (built by the test, read here):
   bars.json           {symbol: {"index": [...], "open": [...], "high": [...],
@@ -159,6 +161,12 @@ class FileBackedFakeBroker:
         )
         self.submit_calls = 0
         self.live_submit_calls = 0
+        # live_calls: every method call on the LIVE leg, by method
+        # name — the zero-invocation proof. A disabled live leg's
+        # honest value is an empty dict; any entry is a stray call
+        # made visible. (The paper leg is not counted: its calls are
+        # the run itself.)
+        self.live_calls: dict[str, int] = {}
         self.trail_calls: list[dict] = []
         self._load()
 
@@ -199,6 +207,8 @@ class FileBackedFakeBroker:
         broker._hidden_stop_coids = set()
         self.submit_calls = int(state.get("submit_calls", 0))
         self.live_submit_calls = int(state.get("live_submit_calls", 0))
+        self.live_calls = {str(k): int(v)
+                           for k, v in state.get("live_calls", {}).items()}
         self.trail_calls = list(state.get("trail_calls", []))
 
     def _save(self) -> None:
@@ -210,6 +220,7 @@ class FileBackedFakeBroker:
             "drop_next_response": bool(broker.drop_next_response),
             "submit_calls": self.submit_calls,
             "live_submit_calls": self.live_submit_calls,
+            "live_calls": dict(self.live_calls),
             "trail_calls": list(self.trail_calls),
             "stops": {k: dict(v) for k, v in broker._stops.items()},
             "trail_seq": broker._trail_seq,
@@ -377,16 +388,24 @@ class FileBackedFakeBroker:
 
 class FakeLeg:
     """One account leg. The paper leg trades on the persistent fake
-    broker; the live leg is disabled (ALLOW_LIVE=0 posture): submit is
-    called by the loop but refuses and only records the call.
+    broker; the live leg is disabled (ALLOW_LIVE=0 posture): the loop
+    never invokes it at all, and its submit still refuses and only
+    records the call if anything ever does invoke it — so a stray
+    call is visible, not silent.
+
+    Every method on the LIVE leg records itself in the store's
+    `live_calls` counter (method -> count), persisted in
+    broker_state.json (or broker_state_live.json when the live leg
+    is enabled). A disabled live leg's honest value is an empty
+    dict: zero calls, zero intents.
 
     B17.5: the live leg can be ENABLED for a test (broker_config.json
     {"live_enabled": true}) — then it trades on its OWN store
     (broker_state_live.json, a separate account) and the gates below
     use `self.enabled`, not the mode. The default (live disabled)
-    behaves exactly as before: the live leg shares the paper store
-    only so its refused submit calls are recorded there (the B13
-    live_submit_calls assertions read them from broker_state.json).
+    shares the paper store, so a refused submit — if one ever
+    happened — would be recorded there (the B13 live_submit_calls
+    assertions read them from broker_state.json).
     """
 
     def __init__(self, mode: str, store: FileBackedFakeBroker, data_client: FakeDataClient,
@@ -401,13 +420,30 @@ class FakeLeg:
         # otherwise (a test-only live-enabled configuration).
         self.enabled = (mode == "paper") if enabled is None else bool(enabled)
 
+    def _note(self, method: str) -> None:
+        """Record a call on the LIVE leg, persisted in the store.
+
+        Only the live leg is counted (the paper leg is not: its
+        calls are the run itself). The note goes FIRST in every
+        method — before the enabled check — so a call that hits the
+        disabled early-return is still counted: an invocation is an
+        invocation even when it returns the disabled value. (submit
+        calls can_trade() internally, so one disabled submit records
+        two counts; the assertion is on the total being zero.)"""
+        if self.mode == "live":
+            calls = self._store.live_calls
+            calls[method] = int(calls.get(method, 0)) + 1
+            self._store.save()
+
     # -- account state ----------------------------------------------------
     def equity(self) -> Optional[float]:
+        self._note("equity")
         if self.enabled:
             return self._store.paper_equity
         return 0.0
 
     def positions(self) -> dict:
+        self._note("positions")
         if not self.enabled:
             return {}
         # Filled holdings ONLY, like the real Alpaca leg (GET
@@ -449,6 +485,7 @@ class FakeLeg:
         """Open orders for this leg (the unfilled part of each). The
         fake broker never fills on its own, so every submitted order
         is open until cancelled/rejected or filled via fill()."""
+        self._note("open_orders")
         if not self.enabled:
             return []
         out = []
@@ -486,16 +523,20 @@ class FakeLeg:
         return out
 
     def is_market_open(self) -> Optional[bool]:
+        self._note("is_market_open")
         return True
 
     def floor_tripped(self) -> bool:
+        self._note("floor_tripped")
         return False
 
     def can_trade(self) -> bool:
+        self._note("can_trade")
         return self.enabled
 
     # -- market data --------------------------------------------------------
     def latest_quote(self, symbol: str) -> Optional[dict]:
+        self._note("latest_quote")
         if self.data is None:
             return None
         try:
@@ -522,23 +563,26 @@ class FakeLeg:
         uses (B17.1): the broker's own records for the account. Unlike
         open_orders(), this includes filled/cancelled/expired orders.
         A disabled leg has no history (it never submits)."""
+        self._note("list_orders")
         if not self.enabled:
             return []
         return self._store.list_all_orders()
 
     # -- orders ---------------------------------------------------------------
     def submit(self, order: dict) -> Optional[dict]:
+        self._note("submit")
         if not self.can_trade():
             # Disabled leg: refuse without placing anything. The call
-            # is still recorded — the test asserts the live leg was
-            # invoked (the loop calls it, as in production) but placed
-            # zero orders.
+            # is still recorded (live_calls + live_submit_calls) —
+            # the loop never makes it, so any entry here is a stray
+            # call made visible, not silent.
             self._store.live_submit_calls += 1
             self._store.save()
             return None
         return self._store.submit(order)
 
     def get_by_client_order_id(self, client_order_id: str) -> Optional[dict]:
+        self._note("get_by_client_order_id")
         if not self.enabled:
             return None
         return self._store.get_by_client_order_id(client_order_id)
@@ -553,6 +597,7 @@ class FakeLeg:
         Trailing stops are cancellable the same way (by id or
         client_order_id) — the exit cancels the stop before selling.
         """
+        self._note("cancel_order")
         if not self.enabled:
             return None
         target = None
@@ -592,6 +637,7 @@ class FakeLeg:
         B17: the deterministic client_order_id ("<entry intent
         id>-trail") is passed through, so the stop can be looked up
         BY ORDER ID."""
+        self._note("attach_trailing_stop")
         if not self.enabled:
             return None
         stop = self._store.attach_trailing_stop(symbol, qty, trail_pct,
@@ -627,8 +673,9 @@ class FakeDualBroker:
         # (broker_config.json {"live_enabled": true}) gives the live
         # leg its OWN store (broker_state_live.json — a separate
         # account, as in production). When the live leg is disabled
-        # (the default), it shares the paper store, so its refused
-        # submit calls are recorded there (the B13 live_submit_calls
+        # (the default), it shares the paper store — the loop never
+        # invokes it, but a refused submit, if one ever happened,
+        # would be recorded there (the B13 live_submit_calls
         # assertions read them from broker_state.json).
         config = _load_json(fixture_dir / "broker_config.json", {})
         live_enabled = bool(config.get("live_enabled", False))
@@ -650,6 +697,27 @@ class FakeDualBroker:
         self._store.save()
 
     def status(self) -> dict:
+        # A disabled live leg is never invoked (the live_calls
+        # counter proves it): report its disabled values (the same
+        # values its methods return — equity 0.0, can_trade False,
+        # market_open True, floor_tripped False, no positions)
+        # without calling them.
+        if self.live.enabled:
+            live_status = {
+                "equity": self.live.equity(),
+                "can_trade": self.live.can_trade(),
+                "market_open": True,
+                "floor_tripped": self.live.floor_tripped(),
+                "positions": len(self.live.positions()),
+            }
+        else:
+            live_status = {
+                "equity": 0.0,
+                "can_trade": False,
+                "market_open": True,
+                "floor_tripped": False,
+                "positions": 0,
+            }
         return {
             "paper": {
                 "equity": self.paper.equity(),
@@ -657,11 +725,5 @@ class FakeDualBroker:
                 "market_open": True,
                 "positions": len(self.paper.positions()),
             },
-            "live": {
-                "equity": self.live.equity(),
-                "can_trade": self.live.can_trade(),
-                "market_open": True,
-                "floor_tripped": self.live.floor_tripped(),
-                "positions": len(self.live.positions()),
-            },
+            "live": live_status,
         }
