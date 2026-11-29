@@ -15,6 +15,7 @@ import pandas as pd
 from broker_alpaca import decide_order_type
 from config import TradingConfig
 from execution_journal import ExecutionJournal
+from execution_quality import quote_age_seconds
 from filters import downside_ok, market_regime, volatility_scale
 from indicators import build_feature_frame
 from memory import SignalSnapshot, TradeMemory
@@ -116,6 +117,161 @@ def _quote_with_spread_pct(quote: Optional[dict]) -> Optional[dict]:
     if "spread_pct" not in out and mid > 0:
         out["spread_pct"] = float(out.get("spread", 0.0)) / mid
     return out
+
+
+# B19: decision-time quote snapshot — LOG-ONLY. The selection loop
+# records the bid/ask it already fetched for each symbol reaching the
+# quote check — the EXACT quote the decision consumed, no second fetch
+# — so a future gate can tell a cost failure (wide quoted spreads at
+# decision time) from a signal failure (no qualifying symbols).
+# NOTHING in this repo reads the block these helpers produce: no gate,
+# ranking, sizing, skip, or order-type decision consults it — the grep
+# evidence is in test_b19_spread_logging.py. The exit loop's quotes
+# are NOT snapshotted: the block covers selection only, one fetch per
+# symbol, reused from the existing latest_quote call.
+#
+# TERMINOLOGY (user, Nov 29, 2026): the measurement is
+# quoted_spread_bps on quote_feed "iex" by default. That name is
+# deliberate: this quote comes from the IEX feed only — it is not a
+# consolidated quote across venues, and must never be labelled as
+# one.
+def _quoted_spread_bps(bid: float, ask: float) -> Optional[float]:
+    """Quoted spread in basis points of the midpoint:
+    10,000 x (ask - bid) / midpoint.
+
+    Returns None when the midpoint is not positive — a zero or
+    non-positive bid/ask makes the ratio meaningless, and the caller
+    records that quote as unusable instead of inventing a number.
+    """
+    mid = (bid + ask) / 2.0
+    if mid <= 0:
+        return None
+    return (ask - bid) / mid * 10000.0
+
+
+def _quote_entry(symbol: str, raw_quote: Optional[dict], quote_feed: str,
+                 *, now: Optional[datetime] = None,
+                 max_quote_age_seconds: int = 120) -> dict:
+    """One per-symbol quote record from the RAW quote the selection
+    loop fetched (B19).
+
+    Fields — nothing else per symbol except "reason" when applicable:
+      {"symbol", "bid", "ask", "quote_feed", "quote_timestamp",
+       "decision_timestamp", "quoted_spread_bps"}.
+    Prices are rounded to 6dp; quoted_spread_bps is computed FROM the
+    rounded bid/ask so the entry is exactly self-consistent, and a
+    symmetric fixture spread still reads exactly (a 4dp price rounding
+    would let the bps drift ~0.006 off the true value).
+    "decision_timestamp" is when this quote was consumed — the entry
+    is built at the fetch site, so now IS the decision time for this
+    symbol. "quote_timestamp" is the feed timestamp carried by the
+    quote itself. "now" is injectable for tests; production passes
+    None and the entry stamps the real fetch time.
+
+    Reasons (the entry's "reason" field is the ONLY unusable marker —
+    there is no separate "invalid" flag). A reasoned entry keeps its
+    bid/ask as fetched, but its usable spread is null — the spread was
+    NOT usable for the decision, so it is recorded as null, never as
+    a computed number from a bad quote. Precedence is structural
+    validity first, then freshness:
+    - "quote_unavailable": no quote was returned (None).
+    - "quote_malformed": the quote is not a dict.
+    - "missing_bid_ask": a side is missing or not a number.
+    - "non_positive_bid_ask": bid <= 0 or ask <= 0 (the ratio is
+      meaningless, not zero).
+    - "crossed": ask < bid — recorded as-is, spread null.
+    - "quote_timestamp_unavailable": the quote carries no parseable
+      feed timestamp, so freshness cannot be verified; downside_ok
+      fails closed on this, and so does the snapshot.
+    - "quote_stale": the feed timestamp is older than
+      max_quote_age_seconds — the SAME rule downside_ok uses
+      (quote_age_seconds vs the cap), so the snapshot and the decision
+      agree on what counts as stale.
+    A valid LOCKED quote (bid == ask) is not an error: its spread is
+    0.0, not null, and it carries no reason.
+
+    The "quote_feed" is cfg.run.market_data_feed (default "iex").
+    With the default feed the quote comes from the IEX feed only — it
+    is not a consolidated quote across venues, and must not be read
+    as one.
+    """
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    entry: dict = {
+        "symbol": symbol,
+        "bid": None,
+        "ask": None,
+        "quote_feed": quote_feed,
+        "quote_timestamp": None,
+        "decision_timestamp": moment.isoformat(),
+        "quoted_spread_bps": None,
+    }
+    if raw_quote is None:
+        entry["reason"] = "quote_unavailable"
+        return entry
+    if not isinstance(raw_quote, dict):
+        entry["reason"] = "quote_malformed"
+        return entry
+    entry["quote_timestamp"] = raw_quote.get("timestamp", raw_quote.get("t"))
+
+    def _num(value):
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return None
+
+    bid = _num(raw_quote.get("bid"))
+    ask = _num(raw_quote.get("ask"))
+    if bid is None or ask is None:
+        entry["reason"] = "missing_bid_ask"
+        entry["bid"] = bid
+        entry["ask"] = ask
+        return entry
+    entry["bid"] = round(bid, 6)
+    entry["ask"] = round(ask, 6)
+    if bid <= 0 or ask <= 0:
+        entry["reason"] = "non_positive_bid_ask"
+        return entry
+    if ask < bid:
+        entry["reason"] = "crossed"
+        return entry
+    age = quote_age_seconds(raw_quote, moment)
+    if age is None:
+        entry["reason"] = "quote_timestamp_unavailable"
+        return entry
+    if age > max_quote_age_seconds:
+        entry["reason"] = "quote_stale"
+        return entry
+    bps = _quoted_spread_bps(entry["bid"], entry["ask"])
+    entry["quoted_spread_bps"] = round(bps, 4) if bps is not None else None
+    return entry
+
+
+def _quote_snapshot(entries: list[dict], *, status: str = "ok",
+                    reason: Optional[str] = None) -> dict:
+    """Assemble the decision-log `quote_snapshot` block (B19).
+
+    LOG-ONLY — see the module comment above: nothing in this repo
+    reads this block. It exists so a future gate can tell a cost
+    failure (wide quoted spreads at decision time) from a signal
+    failure.
+
+    Shape: {"status", "symbols", "reason"?} — and nothing else. No
+    summary, no median: the per-symbol entries ARE the data, and any
+    future gate computes what it needs from them.
+      - status "ok": collection ran; "symbols" holds one entry per
+        symbol that reached the quote check (possibly empty, if every
+        symbol was skipped on data/signal gates before the check).
+      - status "quote_not_requested": the run stopped before the
+        selection loop (guardian halt, market closed, regime check),
+        so no quote was ever requested. "symbols" is [], and "reason"
+        carries the human-readable cause.
+    """
+    block: dict = {"status": status, "symbols": list(entries)}
+    if reason is not None:
+        block["reason"] = reason
+    return block
 
 
 def _entry_price(quote: Optional[dict], row: pd.Series) -> float:
@@ -2313,6 +2469,14 @@ def run_daily(
     state.start_day(today)
 
     guardian.start_day()
+    # B19: quote snapshot (LOG-ONLY — see _quote_snapshot). Collected
+    # for every symbol that reaches the selection loop's quote check,
+    # from the quote the loop already fetched (no second fetch). The
+    # early-return summaries below carry the quote_not_requested
+    # block; the breadth / dry-run / ok summaries carry the
+    # populated block.
+    quote_feed = cfg.run.market_data_feed
+    quote_entries: list[dict] = []
     safety_ok = guardian.can_trade()
     if not safety_ok and not broker.live.floor_tripped():
         summary = {
@@ -2320,6 +2484,9 @@ def run_daily(
             "status": "halted",
             "reason": guardian.state.halt_reason,
             "data_freshness": _freshness_report(cfg, guardian=guardian),
+            "quote_snapshot": _quote_snapshot(
+                quote_entries, status="quote_not_requested",
+                reason="guardian halted before any quote was requested"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2334,6 +2501,9 @@ def run_daily(
             "status": "market_closed",
             "reason": "regular market is closed; real submissions are blocked",
             "data_freshness": _freshness_report(cfg, guardian=guardian),
+            "quote_snapshot": _quote_snapshot(
+                quote_entries, status="quote_not_requested",
+                reason="market closed; no quote was requested"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2349,6 +2519,9 @@ def run_daily(
             "reason": regime.reason,
             "regime": regime.__dict__,
             "data_freshness": _freshness_report(cfg, regime=regime, guardian=guardian),
+            "quote_snapshot": _quote_snapshot(
+                quote_entries, status="quote_not_requested",
+                reason="regime check stopped the run before any quote was requested"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2582,7 +2755,17 @@ def run_daily(
         if float(quality) < cfg.signals.min_trend_quality:
             skipped.append({"symbol": symbol, "stage": "signal", "reason": "trend quality below minimum"})
             continue
-        quote = _quote_with_spread_pct(broker.paper.latest_quote(symbol) or broker.live.latest_quote(symbol))
+        # B19: snapshot the RAW quote — the one fetch this loop makes
+        # for this symbol — before _quote_with_spread_pct discards
+        # crossed / non-positive quotes. Those are recorded as-is with
+        # a reason and a null spread, never silently dropped. The
+        # snapshot feeds nothing: no gate, ranking, sizing, skip, or
+        # order-type decision reads it (see _quote_snapshot).
+        raw_quote = broker.paper.latest_quote(symbol) or broker.live.latest_quote(symbol)
+        quote_entries.append(_quote_entry(
+            symbol, raw_quote, quote_feed,
+            max_quote_age_seconds=cfg.risk.max_quote_age_seconds))
+        quote = _quote_with_spread_pct(raw_quote)
         if quote is None:
             skipped.append({"symbol": symbol, "stage": "risk", "reason": "valid quote unavailable"})
             continue
@@ -2647,6 +2830,7 @@ def run_daily(
             "reason": breadth["reason"],
             "regime": regime.__dict__,
             "data_freshness": _freshness_report(cfg, regime=regime, guardian=guardian),
+            "quote_snapshot": _quote_snapshot(quote_entries),
             "breadth": breadth,
             "candidates": [_decision_report_item(item) for item in candidates],
             "decision_report": [_decision_report_item(item) for item in candidates],
@@ -2867,10 +3051,25 @@ def run_daily(
                     order,
                     lambda o, _intent=live_intent: _submit_live_via_manager(o, _intent, manager, broker),
                 )
-            else:
-                # Disabled live leg: the direct no-op call (records
-                # the invocation, places nothing, creates no intent).
+            elif _live_leg_enabled(broker):
+                # Live leg enabled but no manager (a direct run_daily
+                # call without one; dry-run never reaches here): a
+                # real order, so it still goes through the guardian
+                # and counts like any submission.
                 live_result = guardian.submit(order, broker.live.submit)
+            else:
+                # B19: disabled live leg — NEVER through
+                # guardian.submit. The direct no-op call records the
+                # invocation at the broker and places nothing, but
+                # routing it through the guardian counted a phantom
+                # order toward orders_today and the 5/min rate
+                # ceiling. A restart or several legitimate paper
+                # orders in one run can already trip that ceiling
+                # without phantom submissions consuming it.
+                # live_result stays None, exactly as before; the
+                # return is discarded — a disabled leg places nothing,
+                # and nothing downstream may treat it as a fill.
+                broker.live.submit(order)
 
         if paper_result is not None:
             paper_fill = _entry_price_from_result(paper_result, price_for_sizing, quote, side)
@@ -3262,7 +3461,8 @@ def run_daily(
             # B17.5: the live exit through the OrderManager when the
             # live leg is enabled (account="live"); while it is
             # disabled, the direct no-op call (no intent is created
-            # for a disabled leg).
+            # for a disabled leg, and — B19 — it never goes through
+            # guardian.submit, so it consumes no guardian accounting).
             live_result = None
             live_exit_intent_id = None
             if not broker.live.floor_tripped():
@@ -3303,8 +3503,16 @@ def run_daily(
                                 "stop_fill_price": live_stop_price,
                                 "stop_pl": live_stop_pl,
                             }
-                else:
+                elif _live_leg_enabled(broker):
+                    # Live leg enabled but no manager: a real exit,
+                    # still through the guardian so it counts.
                     guardian.submit(exit_order, broker.live.submit)
+                else:
+                    # B19: disabled live leg — never through
+                    # guardian.submit (see the entry loop). The no-op
+                    # records the invocation at the broker and places
+                    # nothing; its return is discarded.
+                    broker.live.submit(exit_order)
             # B18.3: live-leg oversell detection after the live exit
             # submits — the same detection-not-prevention check as
             # the paper leg, against the LIVE stop (by order id) and
@@ -3489,6 +3697,7 @@ def run_daily(
             "status": "dry_run",
             "regime": regime.__dict__,
             "data_freshness": _freshness_report(cfg, regime=regime, guardian=guardian),
+            "quote_snapshot": _quote_snapshot(quote_entries),
             "breadth": breadth,
             "budget": {
                 "strategy_capital": cfg.sizing.strategy_capital,
@@ -3536,6 +3745,7 @@ def run_daily(
         "status": "ok" if reconcile_result["ok"] else "needs_attention",
         "regime": regime.__dict__,
         "data_freshness": _freshness_report(cfg, regime=regime, guardian=guardian),
+        "quote_snapshot": _quote_snapshot(quote_entries),
         "breadth": breadth,
         "budget": {
             "strategy_capital": cfg.sizing.strategy_capital,

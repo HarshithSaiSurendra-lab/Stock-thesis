@@ -212,14 +212,25 @@ be checked.
   ever happened; live is disabled, so simulation-only today);
   the decision is closed by the FIRST leg's exit to fill (paper
   first in dict order), so the other leg's fill is not separately
-  attributed; the guardian's 5/min rate counts disabled-live-leg
-  no-op submits (rapid manual re-runs can trip it — production
-  runs are a day apart); a decision stays open until its exit
-  fills (the B18.5 tail); B17.6/B17.5/B18.2/B18.3 are stub/fake-leg
-  verified only, never against live Alpaca. Full traces and
-  numbers are in PROGRESS.md (B18 section, Nov 27, 2026). Overall
-  soak readiness stays OPEN for the user's call after the B18
-  report.
+  attributed; a decision stays open until its exit fills (the
+  B18.5 tail); B17.6/B17.5/B18.2/B18.3 are stub/fake-leg verified
+  only, never against live Alpaca. Full traces and numbers are in
+  PROGRESS.md (B18 section, Nov 27, 2026). Overall soak readiness
+  stays OPEN for the user's call after the B18 report.
+- **B19 (Nov 29, 2026):** the decision log now carries a
+  `quote_snapshot` block — the quoted spread at decision time
+  (`quoted_spread_bps` on `quote_feed: iex`; `quote_not_requested`
+  on regime-blocked/halted/market-closed days), log-only, nothing
+  reads it. A disabled live leg no longer goes through
+  `guardian.submit` at all (entry + exit loops) — the B18 guardian
+  5/min phantom counts are gone, verified by a two-run test
+  (orders_today 2 -> 4 across a simulated restart, pre-fix 8).
+  Cost-arithmetic finding: `run_backtest` charges `cost_bps` on
+  every weight change (~$10 per leg on $10k at cost_bps=10, $20 per
+  round trip), so all @10bps/@20bps results embed ~20/~40 bps per
+  round trip — documented, no baseline changed. Live-only
+  blockers for B20: live-leg mirroring gap, separate fill
+  attribution. Daily job stays in preview; January criteria frozen.
 - **Stop conditions:** any step rc != 0; safety preflight fails;
   regime_blocked / halted / kill switch present; `StaleBarsError`
   ("benchmark data stale") — the run stops, it does not trade on old

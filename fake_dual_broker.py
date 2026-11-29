@@ -95,12 +95,29 @@ class FakeDataClient:
         if symbol not in self._frames:
             raise ValueError(f"no fixture quote for {symbol}")
         last = float(self._frames[symbol]["close"].iloc[-1])
-        offsets = self._quotes.get(symbol, {"bid_offset": -0.01, "ask_offset": 0.01})
+        # B19: a fixture may set a deterministic quoted spread in
+        # basis points ("quoted_spread_bps") instead of absolute
+        # offsets. bid/ask are symmetric around the last close, so
+        # the midpoint IS the last close and
+        # (ask - bid) / midpoint * 10000 == quoted_spread_bps exactly
+        # — tests can assert exact numbers. Legacy offsets
+        # ("bid_offset" / "ask_offset") still apply when present. A
+        # symbol with neither configured gets the default 10 bps.
+        entry = self._quotes.get(symbol, {})
+        if "quoted_spread_bps" in entry:
+            half = float(entry["quoted_spread_bps"]) / 20000.0
+            bid, ask = last * (1.0 - half), last * (1.0 + half)
+        elif "bid_offset" in entry or "ask_offset" in entry:
+            bid = last + float(entry.get("bid_offset", -0.01))
+            ask = last + float(entry.get("ask_offset", 0.01))
+        else:
+            half = 10.0 / 20000.0
+            bid, ask = last * (1.0 - half), last * (1.0 + half)
         now = datetime.now(timezone.utc).isoformat()
         return {
             symbol: SimpleNamespace(
-                bid_price=last + float(offsets.get("bid_offset", -0.01)),
-                ask_price=last + float(offsets.get("ask_offset", 0.01)),
+                bid_price=bid,
+                ask_price=ask,
                 timestamp=now,
             )
         }
