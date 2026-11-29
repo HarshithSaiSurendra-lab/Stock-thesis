@@ -90,17 +90,46 @@ report the shortfall and STOP — do not run the gate. Record the
 
 ## Step 4 — Recompute the v4 base on the fresh window
 
-Same construction as rounds 1/2 (`backtest.py` / `r2_panels.py`
-inputs, `exp-technical-v2` panel, long-hold), extended to the fresh
-window. The frozen-holdout v4 numbers (−4.33% @10bps, −8.45% @20bps)
-are reference only and are NOT the gate baseline here.
+The ORIGINAL rounds 1/2 construction (provenance verified Nov 29,
+2026 against the archived driver `run_real_backtest.py` and its
+output `experiments/results/exp-technical-only-v1.json`): the
+`v4_regime_quality_risk` panel (risk-adjusted scores, regime-masked;
+`research_runner.py` `build_signal_variants`), `rebalance_every=1`,
+`min_hold_days=1`, `max_positions=5`, costs 0/10/20bps — extended to
+the fresh window. The driver calls `evaluate_variants` with
+`rebalance_every=1` and does not pass `min_hold_days`, so it takes
+the default 1 (both `evaluate_variants` and `BacktestConfig`
+default to 1); the output JSON records `"rebalance_every": 1` in
+its meta. The frozen-holdout v4 numbers (−4.33% @10bps, −8.45%
+@20bps) ARE this construction's numbers (independently reproduced
+exactly in the Nov 27 zero-signal trace) — they belong to the
+archived construction, not to the other one. The runbook's earlier
+parenthetical ("`exp-technical-v2` panel, long-hold") described
+construction (b) — the v2 panel, rebalance 5, min hold 10 — which
+is a DIFFERENT base with different frozen numbers (train +3.69%,
+holdout +0.01% @10bps) and is NOT the January base. The gate
+reader's `experiment_id == "exp-technical-v2"` check on
+`v4_base.json` is a FILE-LABEL requirement, not a construction
+claim: the January base file carries that ID because the reader
+requires it; its construction is (a) as above. Do not confuse the
+label with the construction.
+
+Cost units (B19 finding, Nov 29, 2026): `cost_bps` is charged PER
+WEIGHT CHANGE (per leg) by `run_backtest` — a full round trip
+(entry + exit) costs ~2x `cost_bps` on the traded notional. The
+gate's 10/20bps levels are per-leg settings, so the "10bps" level
+embeds ~20bps per round trip and the "20bps" level ~40bps. State
+the levels as per-leg everywhere they are reported.
 
 ## Step 5 — Run v2 / v3 / H3 / H7 / exp-ml-ranker-v1 with parameters FROZEN
 
 Parameters exactly as registered in the design doc (rounds 1/2
-results files). No retuning. Common execution: weekly rebalance
-(every 5 days), minimum hold 10 days, 1-bar lag, long-only, $1,000
-initial capital. Costs 0/10/20bps (10bps base, 20bps stress).
+results files). No retuning. Common execution — for the CANDIDATE
+designs in this step only, NOT for the Step 4 base (whose execution
+is rebalance 1, min hold 1 per the provenance above): weekly
+rebalance (every 5 days), minimum hold 10 days, 1-bar lag,
+long-only, $1,000 initial capital. Costs 0/10/20bps (10bps base,
+20bps stress) — per-leg settings (see Step 4 cost units).
 Prices: same bar panel construction as rounds 1/2, extended to the
 fresh window.
 
