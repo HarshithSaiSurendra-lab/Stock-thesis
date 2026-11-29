@@ -3463,4 +3463,7 @@ scope (noted, not fixed). The B18 `_reset_order_rate` workaround is
 now unnecessary in principle but left untouched (harmless no-op).
 Decision 5(a) PROVEN; soak readiness still needs check (b) — the
 Monday Nov 30 16:15 ET IEX quote capture. Sheet row 223; registry
-`B19a-zero-live-adapter-calls` (passed).
+`B19a-zero-live-adapter-calls` (passed). Commit local 88b558b, remote
+3f0535d. (First push attempt failed transiently at the branch update —
+422 "Object does not exist" — re-run succeeded; the remote commit was
+recreated with a new SHA.)
