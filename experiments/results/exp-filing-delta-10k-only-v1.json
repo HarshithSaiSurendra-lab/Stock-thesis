@@ -1,0 +1,355 @@
+{
+ "experiment_id": "exp-filing-delta-10k-only-v1",
+ "registered_design": "experiments/exp-filing-delta-10k-only-v1-design.md",
+ "parent_experiment": "exp-filing-delta-v1 (verdict DROP, Nov 26, 2026; left in place)",
+ "run_at_utc": "2026-11-29T23:40:17.173247+00:00",
+ "spend_usd": 0.0,
+ "window": {
+  "train_start": "2024-01-02",
+  "train_end": "2026-08-17",
+  "n_train_days": 658
+ },
+ "frozen": {
+  "tilt": 0.25,
+  "new_jaccard_threshold": 0.5,
+  "ic_horizon": 20,
+  "cohort_horizon": 5,
+  "min_hold_days": 10,
+  "max_positions": 60,
+  "costs_bps": [
+   0,
+   10,
+   20
+  ],
+  "min_sentences_both_sides": 10,
+  "form_restriction": "10-K only, YoY vs most recent prior 10-K"
+ },
+ "coverage": {
+  "input_dates": "2024-01-02..2026-08-17",
+  "n_in_scope_filings": 278,
+  "n_in_scope_10k_filings": 278,
+  "n_known_delta": 265,
+  "n_unknown": 13,
+  "unknown_by_reason": {
+   "no_prior_same_form": 7,
+   "below_min_sentences_both": 4,
+   "current_risk_missing": 1,
+   "prior_risk_missing": 1
+  },
+  "distinct_issuers_known_delta": 128,
+  "distinct_event_dates_known_delta": 103,
+  "distinct_issuers_in_scope": 131,
+  "n_ic_events": 84721,
+  "n_ic_issuers": 133,
+  "n_ic_days": 637,
+  "n_ic_excluded_boundary": 0,
+  "n_ic_excluded_no_sector": 0,
+  "train_days_with_known_delta": 648,
+  "train_days_with_known_delta_in_selection": 648,
+  "n_sentences_median": 249.0,
+  "n_sentences_mean": 242.04528301886793,
+  "n_prior_sentences_median": 249.0,
+  "n_prior_sentences_mean": 239.86037735849055,
+  "frac_known_delta_lt_10_sentences": 0.0,
+  "selection_differs_days": 648
+ },
+ "sentence_check": {
+  "n_in_scope_10k": 278,
+  "n_known_before_rule": 269,
+  "n_pass_both_sides": 265,
+  "n_fail_current_only": 0,
+  "n_fail_prior_only": 0,
+  "n_fail_both": 4,
+  "n_fail_total": 4,
+  "n_known_after_rule": 265,
+  "n_unknown_after_rule": 13,
+  "unknown_by_reason_after_rule": {
+   "no_prior_same_form": 7,
+   "below_min_sentences_both": 4,
+   "current_risk_missing": 1,
+   "prior_risk_missing": 1
+  },
+  "current_n_sentences_median": 248.5,
+  "current_n_sentences_mean": 237.4748201438849,
+  "current_n_lt_10": 5,
+  "prior_n_sentences_median": 248.0,
+  "prior_n_sentences_mean": 235.43333333333334,
+  "prior_n_lt_10": 5,
+  "prior_n_missing": 8
+ },
+ "diagnostic_reproduction": {
+  "note": "Cross-check only, NOT the result. The parent's post-hoc diagnostic (10-K-only delta IC -0.0219, NW t -1.59, 269 known filings, 611 days) recomputed from the same machinery on the PRE-RULE panel.",
+  "reported": {
+   "mean_ic": -0.0219,
+   "nw_tstat": -1.59,
+   "n_known_filings": 269,
+   "n_days": 611
+  },
+  "reproduced": {
+   "mean_ic": -0.02189881391664121,
+   "nw_tstat": -1.590344933934917,
+   "n_known_filings": 269,
+   "n_days": 611
+  },
+  "reproduced_within_tolerance": true,
+  "second_cut_both_sides_ge_10": {
+   "reported": {
+    "mean_ic": 0.0351,
+    "nw_tstat": 1.78,
+    "n_days": 497,
+    "n_known_filings": 260
+   },
+   "ten_k_only_both_sides": {
+    "n_days": 611,
+    "mean_ic": -0.023818144589197614,
+    "nw_se": 0.013680612954257907,
+    "nw_tstat": -1.74101443179741
+   },
+   "all_forms_both_sides": {
+    "mean_ic": -0.0074,
+    "nw_tstat": -0.56,
+    "n_days": 637,
+    "n_known_filings": 481
+   },
+   "note": "The parent's second diagnostic did not record whether its construction was 10-K-only or all forms; both constructions were computed here and NEITHER reproduces the reported +0.0351 / t +1.78 / n=497 days / 260 known filings (10-K-only: -0.0238, t -1.74, 611 days, 265 known; all-forms: -0.0074, t -0.56, 637 days, 481 known). The first attempt at the all-forms construction errored because read_json leaves filing_date as strings; corrected after the run by parsing dates explicitly. The second diagnostic's exact construction is not determinable from the record; it was post-hoc motivation, not the frozen test, and does not affect the verdict."
+  }
+ },
+ "ic": {
+  "haiku": {
+   "n_days": 637,
+   "mean_ic": 0.034978799203547274,
+   "ic_tstat_naive": 6.846397973308215,
+   "nw_se": 0.01726362155978204,
+   "nw_tstat": 2.0261565096535223,
+   "mean_symbols_per_day": 133.0
+  },
+  "score_adj": {
+   "n_days": 637,
+   "mean_ic": 0.0433612557294668,
+   "ic_tstat_naive": 9.211876424728068,
+   "nw_se": 0.015705747333460293,
+   "nw_tstat": 2.760852750832675,
+   "mean_symbols_per_day": 133.0
+  },
+  "delta": {
+   "n_days": 611,
+   "mean_ic": -0.023818144589197614,
+   "ic_tstat_naive": -6.074425817660092,
+   "nw_se": 0.013680612954257907,
+   "nw_tstat": -1.74101443179741,
+   "mean_symbols_per_day": 114.2520458265139
+  },
+  "change_score_adj_minus_haiku": 0.008382456525919527,
+  "diff_daily_nw_se": 0.006127895054348738,
+  "diff_daily_nw_tstat": 1.36791776810388,
+  "issuer_cluster_bootstrap": {
+   "n_draws": 500,
+   "mean_diff": 0.008746876863933294,
+   "ci_95": [
+    -0.005375034473140368,
+    0.02410166798701374
+   ],
+   "frac_positive": 0.884
+  }
+ },
+ "portfolio": {
+  "baseline": {
+   "cost_0bps": {
+    "total_return": 0.5573275816456884,
+    "sharpe": 0.9319580352240308,
+    "wf_median_sharpe": 0.8011310100810765,
+    "wf_positive_folds": 4,
+    "avg_daily_turnover": 0.01844,
+    "trades": 798,
+    "max_drawdown": -0.23548539939997237
+   },
+   "cost_10bps": {
+    "total_return": 0.5385846892756541,
+    "sharpe": 0.9094656241339992,
+    "wf_median_sharpe": 0.7786304193300997,
+    "wf_positive_folds": 4,
+    "avg_daily_turnover": 0.01844,
+    "trades": 798,
+    "max_drawdown": -0.23650453006609096
+   },
+   "cost_20bps": {
+    "total_return": 0.5200644912536401,
+    "sharpe": 0.8869540824753142,
+    "wf_median_sharpe": 0.7561488768722127,
+    "wf_positive_folds": 4,
+    "avg_daily_turnover": 0.01844,
+    "trades": 798,
+    "max_drawdown": -0.23752258368293566
+   }
+  },
+  "experiment": {
+   "cost_0bps": {
+    "total_return": 0.2780122578818316,
+    "sharpe": 0.521734957526514,
+    "wf_median_sharpe": 0.35011740775720074,
+    "wf_positive_folds": 3,
+    "avg_daily_turnover": 0.027280000000000006,
+    "trades": 522,
+    "max_drawdown": -0.2500798729850916
+   },
+   "cost_10bps": {
+    "total_return": 0.25532381106585955,
+    "sharpe": 0.49258631167474026,
+    "wf_median_sharpe": 0.32223468101347175,
+    "wf_positive_folds": 3,
+    "avg_daily_turnover": 0.027280000000000006,
+    "trades": 522,
+    "max_drawdown": -0.2512865448417445
+   },
+   "cost_20bps": {
+    "total_return": 0.23303476082157704,
+    "sharpe": 0.46342185119781615,
+    "wf_median_sharpe": 0.294326907435326,
+    "wf_positive_folds": 3,
+    "avg_daily_turnover": 0.027280000000000006,
+    "trades": 522,
+    "max_drawdown": -0.25249138893961265
+   }
+  },
+  "net_return_diff_pp": {
+   "cost_0bps": -27.931532376385682,
+   "cost_10bps": -28.326087820979453,
+   "cost_20bps": -28.702973043206303
+  },
+  "time_block_bootstrap_10bps": {
+   "n_draws": 500,
+   "block_len": 20,
+   "mean_diff": -0.22498230731295485,
+   "ci_95": [
+    -0.965460920949662,
+    0.6375918574515403
+   ],
+   "frac_positive": 0.25
+  }
+ },
+ "sensitivity_leave_one_out": {
+  "removed_issuer": "NVDA",
+  "attribution_pp": 11.097401929597835,
+  "baseline_net10": 0.7635781056007225,
+  "experiment_net10": 0.2385350883902846,
+  "net10_diff_pp": -52.50430172104379,
+  "ic_haiku": {
+   "n_days": 637,
+   "mean_ic": 0.033835449267648386
+  },
+  "ic_score_adj": {
+   "n_days": 637,
+   "mean_ic": 0.042835924038018
+  },
+  "ic_change": 0.009000474770369617
+ },
+ "sensitivity_delay_entry_1d": {
+  "cost_0bps": {
+   "total_return": 0.25437790194914967,
+   "sharpe": 0.49123484014091023,
+   "avg_daily_turnover": 0.02766,
+   "trades": 572,
+   "max_drawdown": -0.2484809134911734
+  },
+  "cost_10bps": {
+   "total_return": 0.23177119528961754,
+   "sharpe": 0.4616304282637352,
+   "avg_daily_turnover": 0.02766,
+   "trades": 572,
+   "max_drawdown": -0.24969040567347744
+  },
+  "cost_20bps": {
+   "total_return": 0.20956824983038835,
+   "sharpe": 0.4320145614272713,
+   "avg_daily_turnover": 0.02766,
+   "trades": 572,
+   "max_drawdown": -0.25089806556959227
+  }
+ },
+ "sensitivity_delay_entry_1d_net10_diff_vs_baseline_pp": -30.68134939860365,
+ "passages_top5_delta": [
+  {
+   "ticker": "VRTX",
+   "filing_date": "2026-02-13",
+   "form": "10-K",
+   "accession": "0000875320-26-000056",
+   "prior_accession": "0000875320-25-000053",
+   "delta": 0.9003436426116839,
+   "n_sentences": 291,
+   "n_prior_sentences": 292,
+   "n_new": 262,
+   "strongest_passage": "member countries of a global minimum tax.",
+   "strongest_jaccard": 0.0625,
+   "closest_prior_match": "As a result, certain countries have declined to reimburse, or delayed their reimbursement of, some of our products.",
+   "closest_match_jaccard": 0.0625
+  },
+  {
+   "ticker": "SBUX",
+   "filing_date": "2025-11-14",
+   "form": "10-K",
+   "accession": "0000829224-25-000114",
+   "prior_accession": "0000829224-24-000057",
+   "delta": 0.7188498402555911,
+   "n_sentences": 313,
+   "n_prior_sentences": 250,
+   "n_new": 225,
+   "strongest_passage": "Some such laws include private rights of action.",
+   "strongest_jaccard": 0.06666666666666667,
+   "closest_prior_match": "Unions have secured representation rights at hundreds of our more than 10,000 U.S.",
+   "closest_match_jaccard": 0.06666666666666667
+  },
+  {
+   "ticker": "OXY",
+   "filing_date": "2026-02-18",
+   "form": "10-K",
+   "accession": "0001628280-26-009059",
+   "prior_accession": "0000797468-25-000029",
+   "delta": 0.6113989637305699,
+   "n_sentences": 193,
+   "n_prior_sentences": 231,
+   "n_new": 118,
+   "strongest_passage": "These include well blowouts, fires, explosions, pipeline ruptures, spills, emissions or releases of regulated materials into the soil, surface water, ground water or the marine environment, material or mechanical failures, power outages, industrial accidents, abnormally pressured or structured formations, severe weather events (such as hurricanes, floods, freezes, heat waves or droughts), land deformations (such as earthquakes, landslides or subsidence), other acts of nature, pandemics, physical or cyber-attacks, terrorist attacks, piracy and other events that cause operations to be curtailed or cease.",
+   "strongest_jaccard": 0.07865168539325842,
+   "closest_prior_match": "These factors include, among others: \u25a0Worldwide and domestic supplies of, and demand for, oil, NGL, natural gas and refined products; \u25a0The cost of exploring for, developing, producing, refining and marketing oil, NGL, natural gas and refined products; \u25a0Operational impacts such as production disruptions, technological advances and regional market conditions, including available transportation capacity and infrastructure constraints in producing areas; \u25a0Changes in weather patterns and climate; \u25a0The impacts of the members of OPEC and non-OPEC member-producing nations that may agree to and maintain production levels; \u25a0The ongoing global impact of the Russia-Ukraine war and conflicts in the Middle East; \u25a0The worldwide military and political environment, including uncertainty or instability resulting from an escalation or outbreak of armed hostilities or acts of terrorism in the United States or elsewhere; \u25a0The price and availability of and demand for alternative and competing fuels and emissions reducing technology; \u25a0Technological advances affecting energy consumption and supply; \u25a0Government policies and support and market demand for low-carbon technologies; \u25a0Domestic and international government regulations, tariffs and taxes, including those that restrict the import or export of hydrocarbons and other products and goods; \u25a0Shareholder activism or activities by non-governmental organizations (NGOs) to restrict the exploration, development and production of oil, NGL and natural gas; \u25a0Additional or increased nationalization and expropriation activities by international governments; \u25a0The impact and uncertainty of world health events, including pandemics and epidemics; \u25a0The effect of releases from or replenishment of the U.S.",
+   "closest_match_jaccard": 0.07865168539325842
+  },
+  {
+   "ticker": "ETN",
+   "filing_date": "2026-02-26",
+   "form": "10-K",
+   "accession": "0001551182-26-000007",
+   "prior_accession": "0001551182-25-000006",
+   "delta": 0.5153846153846153,
+   "n_sentences": 130,
+   "n_prior_sentences": 83,
+   "n_new": 67,
+   "strongest_passage": "We also maintain single-source supplier relationships because either alternative sources are not available, or the relationship is advantageous due to certain considerations, such as performance, quality, support, delivery, capacity, or price.",
+   "strongest_jaccard": 0.06666666666666667,
+   "closest_prior_match": "Any such disruption could cause delays in production and shipment of products and the loss of sales and customers, and insurance proceeds may not adequately compensate for losses.",
+   "closest_match_jaccard": 0.06666666666666667
+  },
+  {
+   "ticker": "ADBE",
+   "filing_date": "2024-01-17",
+   "form": "10-K",
+   "accession": "0000796343-24-000006",
+   "prior_accession": "0000796343-23-000007",
+   "delta": 0.4900398406374502,
+   "n_sentences": 251,
+   "n_prior_sentences": 258,
+   "n_new": 123,
+   "strongest_passage": "Subsequent to December 1, 2023, the delayed draw term loan agreement was terminated.",
+   "strongest_jaccard": 0.08,
+   "closest_prior_match": "If sales to any of our customers outside of the Americas are reduced, delayed or canceled because of any of the above factors, our revenue may decline.",
+   "closest_match_jaccard": 0.08
+  }
+ ],
+ "decision": {
+  "verdict": "DROP",
+  "reasons": [
+   "net return difference -28.33pp <= 0 at 10bps"
+  ]
+ },
+ "multiple_comparison_note": "This is a second look at train data whose post-hoc diagnostic already pointed this way (10-K-only delta IC -0.0219). A train-only pass carries a multiple-comparison discount: it is candidacy for a prospective test, not proof. The frozen hypothesis and the minimum-sentence rule were fixed BEFORE this run, which is what makes the test meaningful at all.",
+ "runtime_seconds": 395.9
+}
