@@ -3617,3 +3617,14 @@ Script exit 0; paper leg enabled; no orders or state writes. Milo verified the c
 ## Daily run 16:15 (Nov 30, 2026) — regime_blocked, 0 orders
 
 Daily preview (dry-run only), wrapper exit 0, all 6 steps ok. New filing scored: Walmart (WMT) 10-Q, Haiku 0.40, confidence 0.60 (operating income +16% on 5.1% sales growth; diluted EPS down $0.15, FCF down $2.0B on higher capex). Cost $0.001821. Fresh-validation window now 8 filings, 7 previously scored, 0 failures, 0 unscored. December LLM spend so far: $0.024211 total, well within the $15/month cap. Decision: regime_blocked (SPY below SMA-50/200, short trend below medium trend, 20d rvol 32.1% > 25% cap). Quotes were not requested (the regime check stopped the run first) — so today's stale-quote finding does NOT affect the daily run. Fresh-validation progress: 8/40 filings, 7/30 trading days — gate not readable until early January. Decision log `.cache/decision_logs/2026-11-30_regime_blocked_20261130T211208Z.json`; run log `.cache/daily_runs/daily_run_20261130T211044Z.log`. Milo verified the decision log + run log tail.
+
+## One-shot status check 16:20 (read-only) — ZERO submission attempts; one-shot NOT consumed (Nov 30, 2026 16:20 EST)
+
+**STATUS CHECK (one-time, read-only, user-authorized Nov 30 ~00:03 EST; run 2026-11-30 16:20 EST). Outcome: ZERO submission attempts across all three one-shot runs today; the one-shot was NOT consumed.**
+- (1) 10:19:58 EST scheduled run: blocked at check 2 (fresh quote) `future_timestamp`, midpoint $12.235, would-be limit $11.62.
+- (2) 10:42:36 EST user-directed rerun: blocked identically at check 2 `future_timestamp`.
+- (3) 10:51:12 EST rerun after the tolerance was widened to 5s: fresh-quote check PASSED, Guardian blocked (midpoint $12.195, limit $11.58, 5.043% > 5% cap).
+**Independent verification at ~16:20 EST (worker + Milo):** flag file absent; intents table 0 rows; read-only Alpaca paper account equity $100,000.00, open_orders [], positions {} — NO F order, NO F position. Milo re-verified the flag file, the intent store (0 rows), and the paper account (0 orders / 0 positions / $100,000) himself, and confirmed the three live run records exist.
+**Daily preview (16:15, ats-daily-run): did NOT observe the order or position** — decision `regime_blocked`, orders [], `quote_not_requested`; the daily job has no broker-reconciliation step. The extended-hours 16:15 observation likewise submitted nothing.
+No order was submitted, modified, or cancelled. The one-shot remains available and not consumed. Run records: `.cache/one_shot_execution_test/` (3 live records). Decision log: `.cache/decision_logs/2026-11-30_regime_blocked_20261130T211208Z.json`. Outcome appended to `~/memory/2026-11-30.md` and the goal timeline.
+**Logging:** Sheet row 234 (verified by read-back); registry entry added (agentic-p0 registry now 59 lines); daily log Nov 30. Commit local `AGENTIC_SHA`, remote `AGENTIC_REMOTE` (filled in by the follow-up commit).
