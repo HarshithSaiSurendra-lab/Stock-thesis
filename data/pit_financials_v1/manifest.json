@@ -1,0 +1,6713 @@
+{
+ "dataset": "pit_financials_v1",
+ "universe": [
+  "AAPL",
+  "ABBV",
+  "ABT",
+  "ADBE",
+  "AEP",
+  "AMAT",
+  "AMD",
+  "AMGN",
+  "AMT",
+  "AMZN",
+  "APD",
+  "AVGO",
+  "AXP",
+  "BA",
+  "BAC",
+  "BKNG",
+  "BLK",
+  "BMY",
+  "C",
+  "CAT",
+  "CB",
+  "CCI",
+  "CL",
+  "CMCSA",
+  "CME",
+  "CMG",
+  "COF",
+  "COP",
+  "COST",
+  "CRM",
+  "CRWD",
+  "CSCO",
+  "CVX",
+  "D",
+  "DD",
+  "DE",
+  "DHR",
+  "DIS",
+  "DOW",
+  "DUK",
+  "ECL",
+  "EMR",
+  "EOG",
+  "EQIX",
+  "ETN",
+  "EXC",
+  "F",
+  "FCX",
+  "GE",
+  "GILD",
+  "GM",
+  "GOOGL",
+  "GS",
+  "HAL",
+  "HD",
+  "HON",
+  "IBM",
+  "ICE",
+  "INTC",
+  "ISRG",
+  "JNJ",
+  "JPM",
+  "KMB",
+  "KO",
+  "LIN",
+  "LLY",
+  "LMT",
+  "LOW",
+  "MA",
+  "MAR",
+  "MCD",
+  "MDLZ",
+  "MDT",
+  "META",
+  "MMM",
+  "MO",
+  "MPC",
+  "MRK",
+  "MS",
+  "MSFT",
+  "MU",
+  "NEE",
+  "NFLX",
+  "NKE",
+  "NOW",
+  "NUE",
+  "NVDA",
+  "O",
+  "ORCL",
+  "ORLY",
+  "OXY",
+  "PANW",
+  "PEG",
+  "PEP",
+  "PFE",
+  "PG",
+  "PLD",
+  "PM",
+  "PNC",
+  "PSA",
+  "PSX",
+  "QCOM",
+  "REGN",
+  "RTX",
+  "SBUX",
+  "SCHW",
+  "SHW",
+  "SLB",
+  "SNOW",
+  "SO",
+  "SPG",
+  "SPGI",
+  "SRE",
+  "SYK",
+  "T",
+  "TJX",
+  "TMO",
+  "TMUS",
+  "TSLA",
+  "TXN",
+  "UNH",
+  "UNP",
+  "UPS",
+  "USB",
+  "V",
+  "VLO",
+  "VRTX",
+  "VZ",
+  "WELL",
+  "WFC",
+  "WMT",
+  "XEL",
+  "XOM"
+ ],
+ "n_tickers": 133,
+ "window": {
+  "panel_start": "2024-01-02",
+  "panel_end": "2026-11-29",
+  "history_start": "2023-01-01",
+  "train_window": [
+   "2024-01-02",
+   "2026-08-17"
+  ]
+ },
+ "features": {
+  "trailing_pe": "signal-date close / TTM diluted EPS; TTM EPS = annual 10-K fact where it covers the same 12 months, else sum of the 4 most recent quarterly facts; pre-split-filed EPS facts are divided by the split factor when the signal date is on/after the split",
+  "fcf_yield": "(TTM operating cash flow - TTM capex) / market cap; TTM built the same way as EPS",
+  "net_cash_to_mktcap": "(cash + marketable securities - total debt) / market cap, from the latest filed balance sheet as of the signal date (snapshot, not TTM)",
+  "market_cap": "signal-date close (RAW, unadjusted) x latest filed shares outstanding (dei EntityCommonStockSharesOutstanding)"
+ },
+ "as_of_rule": "for each (tag, period), the fact instance with the latest filing date on or before the signal date; a restated value counts only from the date its restatement was filed",
+ "tag_mapping": {
+  "eps": [
+   "EarningsPerShareDiluted"
+  ],
+  "net_income": [
+   "NetIncomeLoss"
+  ],
+  "ocf": [
+   "NetCashProvidedByOperatingActivities",
+   "NetCashProvidedByUsedInOperatingActivities",
+   "NetCashProvidedByOperatingActivitiesContinuingOperations",
+   "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"
+  ],
+  "capex": [
+   "PaymentsToAcquireProductiveAssets",
+   "PaymentsToAcquirePropertyPlantAndEquipment"
+  ],
+  "cash": [
+   "CashAndCashEquivalentsAtCarryingValue"
+  ],
+  "mkt_secs": [
+   "MarketableSecuritiesCurrent",
+   "ShortTermInvestments",
+   "AvailableForSaleSecuritiesDebtSecuritiesCurrent"
+  ],
+  "debt_current": [
+   "DebtCurrent",
+   "LongTermDebtCurrent",
+   "ShortTermBorrowings",
+   "OtherShortTermBorrowings",
+   "ShortTermDebt",
+   "CommercialPaper"
+  ],
+  "debt_long": [
+   "LongTermDebt",
+   "LongTermDebtNoncurrent"
+  ],
+  "shares": [
+   [
+    "dei",
+    "EntityCommonStockSharesOutstanding"
+   ],
+   [
+    "us-gaap",
+    "CommonStockSharesOutstanding"
+   ]
+  ]
+ },
+ "cik_overrides": {
+  "XOM": 34088
+ },
+ "derived_eps": {
+  "rule": "annual diluted EPS = annual net income attributable to common stockholders / annual weighted-average diluted shares, computed only for fiscal years with NO reported annual EPS fact; numerator and denominator from the SAME 10-K (paired by accession); flagged per-row by ttm_eps_derived=1",
+  "issuers": [
+   "EXC",
+   "FCX",
+   "HAL"
+  ],
+  "verification": {
+   "HAL FY2024": "2501/883 = 2.8324 vs reported $2.83 (exact)",
+   "HAL FY2023": "2638/902 = 2.9246 vs reported $2.92 (exact)",
+   "FCX FY2024": "1889/1445 = 1.3073 vs reported $1.30 (within $0.01)",
+   "FCX FY2023": "1848/1443 = 1.2806 vs reported $1.28 (within $0.01)",
+   "EXC FY2024": "2460/1003 = 2.4526 vs reported $2.45 (within $0.01)",
+   "EXC FY2023": "2.3350 vs reported $2.34 (within $0.01)",
+   "EXC FY2022": "2.1986 vs reported $2.20 (within $0.01)"
+  }
+ },
+ "data_quality_guards": {
+  "eps_scale": "per-share facts with |val| > 1000 are dropped as XBRL scale errors (HAL 2021-2024 10-Qs tag quarterly EPS 1e6x too large, e.g. 680,000 vs 0.68; ICE 2012; TMO 2008-2009); max legitimate EPS in this universe is BKNG ~$173; an unfiltered 1e6-scaled fact poisons the TTM via Q4 = annual - 9M YTD",
+  "ocf_merge": "plain + ContinuingOperations OCF variants are merged (union); they cover complementary periods (APD: quarterly under plain, annual only under ContinuingOperations); value conflicts for the same (end, start) resolve to the variant that filed that period earliest",
+  "capex_merge": "EOG merges the additive pair PaymentsToAcquireOilAndGasPropertyAndEquipment + PaymentsToAcquireOtherPropertyPlantAndEquipment; other issuers use the single best standard tag by timely coverage"
+ },
+ "tag_resolution": {
+  "eps": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AVGO",
+    "AXP",
+    "BA",
+    "BAC",
+    "BKNG",
+    "BLK",
+    "BMY",
+    "C",
+    "CAT",
+    "CB",
+    "CCI",
+    "CL",
+    "CMCSA",
+    "CME",
+    "CMG",
+    "COF",
+    "COP",
+    "COST",
+    "CRM",
+    "CRWD",
+    "CSCO",
+    "CVX",
+    "D",
+    "DD",
+    "DE",
+    "DHR",
+    "DIS",
+    "DOW",
+    "DUK",
+    "ECL",
+    "EMR",
+    "EOG",
+    "EQIX",
+    "ETN",
+    "EXC",
+    "F",
+    "FCX",
+    "GE",
+    "GILD",
+    "GM",
+    "GOOGL",
+    "GS",
+    "HAL",
+    "HD",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "ISRG",
+    "JNJ",
+    "JPM",
+    "KMB",
+    "KO",
+    "LIN",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MA",
+    "MAR",
+    "MCD",
+    "MDLZ",
+    "MDT",
+    "META",
+    "MMM",
+    "MO",
+    "MPC",
+    "MRK",
+    "MS",
+    "MSFT",
+    "MU",
+    "NEE",
+    "NFLX",
+    "NKE",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "O",
+    "ORCL",
+    "ORLY",
+    "OXY",
+    "PANW",
+    "PEG",
+    "PEP",
+    "PFE",
+    "PG",
+    "PLD",
+    "PM",
+    "PNC",
+    "PSA",
+    "PSX",
+    "QCOM",
+    "REGN",
+    "RTX",
+    "SBUX",
+    "SCHW",
+    "SHW",
+    "SLB",
+    "SNOW",
+    "SO",
+    "SPG",
+    "SPGI",
+    "SRE",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UNP",
+    "UPS",
+    "USB",
+    "VLO",
+    "VRTX",
+    "VZ",
+    "WELL",
+    "WFC",
+    "WMT",
+    "XEL",
+    "XOM"
+   ],
+   "unmapped": [
+    "V"
+   ],
+   "resolved": {
+    "AAPL": "EarningsPerShareDiluted",
+    "ABBV": "EarningsPerShareDiluted",
+    "ABT": "EarningsPerShareDiluted",
+    "ADBE": "EarningsPerShareDiluted",
+    "AEP": "EarningsPerShareDiluted",
+    "AMAT": "EarningsPerShareDiluted",
+    "AMD": "EarningsPerShareDiluted",
+    "AMGN": "EarningsPerShareDiluted",
+    "AMT": "EarningsPerShareDiluted",
+    "AMZN": "EarningsPerShareDiluted",
+    "APD": "EarningsPerShareDiluted",
+    "AVGO": "EarningsPerShareDiluted",
+    "AXP": "EarningsPerShareDiluted",
+    "BA": "EarningsPerShareDiluted",
+    "BAC": "EarningsPerShareDiluted",
+    "BKNG": "EarningsPerShareDiluted",
+    "BLK": "EarningsPerShareDiluted",
+    "BMY": "EarningsPerShareDiluted",
+    "C": "EarningsPerShareDiluted",
+    "CAT": "EarningsPerShareDiluted",
+    "CB": "EarningsPerShareDiluted",
+    "CCI": "EarningsPerShareDiluted",
+    "CL": "EarningsPerShareDiluted",
+    "CMCSA": "EarningsPerShareDiluted",
+    "CME": "EarningsPerShareDiluted",
+    "CMG": "EarningsPerShareDiluted",
+    "COF": "EarningsPerShareDiluted",
+    "COP": "EarningsPerShareDiluted",
+    "COST": "EarningsPerShareDiluted",
+    "CRM": "EarningsPerShareDiluted",
+    "CRWD": "EarningsPerShareDiluted",
+    "CSCO": "EarningsPerShareDiluted",
+    "CVX": "EarningsPerShareDiluted",
+    "D": "EarningsPerShareDiluted",
+    "DD": "EarningsPerShareDiluted",
+    "DE": "EarningsPerShareDiluted",
+    "DHR": "EarningsPerShareDiluted",
+    "DIS": "EarningsPerShareDiluted",
+    "DOW": "EarningsPerShareDiluted",
+    "DUK": "EarningsPerShareDiluted",
+    "ECL": "EarningsPerShareDiluted",
+    "EMR": "EarningsPerShareDiluted",
+    "EOG": "EarningsPerShareDiluted",
+    "EQIX": "EarningsPerShareDiluted",
+    "ETN": "EarningsPerShareDiluted",
+    "EXC": "EarningsPerShareDiluted",
+    "F": "EarningsPerShareDiluted",
+    "FCX": "EarningsPerShareDiluted",
+    "GE": "EarningsPerShareDiluted",
+    "GILD": "EarningsPerShareDiluted",
+    "GM": "EarningsPerShareDiluted",
+    "GOOGL": "EarningsPerShareDiluted",
+    "GS": "EarningsPerShareDiluted",
+    "HAL": "EarningsPerShareDiluted",
+    "HD": "EarningsPerShareDiluted",
+    "HON": "EarningsPerShareDiluted",
+    "IBM": "EarningsPerShareDiluted",
+    "ICE": "EarningsPerShareDiluted",
+    "INTC": "EarningsPerShareDiluted",
+    "ISRG": "EarningsPerShareDiluted",
+    "JNJ": "EarningsPerShareDiluted",
+    "JPM": "EarningsPerShareDiluted",
+    "KMB": "EarningsPerShareDiluted",
+    "KO": "EarningsPerShareDiluted",
+    "LIN": "EarningsPerShareDiluted",
+    "LLY": "EarningsPerShareDiluted",
+    "LMT": "EarningsPerShareDiluted",
+    "LOW": "EarningsPerShareDiluted",
+    "MA": "EarningsPerShareDiluted",
+    "MAR": "EarningsPerShareDiluted",
+    "MCD": "EarningsPerShareDiluted",
+    "MDLZ": "EarningsPerShareDiluted",
+    "MDT": "EarningsPerShareDiluted",
+    "META": "EarningsPerShareDiluted",
+    "MMM": "EarningsPerShareDiluted",
+    "MO": "EarningsPerShareDiluted",
+    "MPC": "EarningsPerShareDiluted",
+    "MRK": "EarningsPerShareDiluted",
+    "MS": "EarningsPerShareDiluted",
+    "MSFT": "EarningsPerShareDiluted",
+    "MU": "EarningsPerShareDiluted",
+    "NEE": "EarningsPerShareDiluted",
+    "NFLX": "EarningsPerShareDiluted",
+    "NKE": "EarningsPerShareDiluted",
+    "NOW": "EarningsPerShareDiluted",
+    "NUE": "EarningsPerShareDiluted",
+    "NVDA": "EarningsPerShareDiluted",
+    "O": "EarningsPerShareDiluted",
+    "ORCL": "EarningsPerShareDiluted",
+    "ORLY": "EarningsPerShareDiluted",
+    "OXY": "EarningsPerShareDiluted",
+    "PANW": "EarningsPerShareDiluted",
+    "PEG": "EarningsPerShareDiluted",
+    "PEP": "EarningsPerShareDiluted",
+    "PFE": "EarningsPerShareDiluted",
+    "PG": "EarningsPerShareDiluted",
+    "PLD": "EarningsPerShareDiluted",
+    "PM": "EarningsPerShareDiluted",
+    "PNC": "EarningsPerShareDiluted",
+    "PSA": "EarningsPerShareDiluted",
+    "PSX": "EarningsPerShareDiluted",
+    "QCOM": "EarningsPerShareDiluted",
+    "REGN": "EarningsPerShareDiluted",
+    "RTX": "EarningsPerShareDiluted",
+    "SBUX": "EarningsPerShareDiluted",
+    "SCHW": "EarningsPerShareDiluted",
+    "SHW": "EarningsPerShareDiluted",
+    "SLB": "EarningsPerShareDiluted",
+    "SNOW": "EarningsPerShareDiluted",
+    "SO": "EarningsPerShareDiluted",
+    "SPG": "EarningsPerShareDiluted",
+    "SPGI": "EarningsPerShareDiluted",
+    "SRE": "EarningsPerShareDiluted",
+    "SYK": "EarningsPerShareDiluted",
+    "T": "EarningsPerShareDiluted",
+    "TJX": "EarningsPerShareDiluted",
+    "TMO": "EarningsPerShareDiluted",
+    "TMUS": "EarningsPerShareDiluted",
+    "TSLA": "EarningsPerShareDiluted",
+    "TXN": "EarningsPerShareDiluted",
+    "UNH": "EarningsPerShareDiluted",
+    "UNP": "EarningsPerShareDiluted",
+    "UPS": "EarningsPerShareDiluted",
+    "USB": "EarningsPerShareDiluted",
+    "VLO": "EarningsPerShareDiluted",
+    "VRTX": "EarningsPerShareDiluted",
+    "VZ": "EarningsPerShareDiluted",
+    "WELL": "EarningsPerShareDiluted",
+    "WFC": "EarningsPerShareDiluted",
+    "WMT": "EarningsPerShareDiluted",
+    "XEL": "EarningsPerShareDiluted",
+    "XOM": "EarningsPerShareDiluted"
+   }
+  },
+  "net_income": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AVGO",
+    "AXP",
+    "BA",
+    "BAC",
+    "BKNG",
+    "BLK",
+    "BMY",
+    "C",
+    "CAT",
+    "CB",
+    "CCI",
+    "CL",
+    "CMCSA",
+    "CME",
+    "CMG",
+    "COF",
+    "COP",
+    "COST",
+    "CRM",
+    "CRWD",
+    "CSCO",
+    "CVX",
+    "D",
+    "DD",
+    "DE",
+    "DHR",
+    "DIS",
+    "DOW",
+    "DUK",
+    "ECL",
+    "EMR",
+    "EOG",
+    "EQIX",
+    "ETN",
+    "EXC",
+    "F",
+    "FCX",
+    "GE",
+    "GILD",
+    "GM",
+    "GOOGL",
+    "GS",
+    "HAL",
+    "HD",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "ISRG",
+    "JNJ",
+    "JPM",
+    "KMB",
+    "KO",
+    "LIN",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MA",
+    "MAR",
+    "MCD",
+    "MDLZ",
+    "MDT",
+    "META",
+    "MMM",
+    "MO",
+    "MPC",
+    "MRK",
+    "MS",
+    "MSFT",
+    "MU",
+    "NEE",
+    "NFLX",
+    "NKE",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "O",
+    "ORCL",
+    "ORLY",
+    "OXY",
+    "PANW",
+    "PEG",
+    "PEP",
+    "PFE",
+    "PG",
+    "PLD",
+    "PM",
+    "PNC",
+    "PSA",
+    "PSX",
+    "QCOM",
+    "REGN",
+    "RTX",
+    "SBUX",
+    "SCHW",
+    "SHW",
+    "SLB",
+    "SNOW",
+    "SO",
+    "SPGI",
+    "SRE",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UNP",
+    "UPS",
+    "USB",
+    "V",
+    "VLO",
+    "VRTX",
+    "VZ",
+    "WELL",
+    "WFC",
+    "WMT",
+    "XEL",
+    "XOM"
+   ],
+   "unmapped": [
+    "SPG"
+   ],
+   "resolved": {
+    "AAPL": "NetIncomeLoss",
+    "ABBV": "NetIncomeLoss",
+    "ABT": "NetIncomeLoss",
+    "ADBE": "NetIncomeLoss",
+    "AEP": "NetIncomeLoss",
+    "AMAT": "NetIncomeLoss",
+    "AMD": "NetIncomeLoss",
+    "AMGN": "NetIncomeLoss",
+    "AMT": "NetIncomeLoss",
+    "AMZN": "NetIncomeLoss",
+    "APD": "NetIncomeLoss",
+    "AVGO": "NetIncomeLoss",
+    "AXP": "NetIncomeLoss",
+    "BA": "NetIncomeLoss",
+    "BAC": "NetIncomeLoss",
+    "BKNG": "NetIncomeLoss",
+    "BLK": "NetIncomeLoss",
+    "BMY": "NetIncomeLoss",
+    "C": "NetIncomeLoss",
+    "CAT": "NetIncomeLoss",
+    "CB": "NetIncomeLoss",
+    "CCI": "NetIncomeLoss",
+    "CL": "NetIncomeLoss",
+    "CMCSA": "NetIncomeLoss",
+    "CME": "NetIncomeLoss",
+    "CMG": "NetIncomeLoss",
+    "COF": "NetIncomeLoss",
+    "COP": "NetIncomeLoss",
+    "COST": "NetIncomeLoss",
+    "CRM": "NetIncomeLoss",
+    "CRWD": "NetIncomeLoss",
+    "CSCO": "NetIncomeLoss",
+    "CVX": "NetIncomeLoss",
+    "D": "NetIncomeLoss",
+    "DD": "NetIncomeLoss",
+    "DE": "NetIncomeLoss",
+    "DHR": "NetIncomeLoss",
+    "DIS": "NetIncomeLoss",
+    "DOW": "NetIncomeLoss",
+    "DUK": "NetIncomeLoss",
+    "ECL": "NetIncomeLoss",
+    "EMR": "NetIncomeLoss",
+    "EOG": "NetIncomeLoss",
+    "EQIX": "NetIncomeLoss",
+    "ETN": "NetIncomeLoss",
+    "EXC": "NetIncomeLoss",
+    "F": "NetIncomeLoss",
+    "FCX": "NetIncomeLoss",
+    "GE": "NetIncomeLoss",
+    "GILD": "NetIncomeLoss",
+    "GM": "NetIncomeLoss",
+    "GOOGL": "NetIncomeLoss",
+    "GS": "NetIncomeLoss",
+    "HAL": "NetIncomeLoss",
+    "HD": "NetIncomeLoss",
+    "HON": "NetIncomeLoss",
+    "IBM": "NetIncomeLoss",
+    "ICE": "NetIncomeLoss",
+    "INTC": "NetIncomeLoss",
+    "ISRG": "NetIncomeLoss",
+    "JNJ": "NetIncomeLoss",
+    "JPM": "NetIncomeLoss",
+    "KMB": "NetIncomeLoss",
+    "KO": "NetIncomeLoss",
+    "LIN": "NetIncomeLoss",
+    "LLY": "NetIncomeLoss",
+    "LMT": "NetIncomeLoss",
+    "LOW": "NetIncomeLoss",
+    "MA": "NetIncomeLoss",
+    "MAR": "NetIncomeLoss",
+    "MCD": "NetIncomeLoss",
+    "MDLZ": "NetIncomeLoss",
+    "MDT": "NetIncomeLoss",
+    "META": "NetIncomeLoss",
+    "MMM": "NetIncomeLoss",
+    "MO": "NetIncomeLoss",
+    "MPC": "NetIncomeLoss",
+    "MRK": "NetIncomeLoss",
+    "MS": "NetIncomeLoss",
+    "MSFT": "NetIncomeLoss",
+    "MU": "NetIncomeLoss",
+    "NEE": "NetIncomeLoss",
+    "NFLX": "NetIncomeLoss",
+    "NKE": "NetIncomeLoss",
+    "NOW": "NetIncomeLoss",
+    "NUE": "NetIncomeLoss",
+    "NVDA": "NetIncomeLoss",
+    "O": "NetIncomeLoss",
+    "ORCL": "NetIncomeLoss",
+    "ORLY": "NetIncomeLoss",
+    "OXY": "NetIncomeLoss",
+    "PANW": "NetIncomeLoss",
+    "PEG": "NetIncomeLoss",
+    "PEP": "NetIncomeLoss",
+    "PFE": "NetIncomeLoss",
+    "PG": "NetIncomeLoss",
+    "PLD": "NetIncomeLoss",
+    "PM": "NetIncomeLoss",
+    "PNC": "NetIncomeLoss",
+    "PSA": "NetIncomeLoss",
+    "PSX": "NetIncomeLoss",
+    "QCOM": "NetIncomeLoss",
+    "REGN": "NetIncomeLoss",
+    "RTX": "NetIncomeLoss",
+    "SBUX": "NetIncomeLoss",
+    "SCHW": "NetIncomeLoss",
+    "SHW": "NetIncomeLoss",
+    "SLB": "NetIncomeLoss",
+    "SNOW": "NetIncomeLoss",
+    "SO": "NetIncomeLoss",
+    "SPGI": "NetIncomeLoss",
+    "SRE": "NetIncomeLoss",
+    "SYK": "NetIncomeLoss",
+    "T": "NetIncomeLoss",
+    "TJX": "NetIncomeLoss",
+    "TMO": "NetIncomeLoss",
+    "TMUS": "NetIncomeLoss",
+    "TSLA": "NetIncomeLoss",
+    "TXN": "NetIncomeLoss",
+    "UNH": "NetIncomeLoss",
+    "UNP": "NetIncomeLoss",
+    "UPS": "NetIncomeLoss",
+    "USB": "NetIncomeLoss",
+    "V": "NetIncomeLoss",
+    "VLO": "NetIncomeLoss",
+    "VRTX": "NetIncomeLoss",
+    "VZ": "NetIncomeLoss",
+    "WELL": "NetIncomeLoss",
+    "WFC": "NetIncomeLoss",
+    "WMT": "NetIncomeLoss",
+    "XEL": "NetIncomeLoss",
+    "XOM": "NetIncomeLoss"
+   }
+  },
+  "ocf": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AVGO",
+    "AXP",
+    "BA",
+    "BAC",
+    "BKNG",
+    "BLK",
+    "BMY",
+    "C",
+    "CAT",
+    "CB",
+    "CCI",
+    "CL",
+    "CMCSA",
+    "CME",
+    "CMG",
+    "COF",
+    "COP",
+    "COST",
+    "CRM",
+    "CRWD",
+    "CSCO",
+    "CVX",
+    "D",
+    "DD",
+    "DE",
+    "DHR",
+    "DIS",
+    "DOW",
+    "DUK",
+    "ECL",
+    "EMR",
+    "EOG",
+    "EQIX",
+    "ETN",
+    "EXC",
+    "F",
+    "FCX",
+    "GE",
+    "GILD",
+    "GM",
+    "GOOGL",
+    "GS",
+    "HAL",
+    "HD",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "ISRG",
+    "JNJ",
+    "JPM",
+    "KMB",
+    "KO",
+    "LIN",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MA",
+    "MAR",
+    "MCD",
+    "MDLZ",
+    "MDT",
+    "META",
+    "MMM",
+    "MO",
+    "MPC",
+    "MRK",
+    "MS",
+    "MSFT",
+    "MU",
+    "NEE",
+    "NFLX",
+    "NKE",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "O",
+    "ORCL",
+    "ORLY",
+    "OXY",
+    "PANW",
+    "PEG",
+    "PEP",
+    "PFE",
+    "PG",
+    "PLD",
+    "PM",
+    "PNC",
+    "PSA",
+    "PSX",
+    "QCOM",
+    "REGN",
+    "RTX",
+    "SBUX",
+    "SCHW",
+    "SHW",
+    "SLB",
+    "SNOW",
+    "SO",
+    "SPG",
+    "SPGI",
+    "SRE",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UNP",
+    "UPS",
+    "USB",
+    "V",
+    "VLO",
+    "VRTX",
+    "VZ",
+    "WELL",
+    "WFC",
+    "WMT",
+    "XEL",
+    "XOM"
+   ],
+   "unmapped": [],
+   "resolved": {
+    "AAPL": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "ABBV": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "ABT": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "ADBE": "NetCashProvidedByUsedInOperatingActivities",
+    "AEP": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "AMAT": "NetCashProvidedByUsedInOperatingActivities",
+    "AMD": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "AMGN": "NetCashProvidedByUsedInOperatingActivities",
+    "AMT": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "AMZN": "NetCashProvidedByUsedInOperatingActivities",
+    "APD": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "AVGO": "NetCashProvidedByUsedInOperatingActivities",
+    "AXP": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "BA": "NetCashProvidedByUsedInOperatingActivities",
+    "BAC": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "BKNG": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "BLK": "NetCashProvidedByUsedInOperatingActivities",
+    "BMY": "NetCashProvidedByUsedInOperatingActivities",
+    "C": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "CAT": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "CB": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "CCI": "NetCashProvidedByUsedInOperatingActivities",
+    "CL": "NetCashProvidedByUsedInOperatingActivities",
+    "CMCSA": "NetCashProvidedByUsedInOperatingActivities",
+    "CME": "NetCashProvidedByUsedInOperatingActivities",
+    "CMG": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "COF": "NetCashProvidedByUsedInOperatingActivities",
+    "COP": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "COST": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "CRM": "NetCashProvidedByUsedInOperatingActivities",
+    "CRWD": "NetCashProvidedByUsedInOperatingActivities",
+    "CSCO": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "CVX": "NetCashProvidedByUsedInOperatingActivities",
+    "D": "NetCashProvidedByUsedInOperatingActivities",
+    "DD": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "DE": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "DHR": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "DIS": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "DOW": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "DUK": "NetCashProvidedByUsedInOperatingActivities",
+    "ECL": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "EMR": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "EOG": "NetCashProvidedByUsedInOperatingActivities",
+    "EQIX": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "ETN": "NetCashProvidedByUsedInOperatingActivities",
+    "EXC": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "F": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "FCX": "NetCashProvidedByUsedInOperatingActivities",
+    "GE": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "GILD": "NetCashProvidedByUsedInOperatingActivities",
+    "GM": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "GOOGL": "NetCashProvidedByUsedInOperatingActivities",
+    "GS": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "HAL": "NetCashProvidedByUsedInOperatingActivities",
+    "HD": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "HON": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "IBM": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "ICE": "NetCashProvidedByUsedInOperatingActivities",
+    "INTC": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "ISRG": "NetCashProvidedByUsedInOperatingActivities",
+    "JNJ": "NetCashProvidedByUsedInOperatingActivities",
+    "JPM": "NetCashProvidedByUsedInOperatingActivities",
+    "KMB": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "KO": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "LIN": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "LLY": "NetCashProvidedByUsedInOperatingActivities",
+    "LMT": "NetCashProvidedByUsedInOperatingActivities",
+    "LOW": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "MA": "NetCashProvidedByUsedInOperatingActivities",
+    "MAR": "NetCashProvidedByUsedInOperatingActivities",
+    "MCD": "NetCashProvidedByUsedInOperatingActivities",
+    "MDLZ": "NetCashProvidedByUsedInOperatingActivities",
+    "MDT": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "META": "NetCashProvidedByUsedInOperatingActivities",
+    "MMM": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "MO": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "MPC": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "MRK": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "MS": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "MSFT": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "MU": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "NEE": "NetCashProvidedByUsedInOperatingActivities",
+    "NFLX": "NetCashProvidedByUsedInOperatingActivities",
+    "NKE": "NetCashProvidedByUsedInOperatingActivities",
+    "NOW": "NetCashProvidedByUsedInOperatingActivities",
+    "NUE": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "NVDA": "NetCashProvidedByUsedInOperatingActivities",
+    "O": "NetCashProvidedByUsedInOperatingActivities",
+    "ORCL": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "ORLY": "NetCashProvidedByUsedInOperatingActivities",
+    "OXY": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "PANW": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "PEG": "NetCashProvidedByUsedInOperatingActivities",
+    "PEP": "NetCashProvidedByUsedInOperatingActivities",
+    "PFE": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "PG": "NetCashProvidedByUsedInOperatingActivities",
+    "PLD": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "PM": "NetCashProvidedByUsedInOperatingActivities",
+    "PNC": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "PSA": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "PSX": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "QCOM": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "REGN": "NetCashProvidedByUsedInOperatingActivities",
+    "RTX": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "SBUX": "NetCashProvidedByUsedInOperatingActivities",
+    "SCHW": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "SHW": "NetCashProvidedByUsedInOperatingActivities",
+    "SLB": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "SNOW": "NetCashProvidedByUsedInOperatingActivities",
+    "SO": "NetCashProvidedByUsedInOperatingActivities",
+    "SPG": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "SPGI": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "SRE": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "SYK": "NetCashProvidedByUsedInOperatingActivities",
+    "T": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "TJX": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "TMO": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "TMUS": "NetCashProvidedByUsedInOperatingActivities",
+    "TSLA": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "TXN": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "UNH": "NetCashProvidedByUsedInOperatingActivities",
+    "UNP": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "UPS": "NetCashProvidedByUsedInOperatingActivities",
+    "USB": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "V": "NetCashProvidedByUsedInOperatingActivities",
+    "VLO": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "VRTX": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "VZ": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "WELL": "NetCashProvidedByUsedInOperatingActivities",
+    "WFC": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+    "WMT": "NetCashProvidedByUsedInOperatingActivities",
+    "XEL": "NetCashProvidedByUsedInOperatingActivities",
+    "XOM": "NetCashProvidedByUsedInOperatingActivities+NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"
+   }
+  },
+  "capex": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AVGO",
+    "AXP",
+    "BA",
+    "BKNG",
+    "BLK",
+    "BMY",
+    "C",
+    "CAT",
+    "CCI",
+    "CL",
+    "CMCSA",
+    "CME",
+    "CMG",
+    "COF",
+    "COP",
+    "COST",
+    "CRM",
+    "CRWD",
+    "CSCO",
+    "CVX",
+    "D",
+    "DD",
+    "DE",
+    "DHR",
+    "DIS",
+    "DOW",
+    "DUK",
+    "ECL",
+    "EMR",
+    "EOG",
+    "EQIX",
+    "ETN",
+    "EXC",
+    "F",
+    "FCX",
+    "GE",
+    "GILD",
+    "GM",
+    "GOOGL",
+    "GS",
+    "HAL",
+    "HD",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "ISRG",
+    "JNJ",
+    "KMB",
+    "KO",
+    "LIN",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MA",
+    "MAR",
+    "MCD",
+    "MDLZ",
+    "MDT",
+    "META",
+    "MMM",
+    "MO",
+    "MPC",
+    "MRK",
+    "MSFT",
+    "MU",
+    "NFLX",
+    "NKE",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "ORCL",
+    "ORLY",
+    "OXY",
+    "PANW",
+    "PEG",
+    "PEP",
+    "PFE",
+    "PG",
+    "PM",
+    "QCOM",
+    "REGN",
+    "RTX",
+    "SBUX",
+    "SCHW",
+    "SHW",
+    "SLB",
+    "SNOW",
+    "SO",
+    "SPG",
+    "SPGI",
+    "SRE",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UNP",
+    "UPS",
+    "V",
+    "VLO",
+    "VRTX",
+    "VZ",
+    "WMT",
+    "XEL",
+    "XOM"
+   ],
+   "unmapped": [
+    "BAC",
+    "CB",
+    "JPM",
+    "MS",
+    "NEE",
+    "O",
+    "PLD",
+    "PNC",
+    "PSA",
+    "PSX",
+    "USB",
+    "WELL",
+    "WFC"
+   ],
+   "resolved": {
+    "AAPL": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ABBV": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ABT": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ADBE": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "AEP": "PaymentsToAcquireProductiveAssets",
+    "AMAT": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "AMD": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "AMGN": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "AMT": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "AMZN": "PaymentsToAcquireProductiveAssets",
+    "APD": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "AVGO": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "AXP": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "BA": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "BKNG": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "BLK": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "BMY": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "C": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "CAT": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "CCI": "PaymentsToAcquireProductiveAssets",
+    "CL": "PaymentsToAcquireProductiveAssets",
+    "CMCSA": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "CME": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "CMG": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COF": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COP": "PaymentsToAcquireProductiveAssets",
+    "COST": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "CRM": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "CRWD": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "CSCO": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "CVX": "PaymentsToAcquireProductiveAssets",
+    "D": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "DD": "PaymentsToAcquireProductiveAssets",
+    "DE": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "DHR": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "DIS": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "DOW": "PaymentsToAcquireProductiveAssets",
+    "DUK": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ECL": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "EMR": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "EOG": "PaymentsToAcquireOilAndGasPropertyAndEquipment+PaymentsToAcquireOtherPropertyPlantAndEquipment",
+    "EQIX": "PaymentsToAcquireProductiveAssets",
+    "ETN": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "EXC": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "F": "PaymentsToAcquireProductiveAssets",
+    "FCX": "PaymentsToAcquireProductiveAssets",
+    "GE": "PaymentsToAcquireProductiveAssets",
+    "GILD": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "GM": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "GOOGL": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "GS": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "HAL": "PaymentsToAcquireProductiveAssets",
+    "HD": "PaymentsToAcquireProductiveAssets",
+    "HON": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "IBM": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ICE": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "INTC": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ISRG": "PaymentsToAcquireProductiveAssets",
+    "JNJ": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "KMB": "PaymentsToAcquireProductiveAssets",
+    "KO": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "LIN": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "LLY": "PaymentsToAcquireProductiveAssets",
+    "LMT": "PaymentsToAcquireProductiveAssets",
+    "LOW": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MA": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MAR": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MCD": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MDLZ": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MDT": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "META": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MMM": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MO": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MPC": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MRK": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MSFT": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "MU": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "NFLX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "NKE": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "NOW": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "NUE": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "NVDA": "PaymentsToAcquireProductiveAssets",
+    "ORCL": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ORLY": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "OXY": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "PANW": "PaymentsToAcquireProductiveAssets",
+    "PEG": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "PEP": "PaymentsToAcquireProductiveAssets",
+    "PFE": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "PG": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "PM": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "QCOM": "PaymentsToAcquireProductiveAssets",
+    "REGN": "PaymentsToAcquireProductiveAssets",
+    "RTX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "SBUX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "SCHW": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "SHW": "PaymentsToAcquireProductiveAssets",
+    "SLB": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "SNOW": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "SO": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "SPG": "PaymentsToAcquireProductiveAssets",
+    "SPGI": "PaymentsToAcquireProductiveAssets",
+    "SRE": "PaymentsToAcquireProductiveAssets",
+    "SYK": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "T": "PaymentsToAcquireProductiveAssets",
+    "TJX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "TMO": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "TMUS": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "TSLA": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "TXN": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "UNH": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "UNP": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "UPS": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "V": "PaymentsToAcquireProductiveAssets",
+    "VLO": "PaymentsToAcquireProductiveAssets",
+    "VRTX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "VZ": "PaymentsToAcquireProductiveAssets",
+    "WMT": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "XEL": "PaymentsToAcquireProductiveAssets",
+    "XOM": "PaymentsToAcquirePropertyPlantAndEquipment"
+   }
+  },
+  "cash": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AVGO",
+    "AXP",
+    "BA",
+    "BAC",
+    "BKNG",
+    "BLK",
+    "BMY",
+    "C",
+    "CAT",
+    "CB",
+    "CCI",
+    "CL",
+    "CMCSA",
+    "CME",
+    "CMG",
+    "COP",
+    "COST",
+    "CRM",
+    "CRWD",
+    "CSCO",
+    "CVX",
+    "D",
+    "DD",
+    "DE",
+    "DHR",
+    "DIS",
+    "DOW",
+    "DUK",
+    "ECL",
+    "EMR",
+    "EOG",
+    "EQIX",
+    "ETN",
+    "EXC",
+    "F",
+    "FCX",
+    "GE",
+    "GILD",
+    "GM",
+    "GOOGL",
+    "GS",
+    "HAL",
+    "HD",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "ISRG",
+    "JNJ",
+    "JPM",
+    "KMB",
+    "KO",
+    "LIN",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MA",
+    "MAR",
+    "MCD",
+    "MDLZ",
+    "MDT",
+    "META",
+    "MMM",
+    "MO",
+    "MPC",
+    "MRK",
+    "MS",
+    "MSFT",
+    "MU",
+    "NEE",
+    "NFLX",
+    "NKE",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "O",
+    "ORCL",
+    "ORLY",
+    "OXY",
+    "PANW",
+    "PEG",
+    "PEP",
+    "PFE",
+    "PG",
+    "PLD",
+    "PM",
+    "PSA",
+    "PSX",
+    "QCOM",
+    "REGN",
+    "RTX",
+    "SBUX",
+    "SCHW",
+    "SHW",
+    "SLB",
+    "SNOW",
+    "SO",
+    "SPG",
+    "SPGI",
+    "SRE",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UNP",
+    "UPS",
+    "USB",
+    "V",
+    "VLO",
+    "VRTX",
+    "VZ",
+    "WELL",
+    "WMT",
+    "XEL",
+    "XOM"
+   ],
+   "unmapped": [
+    "COF",
+    "PNC",
+    "WFC"
+   ],
+   "resolved": {
+    "AAPL": "CashAndCashEquivalentsAtCarryingValue",
+    "ABBV": "CashAndCashEquivalentsAtCarryingValue",
+    "ABT": "CashAndCashEquivalentsAtCarryingValue",
+    "ADBE": "CashAndCashEquivalentsAtCarryingValue",
+    "AEP": "CashAndCashEquivalentsAtCarryingValue",
+    "AMAT": "CashAndCashEquivalentsAtCarryingValue",
+    "AMD": "CashAndCashEquivalentsAtCarryingValue",
+    "AMGN": "CashAndCashEquivalentsAtCarryingValue",
+    "AMT": "CashAndCashEquivalentsAtCarryingValue",
+    "AMZN": "CashAndCashEquivalentsAtCarryingValue",
+    "APD": "CashAndCashEquivalentsAtCarryingValue",
+    "AVGO": "CashAndCashEquivalentsAtCarryingValue",
+    "AXP": "CashAndCashEquivalentsAtCarryingValue",
+    "BA": "CashAndCashEquivalentsAtCarryingValue",
+    "BAC": "CashAndCashEquivalentsAtCarryingValue",
+    "BKNG": "CashAndCashEquivalentsAtCarryingValue",
+    "BLK": "CashAndCashEquivalentsAtCarryingValue",
+    "BMY": "CashAndCashEquivalentsAtCarryingValue",
+    "C": "CashAndCashEquivalentsAtCarryingValue",
+    "CAT": "CashAndCashEquivalentsAtCarryingValue",
+    "CB": "CashAndCashEquivalentsAtCarryingValue",
+    "CCI": "CashAndCashEquivalentsAtCarryingValue",
+    "CL": "CashAndCashEquivalentsAtCarryingValue",
+    "CMCSA": "CashAndCashEquivalentsAtCarryingValue",
+    "CME": "CashAndCashEquivalentsAtCarryingValue",
+    "CMG": "CashAndCashEquivalentsAtCarryingValue",
+    "COP": "CashAndCashEquivalentsAtCarryingValue",
+    "COST": "CashAndCashEquivalentsAtCarryingValue",
+    "CRM": "CashAndCashEquivalentsAtCarryingValue",
+    "CRWD": "CashAndCashEquivalentsAtCarryingValue",
+    "CSCO": "CashAndCashEquivalentsAtCarryingValue",
+    "CVX": "CashAndCashEquivalentsAtCarryingValue",
+    "D": "CashAndCashEquivalentsAtCarryingValue",
+    "DD": "CashAndCashEquivalentsAtCarryingValue",
+    "DE": "CashAndCashEquivalentsAtCarryingValue",
+    "DHR": "CashAndCashEquivalentsAtCarryingValue",
+    "DIS": "CashAndCashEquivalentsAtCarryingValue",
+    "DOW": "CashAndCashEquivalentsAtCarryingValue",
+    "DUK": "CashAndCashEquivalentsAtCarryingValue",
+    "ECL": "CashAndCashEquivalentsAtCarryingValue",
+    "EMR": "CashAndCashEquivalentsAtCarryingValue",
+    "EOG": "CashAndCashEquivalentsAtCarryingValue",
+    "EQIX": "CashAndCashEquivalentsAtCarryingValue",
+    "ETN": "CashAndCashEquivalentsAtCarryingValue",
+    "EXC": "CashAndCashEquivalentsAtCarryingValue",
+    "F": "CashAndCashEquivalentsAtCarryingValue",
+    "FCX": "CashAndCashEquivalentsAtCarryingValue",
+    "GE": "CashAndCashEquivalentsAtCarryingValue",
+    "GILD": "CashAndCashEquivalentsAtCarryingValue",
+    "GM": "CashAndCashEquivalentsAtCarryingValue",
+    "GOOGL": "CashAndCashEquivalentsAtCarryingValue",
+    "GS": "CashAndCashEquivalentsAtCarryingValue",
+    "HAL": "CashAndCashEquivalentsAtCarryingValue",
+    "HD": "CashAndCashEquivalentsAtCarryingValue",
+    "HON": "CashAndCashEquivalentsAtCarryingValue",
+    "IBM": "CashAndCashEquivalentsAtCarryingValue",
+    "ICE": "CashAndCashEquivalentsAtCarryingValue",
+    "INTC": "CashAndCashEquivalentsAtCarryingValue",
+    "ISRG": "CashAndCashEquivalentsAtCarryingValue",
+    "JNJ": "CashAndCashEquivalentsAtCarryingValue",
+    "JPM": "CashAndCashEquivalentsAtCarryingValue",
+    "KMB": "CashAndCashEquivalentsAtCarryingValue",
+    "KO": "CashAndCashEquivalentsAtCarryingValue",
+    "LIN": "CashAndCashEquivalentsAtCarryingValue",
+    "LLY": "CashAndCashEquivalentsAtCarryingValue",
+    "LMT": "CashAndCashEquivalentsAtCarryingValue",
+    "LOW": "CashAndCashEquivalentsAtCarryingValue",
+    "MA": "CashAndCashEquivalentsAtCarryingValue",
+    "MAR": "CashAndCashEquivalentsAtCarryingValue",
+    "MCD": "CashAndCashEquivalentsAtCarryingValue",
+    "MDLZ": "CashAndCashEquivalentsAtCarryingValue",
+    "MDT": "CashAndCashEquivalentsAtCarryingValue",
+    "META": "CashAndCashEquivalentsAtCarryingValue",
+    "MMM": "CashAndCashEquivalentsAtCarryingValue",
+    "MO": "CashAndCashEquivalentsAtCarryingValue",
+    "MPC": "CashAndCashEquivalentsAtCarryingValue",
+    "MRK": "CashAndCashEquivalentsAtCarryingValue",
+    "MS": "CashAndCashEquivalentsAtCarryingValue",
+    "MSFT": "CashAndCashEquivalentsAtCarryingValue",
+    "MU": "CashAndCashEquivalentsAtCarryingValue",
+    "NEE": "CashAndCashEquivalentsAtCarryingValue",
+    "NFLX": "CashAndCashEquivalentsAtCarryingValue",
+    "NKE": "CashAndCashEquivalentsAtCarryingValue",
+    "NOW": "CashAndCashEquivalentsAtCarryingValue",
+    "NUE": "CashAndCashEquivalentsAtCarryingValue",
+    "NVDA": "CashAndCashEquivalentsAtCarryingValue",
+    "O": "CashAndCashEquivalentsAtCarryingValue",
+    "ORCL": "CashAndCashEquivalentsAtCarryingValue",
+    "ORLY": "CashAndCashEquivalentsAtCarryingValue",
+    "OXY": "CashAndCashEquivalentsAtCarryingValue",
+    "PANW": "CashAndCashEquivalentsAtCarryingValue",
+    "PEG": "CashAndCashEquivalentsAtCarryingValue",
+    "PEP": "CashAndCashEquivalentsAtCarryingValue",
+    "PFE": "CashAndCashEquivalentsAtCarryingValue",
+    "PG": "CashAndCashEquivalentsAtCarryingValue",
+    "PLD": "CashAndCashEquivalentsAtCarryingValue",
+    "PM": "CashAndCashEquivalentsAtCarryingValue",
+    "PSA": "CashAndCashEquivalentsAtCarryingValue",
+    "PSX": "CashAndCashEquivalentsAtCarryingValue",
+    "QCOM": "CashAndCashEquivalentsAtCarryingValue",
+    "REGN": "CashAndCashEquivalentsAtCarryingValue",
+    "RTX": "CashAndCashEquivalentsAtCarryingValue",
+    "SBUX": "CashAndCashEquivalentsAtCarryingValue",
+    "SCHW": "CashAndCashEquivalentsAtCarryingValue",
+    "SHW": "CashAndCashEquivalentsAtCarryingValue",
+    "SLB": "CashAndCashEquivalentsAtCarryingValue",
+    "SNOW": "CashAndCashEquivalentsAtCarryingValue",
+    "SO": "CashAndCashEquivalentsAtCarryingValue",
+    "SPG": "CashAndCashEquivalentsAtCarryingValue",
+    "SPGI": "CashAndCashEquivalentsAtCarryingValue",
+    "SRE": "CashAndCashEquivalentsAtCarryingValue",
+    "SYK": "CashAndCashEquivalentsAtCarryingValue",
+    "T": "CashAndCashEquivalentsAtCarryingValue",
+    "TJX": "CashAndCashEquivalentsAtCarryingValue",
+    "TMO": "CashAndCashEquivalentsAtCarryingValue",
+    "TMUS": "CashAndCashEquivalentsAtCarryingValue",
+    "TSLA": "CashAndCashEquivalentsAtCarryingValue",
+    "TXN": "CashAndCashEquivalentsAtCarryingValue",
+    "UNH": "CashAndCashEquivalentsAtCarryingValue",
+    "UNP": "CashAndCashEquivalentsAtCarryingValue",
+    "UPS": "CashAndCashEquivalentsAtCarryingValue",
+    "USB": "CashAndCashEquivalentsAtCarryingValue",
+    "V": "CashAndCashEquivalentsAtCarryingValue",
+    "VLO": "CashAndCashEquivalentsAtCarryingValue",
+    "VRTX": "CashAndCashEquivalentsAtCarryingValue",
+    "VZ": "CashAndCashEquivalentsAtCarryingValue",
+    "WELL": "CashAndCashEquivalentsAtCarryingValue",
+    "WMT": "CashAndCashEquivalentsAtCarryingValue",
+    "XEL": "CashAndCashEquivalentsAtCarryingValue",
+    "XOM": "CashAndCashEquivalentsAtCarryingValue"
+   }
+  },
+  "mkt_secs": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AXP",
+    "BA",
+    "BKNG",
+    "BMY",
+    "CAT",
+    "CB",
+    "CL",
+    "CMCSA",
+    "CME",
+    "CMG",
+    "COP",
+    "COST",
+    "CRM",
+    "CRWD",
+    "CSCO",
+    "CVX",
+    "DD",
+    "DOW",
+    "DUK",
+    "EMR",
+    "EQIX",
+    "ETN",
+    "F",
+    "GILD",
+    "GM",
+    "GOOGL",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "ISRG",
+    "JNJ",
+    "KO",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MCD",
+    "MDT",
+    "META",
+    "MMM",
+    "MPC",
+    "MRK",
+    "MSFT",
+    "MU",
+    "NFLX",
+    "NKE",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "O",
+    "ORCL",
+    "PANW",
+    "PEP",
+    "PFE",
+    "QCOM",
+    "REGN",
+    "RTX",
+    "SBUX",
+    "SLB",
+    "SNOW",
+    "SPG",
+    "SPGI",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UPS",
+    "V",
+    "VRTX",
+    "VZ",
+    "XOM"
+   ],
+   "unmapped": [
+    "AVGO",
+    "BAC",
+    "BLK",
+    "C",
+    "CCI",
+    "COF",
+    "D",
+    "DE",
+    "DHR",
+    "DIS",
+    "ECL",
+    "EOG",
+    "EXC",
+    "FCX",
+    "GE",
+    "GS",
+    "HAL",
+    "HD",
+    "JPM",
+    "KMB",
+    "LIN",
+    "MA",
+    "MAR",
+    "MDLZ",
+    "MO",
+    "MS",
+    "NEE",
+    "ORLY",
+    "OXY",
+    "PEG",
+    "PG",
+    "PLD",
+    "PM",
+    "PNC",
+    "PSA",
+    "PSX",
+    "SCHW",
+    "SHW",
+    "SO",
+    "SRE",
+    "UNP",
+    "USB",
+    "VLO",
+    "WELL",
+    "WFC",
+    "WMT",
+    "XEL"
+   ],
+   "resolved": {
+    "AAPL": "MarketableSecuritiesCurrent",
+    "ABBV": "ShortTermInvestments",
+    "ABT": "ShortTermInvestments",
+    "ADBE": "ShortTermInvestments",
+    "AEP": "ShortTermInvestments",
+    "AMAT": "ShortTermInvestments",
+    "AMD": "ShortTermInvestments",
+    "AMGN": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "AMT": "ShortTermInvestments",
+    "AMZN": "MarketableSecuritiesCurrent",
+    "APD": "ShortTermInvestments",
+    "AXP": "ShortTermInvestments",
+    "BA": "ShortTermInvestments",
+    "BKNG": "ShortTermInvestments",
+    "BMY": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "CAT": "ShortTermInvestments",
+    "CB": "ShortTermInvestments",
+    "CL": "MarketableSecuritiesCurrent",
+    "CMCSA": "ShortTermInvestments",
+    "CME": "MarketableSecuritiesCurrent",
+    "CMG": "MarketableSecuritiesCurrent",
+    "COP": "ShortTermInvestments",
+    "COST": "ShortTermInvestments",
+    "CRM": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "CRWD": "ShortTermInvestments",
+    "CSCO": "ShortTermInvestments",
+    "CVX": "MarketableSecuritiesCurrent",
+    "DD": "MarketableSecuritiesCurrent",
+    "DOW": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "DUK": "ShortTermInvestments",
+    "EMR": "ShortTermInvestments",
+    "EQIX": "ShortTermInvestments",
+    "ETN": "ShortTermInvestments",
+    "F": "MarketableSecuritiesCurrent",
+    "GILD": "MarketableSecuritiesCurrent",
+    "GM": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "GOOGL": "MarketableSecuritiesCurrent",
+    "HON": "ShortTermInvestments",
+    "IBM": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "ICE": "ShortTermInvestments",
+    "INTC": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "ISRG": "MarketableSecuritiesCurrent",
+    "JNJ": "MarketableSecuritiesCurrent",
+    "KO": "MarketableSecuritiesCurrent",
+    "LLY": "ShortTermInvestments",
+    "LMT": "ShortTermInvestments",
+    "LOW": "ShortTermInvestments",
+    "MCD": "ShortTermInvestments",
+    "MDT": "ShortTermInvestments",
+    "META": "MarketableSecuritiesCurrent",
+    "MMM": "MarketableSecuritiesCurrent",
+    "MPC": "ShortTermInvestments",
+    "MRK": "MarketableSecuritiesCurrent",
+    "MSFT": "ShortTermInvestments",
+    "MU": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "NFLX": "ShortTermInvestments",
+    "NKE": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "NOW": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "NUE": "ShortTermInvestments",
+    "NVDA": "MarketableSecuritiesCurrent",
+    "O": "ShortTermInvestments",
+    "ORCL": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "PANW": "ShortTermInvestments",
+    "PEP": "ShortTermInvestments",
+    "PFE": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "QCOM": "MarketableSecuritiesCurrent",
+    "REGN": "MarketableSecuritiesCurrent",
+    "RTX": "MarketableSecuritiesCurrent",
+    "SBUX": "ShortTermInvestments",
+    "SLB": "ShortTermInvestments",
+    "SNOW": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "SPG": "ShortTermInvestments",
+    "SPGI": "ShortTermInvestments",
+    "SYK": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "T": "ShortTermInvestments",
+    "TJX": "ShortTermInvestments",
+    "TMO": "ShortTermInvestments",
+    "TMUS": "ShortTermInvestments",
+    "TSLA": "ShortTermInvestments",
+    "TXN": "ShortTermInvestments",
+    "UNH": "ShortTermInvestments",
+    "UPS": "MarketableSecuritiesCurrent",
+    "V": "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "VRTX": "MarketableSecuritiesCurrent",
+    "VZ": "ShortTermInvestments",
+    "XOM": "MarketableSecuritiesCurrent"
+   }
+  },
+  "debt_current": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AVGO",
+    "AXP",
+    "BA",
+    "BAC",
+    "BKNG",
+    "BMY",
+    "C",
+    "CAT",
+    "CB",
+    "CCI",
+    "CL",
+    "CMCSA",
+    "CME",
+    "COF",
+    "COP",
+    "COST",
+    "CRM",
+    "CSCO",
+    "CVX",
+    "D",
+    "DD",
+    "DE",
+    "DHR",
+    "DIS",
+    "DOW",
+    "DUK",
+    "ECL",
+    "EMR",
+    "EOG",
+    "EQIX",
+    "ETN",
+    "EXC",
+    "FCX",
+    "GE",
+    "GILD",
+    "GOOGL",
+    "GS",
+    "HAL",
+    "HD",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "JNJ",
+    "JPM",
+    "KMB",
+    "KO",
+    "LIN",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MA",
+    "MAR",
+    "MCD",
+    "MDLZ",
+    "MDT",
+    "META",
+    "MMM",
+    "MO",
+    "MPC",
+    "MRK",
+    "MS",
+    "MSFT",
+    "MU",
+    "NEE",
+    "NFLX",
+    "NKE",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "O",
+    "ORCL",
+    "ORLY",
+    "OXY",
+    "PEG",
+    "PEP",
+    "PFE",
+    "PG",
+    "PM",
+    "PNC",
+    "PSA",
+    "PSX",
+    "QCOM",
+    "REGN",
+    "RTX",
+    "SBUX",
+    "SCHW",
+    "SHW",
+    "SLB",
+    "SO",
+    "SPGI",
+    "SRE",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UNP",
+    "UPS",
+    "USB",
+    "V",
+    "VLO",
+    "VRTX",
+    "VZ",
+    "WFC",
+    "WMT",
+    "XEL",
+    "XOM"
+   ],
+   "unmapped": [
+    "BLK",
+    "CMG",
+    "CRWD",
+    "F",
+    "GM",
+    "ISRG",
+    "PANW",
+    "PLD",
+    "SNOW",
+    "SPG",
+    "WELL"
+   ],
+   "resolved": {
+    "AAPL": "LongTermDebtCurrent",
+    "ABBV": "ShortTermBorrowings",
+    "ABT": "LongTermDebtCurrent",
+    "ADBE": "DebtCurrent",
+    "AEP": "LongTermDebtCurrent",
+    "AMAT": "ShortTermBorrowings",
+    "AMD": "LongTermDebtCurrent",
+    "AMGN": "LongTermDebtCurrent",
+    "AMT": "LongTermDebtCurrent",
+    "AMZN": "LongTermDebtCurrent",
+    "APD": "ShortTermBorrowings",
+    "AVGO": "LongTermDebtCurrent",
+    "AXP": "ShortTermBorrowings",
+    "BA": "DebtCurrent",
+    "BAC": "OtherShortTermBorrowings",
+    "BKNG": "LongTermDebtCurrent",
+    "BMY": "DebtCurrent",
+    "C": "ShortTermBorrowings",
+    "CAT": "ShortTermBorrowings",
+    "CB": "ShortTermBorrowings",
+    "CCI": "DebtCurrent",
+    "CL": "LongTermDebtCurrent",
+    "CMCSA": "DebtCurrent",
+    "CME": "ShortTermBorrowings",
+    "COF": "ShortTermBorrowings",
+    "COP": "DebtCurrent",
+    "COST": "LongTermDebtCurrent",
+    "CRM": "LongTermDebtCurrent",
+    "CSCO": "DebtCurrent",
+    "CVX": "ShortTermBorrowings",
+    "D": "ShortTermBorrowings",
+    "DD": "DebtCurrent",
+    "DE": "DebtCurrent",
+    "DHR": "DebtCurrent",
+    "DIS": "LongTermDebtCurrent",
+    "DOW": "ShortTermBorrowings",
+    "DUK": "LongTermDebtCurrent",
+    "ECL": "DebtCurrent",
+    "EMR": "DebtCurrent",
+    "EOG": "LongTermDebtCurrent",
+    "EQIX": "LongTermDebtCurrent",
+    "ETN": "ShortTermBorrowings",
+    "EXC": "ShortTermBorrowings",
+    "FCX": "LongTermDebtCurrent",
+    "GE": "DebtCurrent",
+    "GILD": "DebtCurrent",
+    "GOOGL": "LongTermDebtCurrent",
+    "GS": "OtherShortTermBorrowings",
+    "HAL": "LongTermDebtCurrent",
+    "HD": "CommercialPaper",
+    "HON": "ShortTermBorrowings",
+    "IBM": "ShortTermBorrowings",
+    "ICE": "LongTermDebtCurrent",
+    "INTC": "DebtCurrent",
+    "JNJ": "ShortTermBorrowings",
+    "JPM": "ShortTermBorrowings",
+    "KMB": "DebtCurrent",
+    "KO": "CommercialPaper",
+    "LIN": "LongTermDebtCurrent",
+    "LLY": "DebtCurrent",
+    "LMT": "LongTermDebtCurrent",
+    "LOW": "ShortTermBorrowings",
+    "MA": "LongTermDebtCurrent",
+    "MAR": "LongTermDebtCurrent",
+    "MCD": "ShortTermBorrowings",
+    "MDLZ": "ShortTermBorrowings",
+    "MDT": "DebtCurrent",
+    "META": "LongTermDebtCurrent",
+    "MMM": "DebtCurrent",
+    "MO": "LongTermDebtCurrent",
+    "MPC": "DebtCurrent",
+    "MRK": "DebtCurrent",
+    "MS": "LongTermDebtCurrent",
+    "MSFT": "LongTermDebtCurrent",
+    "MU": "DebtCurrent",
+    "NEE": "LongTermDebtCurrent",
+    "NFLX": "ShortTermBorrowings",
+    "NKE": "LongTermDebtCurrent",
+    "NOW": "ShortTermBorrowings",
+    "NUE": "ShortTermBorrowings",
+    "NVDA": "DebtCurrent",
+    "O": "CommercialPaper",
+    "ORCL": "DebtCurrent",
+    "ORLY": "LongTermDebtCurrent",
+    "OXY": "LongTermDebtCurrent",
+    "PEG": "LongTermDebtCurrent",
+    "PEP": "ShortTermBorrowings",
+    "PFE": "DebtCurrent",
+    "PG": "DebtCurrent",
+    "PM": "ShortTermBorrowings",
+    "PNC": "CommercialPaper",
+    "PSA": "CommercialPaper",
+    "PSX": "DebtCurrent",
+    "QCOM": "DebtCurrent",
+    "REGN": "ShortTermBorrowings",
+    "RTX": "ShortTermBorrowings",
+    "SBUX": "LongTermDebtCurrent",
+    "SCHW": "OtherShortTermBorrowings",
+    "SHW": "LongTermDebtCurrent",
+    "SLB": "LongTermDebtCurrent",
+    "SO": "ShortTermBorrowings",
+    "SPGI": "DebtCurrent",
+    "SRE": "ShortTermBorrowings",
+    "SYK": "DebtCurrent",
+    "T": "DebtCurrent",
+    "TJX": "LongTermDebtCurrent",
+    "TMO": "DebtCurrent",
+    "TMUS": "ShortTermBorrowings",
+    "TSLA": "DebtCurrent",
+    "TXN": "LongTermDebtCurrent",
+    "UNH": "DebtCurrent",
+    "UNP": "CommercialPaper",
+    "UPS": "DebtCurrent",
+    "USB": "ShortTermBorrowings",
+    "V": "LongTermDebtCurrent",
+    "VLO": "DebtCurrent",
+    "VRTX": "LongTermDebtCurrent",
+    "VZ": "LongTermDebtCurrent",
+    "WFC": "ShortTermBorrowings",
+    "WMT": "LongTermDebtCurrent",
+    "XEL": "ShortTermBorrowings",
+    "XOM": "DebtCurrent"
+   }
+  },
+  "debt_long": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AVGO",
+    "AXP",
+    "BA",
+    "BAC",
+    "BKNG",
+    "BLK",
+    "BMY",
+    "C",
+    "CAT",
+    "CB",
+    "CCI",
+    "CL",
+    "CMG",
+    "COF",
+    "COP",
+    "COST",
+    "CRM",
+    "CRWD",
+    "CSCO",
+    "CVX",
+    "D",
+    "DD",
+    "DE",
+    "DHR",
+    "DIS",
+    "DOW",
+    "DUK",
+    "ECL",
+    "EMR",
+    "EOG",
+    "EQIX",
+    "ETN",
+    "EXC",
+    "F",
+    "FCX",
+    "GE",
+    "GILD",
+    "GOOGL",
+    "GS",
+    "HAL",
+    "HD",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "JNJ",
+    "JPM",
+    "KMB",
+    "KO",
+    "LIN",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MA",
+    "MAR",
+    "MCD",
+    "MDLZ",
+    "MDT",
+    "META",
+    "MMM",
+    "MO",
+    "MPC",
+    "MRK",
+    "MS",
+    "MSFT",
+    "MU",
+    "NEE",
+    "NFLX",
+    "NKE",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "O",
+    "ORCL",
+    "ORLY",
+    "OXY",
+    "PANW",
+    "PEG",
+    "PEP",
+    "PFE",
+    "PG",
+    "PLD",
+    "PM",
+    "PNC",
+    "PSA",
+    "PSX",
+    "QCOM",
+    "REGN",
+    "RTX",
+    "SBUX",
+    "SCHW",
+    "SHW",
+    "SLB",
+    "SPG",
+    "SPGI",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UNP",
+    "UPS",
+    "USB",
+    "V",
+    "VLO",
+    "VRTX",
+    "VZ",
+    "WELL",
+    "WFC",
+    "WMT",
+    "XEL",
+    "XOM"
+   ],
+   "unmapped": [
+    "CMCSA",
+    "CME",
+    "GM",
+    "ISRG",
+    "SNOW",
+    "SO",
+    "SRE"
+   ],
+   "resolved": {
+    "AAPL": "LongTermDebt",
+    "ABBV": "LongTermDebt",
+    "ABT": "LongTermDebtNoncurrent",
+    "ADBE": "LongTermDebt",
+    "AEP": "LongTermDebt",
+    "AMAT": "LongTermDebtNoncurrent",
+    "AMD": "LongTermDebtNoncurrent",
+    "AMGN": "LongTermDebt",
+    "AMT": "LongTermDebt",
+    "AMZN": "LongTermDebt",
+    "APD": "LongTermDebtNoncurrent",
+    "AVGO": "LongTermDebt",
+    "AXP": "LongTermDebt",
+    "BA": "LongTermDebt",
+    "BAC": "LongTermDebt",
+    "BKNG": "LongTermDebtNoncurrent",
+    "BLK": "LongTermDebt",
+    "BMY": "LongTermDebt",
+    "C": "LongTermDebt",
+    "CAT": "LongTermDebtNoncurrent",
+    "CB": "LongTermDebt",
+    "CCI": "LongTermDebt",
+    "CL": "LongTermDebtNoncurrent",
+    "CMG": "LongTermDebt",
+    "COF": "LongTermDebt",
+    "COP": "LongTermDebt",
+    "COST": "LongTermDebtNoncurrent",
+    "CRM": "LongTermDebt",
+    "CRWD": "LongTermDebtNoncurrent",
+    "CSCO": "LongTermDebt",
+    "CVX": "LongTermDebt",
+    "D": "LongTermDebt",
+    "DD": "LongTermDebt",
+    "DE": "LongTermDebtNoncurrent",
+    "DHR": "LongTermDebt",
+    "DIS": "LongTermDebtNoncurrent",
+    "DOW": "LongTermDebt",
+    "DUK": "LongTermDebtNoncurrent",
+    "ECL": "LongTermDebtNoncurrent",
+    "EMR": "LongTermDebtNoncurrent",
+    "EOG": "LongTermDebtNoncurrent",
+    "EQIX": "LongTermDebt",
+    "ETN": "LongTermDebt",
+    "EXC": "LongTermDebtNoncurrent",
+    "F": "LongTermDebtNoncurrent",
+    "FCX": "LongTermDebtNoncurrent",
+    "GE": "LongTermDebt",
+    "GILD": "LongTermDebt",
+    "GOOGL": "LongTermDebtNoncurrent",
+    "GS": "LongTermDebtNoncurrent",
+    "HAL": "LongTermDebt",
+    "HD": "LongTermDebt",
+    "HON": "LongTermDebt",
+    "IBM": "LongTermDebtNoncurrent",
+    "ICE": "LongTermDebtNoncurrent",
+    "INTC": "LongTermDebtNoncurrent",
+    "JNJ": "LongTermDebtNoncurrent",
+    "JPM": "LongTermDebt",
+    "KMB": "LongTermDebt",
+    "KO": "LongTermDebt",
+    "LIN": "LongTermDebt",
+    "LLY": "LongTermDebtNoncurrent",
+    "LMT": "LongTermDebtNoncurrent",
+    "LOW": "LongTermDebt",
+    "MA": "LongTermDebtNoncurrent",
+    "MAR": "LongTermDebt",
+    "MCD": "LongTermDebtNoncurrent",
+    "MDLZ": "LongTermDebt",
+    "MDT": "LongTermDebtNoncurrent",
+    "META": "LongTermDebtNoncurrent",
+    "MMM": "LongTermDebtNoncurrent",
+    "MO": "LongTermDebt",
+    "MPC": "LongTermDebt",
+    "MRK": "LongTermDebtNoncurrent",
+    "MS": "LongTermDebt",
+    "MSFT": "LongTermDebt",
+    "MU": "LongTermDebt",
+    "NEE": "LongTermDebtNoncurrent",
+    "NFLX": "LongTermDebtNoncurrent",
+    "NKE": "LongTermDebtNoncurrent",
+    "NOW": "LongTermDebt",
+    "NUE": "LongTermDebtNoncurrent",
+    "NVDA": "LongTermDebt",
+    "O": "LongTermDebt",
+    "ORCL": "LongTermDebt",
+    "ORLY": "LongTermDebtNoncurrent",
+    "OXY": "LongTermDebt",
+    "PANW": "LongTermDebt",
+    "PEG": "LongTermDebt",
+    "PEP": "LongTermDebt",
+    "PFE": "LongTermDebtNoncurrent",
+    "PG": "LongTermDebtNoncurrent",
+    "PLD": "LongTermDebt",
+    "PM": "LongTermDebt",
+    "PNC": "LongTermDebt",
+    "PSA": "LongTermDebt",
+    "PSX": "LongTermDebt",
+    "QCOM": "LongTermDebt",
+    "REGN": "LongTermDebtNoncurrent",
+    "RTX": "LongTermDebt",
+    "SBUX": "LongTermDebt",
+    "SCHW": "LongTermDebt",
+    "SHW": "LongTermDebt",
+    "SLB": "LongTermDebtNoncurrent",
+    "SPG": "LongTermDebt",
+    "SPGI": "LongTermDebt",
+    "SYK": "LongTermDebtNoncurrent",
+    "T": "LongTermDebt",
+    "TJX": "LongTermDebtNoncurrent",
+    "TMO": "LongTermDebt",
+    "TMUS": "LongTermDebt",
+    "TSLA": "LongTermDebt",
+    "TXN": "LongTermDebt",
+    "UNH": "LongTermDebtNoncurrent",
+    "UNP": "LongTermDebt",
+    "UPS": "LongTermDebt",
+    "USB": "LongTermDebt",
+    "V": "LongTermDebtNoncurrent",
+    "VLO": "LongTermDebt",
+    "VRTX": "LongTermDebtNoncurrent",
+    "VZ": "LongTermDebt",
+    "WELL": "LongTermDebt",
+    "WFC": "LongTermDebt",
+    "WMT": "LongTermDebtNoncurrent",
+    "XEL": "LongTermDebt",
+    "XOM": "LongTermDebtNoncurrent"
+   }
+  },
+  "shares": {
+   "mapped": [
+    "AAPL",
+    "ABBV",
+    "ABT",
+    "ADBE",
+    "AEP",
+    "AMAT",
+    "AMD",
+    "AMGN",
+    "AMT",
+    "AMZN",
+    "APD",
+    "AVGO",
+    "AXP",
+    "BA",
+    "BAC",
+    "BKNG",
+    "BLK",
+    "BMY",
+    "C",
+    "CAT",
+    "CB",
+    "CCI",
+    "CL",
+    "CMG",
+    "COF",
+    "COP",
+    "COST",
+    "CRM",
+    "CRWD",
+    "CSCO",
+    "CVX",
+    "D",
+    "DD",
+    "DE",
+    "DHR",
+    "DIS",
+    "DOW",
+    "DUK",
+    "ECL",
+    "EMR",
+    "EOG",
+    "EQIX",
+    "ETN",
+    "EXC",
+    "FCX",
+    "GE",
+    "GILD",
+    "GM",
+    "GOOGL",
+    "GS",
+    "HAL",
+    "HD",
+    "HON",
+    "IBM",
+    "ICE",
+    "INTC",
+    "ISRG",
+    "JNJ",
+    "JPM",
+    "KMB",
+    "KO",
+    "LIN",
+    "LLY",
+    "LMT",
+    "LOW",
+    "MAR",
+    "MCD",
+    "MDLZ",
+    "MDT",
+    "MMM",
+    "MO",
+    "MPC",
+    "MRK",
+    "MS",
+    "MSFT",
+    "MU",
+    "NEE",
+    "NFLX",
+    "NOW",
+    "NUE",
+    "NVDA",
+    "O",
+    "ORCL",
+    "ORLY",
+    "OXY",
+    "PANW",
+    "PEG",
+    "PEP",
+    "PFE",
+    "PG",
+    "PLD",
+    "PM",
+    "PNC",
+    "PSA",
+    "PSX",
+    "QCOM",
+    "RTX",
+    "SBUX",
+    "SCHW",
+    "SHW",
+    "SLB",
+    "SNOW",
+    "SO",
+    "SPGI",
+    "SRE",
+    "SYK",
+    "T",
+    "TJX",
+    "TMO",
+    "TMUS",
+    "TSLA",
+    "TXN",
+    "UNH",
+    "UNP",
+    "USB",
+    "VLO",
+    "VRTX",
+    "VZ",
+    "WELL",
+    "WFC",
+    "WMT",
+    "XEL",
+    "XOM"
+   ],
+   "unmapped": [
+    "CMCSA",
+    "CME",
+    "F",
+    "MA",
+    "META",
+    "NKE",
+    "REGN",
+    "SPG",
+    "UPS",
+    "V"
+   ],
+   "resolved": {
+    "AAPL": "EntityCommonStockSharesOutstanding",
+    "ABBV": "EntityCommonStockSharesOutstanding",
+    "ABT": "EntityCommonStockSharesOutstanding",
+    "ADBE": "EntityCommonStockSharesOutstanding",
+    "AEP": "EntityCommonStockSharesOutstanding",
+    "AMAT": "EntityCommonStockSharesOutstanding",
+    "AMD": "EntityCommonStockSharesOutstanding",
+    "AMGN": "EntityCommonStockSharesOutstanding",
+    "AMT": "EntityCommonStockSharesOutstanding",
+    "AMZN": "EntityCommonStockSharesOutstanding",
+    "APD": "EntityCommonStockSharesOutstanding",
+    "AVGO": "EntityCommonStockSharesOutstanding",
+    "AXP": "EntityCommonStockSharesOutstanding",
+    "BA": "EntityCommonStockSharesOutstanding",
+    "BAC": "EntityCommonStockSharesOutstanding",
+    "BKNG": "EntityCommonStockSharesOutstanding",
+    "BLK": "CommonStockSharesOutstanding",
+    "BMY": "EntityCommonStockSharesOutstanding",
+    "C": "EntityCommonStockSharesOutstanding",
+    "CAT": "EntityCommonStockSharesOutstanding",
+    "CB": "EntityCommonStockSharesOutstanding",
+    "CCI": "EntityCommonStockSharesOutstanding",
+    "CL": "EntityCommonStockSharesOutstanding",
+    "CMG": "EntityCommonStockSharesOutstanding",
+    "COF": "EntityCommonStockSharesOutstanding",
+    "COP": "EntityCommonStockSharesOutstanding",
+    "COST": "EntityCommonStockSharesOutstanding",
+    "CRM": "EntityCommonStockSharesOutstanding",
+    "CRWD": "EntityCommonStockSharesOutstanding",
+    "CSCO": "EntityCommonStockSharesOutstanding",
+    "CVX": "EntityCommonStockSharesOutstanding",
+    "D": "EntityCommonStockSharesOutstanding",
+    "DD": "EntityCommonStockSharesOutstanding",
+    "DE": "EntityCommonStockSharesOutstanding",
+    "DHR": "EntityCommonStockSharesOutstanding",
+    "DIS": "EntityCommonStockSharesOutstanding",
+    "DOW": "EntityCommonStockSharesOutstanding",
+    "DUK": "EntityCommonStockSharesOutstanding",
+    "ECL": "EntityCommonStockSharesOutstanding",
+    "EMR": "EntityCommonStockSharesOutstanding",
+    "EOG": "EntityCommonStockSharesOutstanding",
+    "EQIX": "EntityCommonStockSharesOutstanding",
+    "ETN": "EntityCommonStockSharesOutstanding",
+    "EXC": "EntityCommonStockSharesOutstanding",
+    "FCX": "EntityCommonStockSharesOutstanding",
+    "GE": "EntityCommonStockSharesOutstanding",
+    "GILD": "EntityCommonStockSharesOutstanding",
+    "GM": "EntityCommonStockSharesOutstanding",
+    "GOOGL": "CommonStockSharesOutstanding",
+    "GS": "EntityCommonStockSharesOutstanding",
+    "HAL": "EntityCommonStockSharesOutstanding",
+    "HD": "EntityCommonStockSharesOutstanding",
+    "HON": "EntityCommonStockSharesOutstanding",
+    "IBM": "EntityCommonStockSharesOutstanding",
+    "ICE": "EntityCommonStockSharesOutstanding",
+    "INTC": "EntityCommonStockSharesOutstanding",
+    "ISRG": "EntityCommonStockSharesOutstanding",
+    "JNJ": "EntityCommonStockSharesOutstanding",
+    "JPM": "EntityCommonStockSharesOutstanding",
+    "KMB": "EntityCommonStockSharesOutstanding",
+    "KO": "EntityCommonStockSharesOutstanding",
+    "LIN": "EntityCommonStockSharesOutstanding",
+    "LLY": "EntityCommonStockSharesOutstanding",
+    "LMT": "EntityCommonStockSharesOutstanding",
+    "LOW": "EntityCommonStockSharesOutstanding",
+    "MAR": "EntityCommonStockSharesOutstanding",
+    "MCD": "EntityCommonStockSharesOutstanding",
+    "MDLZ": "EntityCommonStockSharesOutstanding",
+    "MDT": "EntityCommonStockSharesOutstanding",
+    "MMM": "EntityCommonStockSharesOutstanding",
+    "MO": "EntityCommonStockSharesOutstanding",
+    "MPC": "EntityCommonStockSharesOutstanding",
+    "MRK": "EntityCommonStockSharesOutstanding",
+    "MS": "EntityCommonStockSharesOutstanding",
+    "MSFT": "EntityCommonStockSharesOutstanding",
+    "MU": "EntityCommonStockSharesOutstanding",
+    "NEE": "EntityCommonStockSharesOutstanding",
+    "NFLX": "EntityCommonStockSharesOutstanding",
+    "NOW": "EntityCommonStockSharesOutstanding",
+    "NUE": "EntityCommonStockSharesOutstanding",
+    "NVDA": "EntityCommonStockSharesOutstanding",
+    "O": "EntityCommonStockSharesOutstanding",
+    "ORCL": "EntityCommonStockSharesOutstanding",
+    "ORLY": "EntityCommonStockSharesOutstanding",
+    "OXY": "EntityCommonStockSharesOutstanding",
+    "PANW": "EntityCommonStockSharesOutstanding",
+    "PEG": "EntityCommonStockSharesOutstanding",
+    "PEP": "EntityCommonStockSharesOutstanding",
+    "PFE": "EntityCommonStockSharesOutstanding",
+    "PG": "EntityCommonStockSharesOutstanding",
+    "PLD": "EntityCommonStockSharesOutstanding",
+    "PM": "EntityCommonStockSharesOutstanding",
+    "PNC": "EntityCommonStockSharesOutstanding",
+    "PSA": "EntityCommonStockSharesOutstanding",
+    "PSX": "EntityCommonStockSharesOutstanding",
+    "QCOM": "EntityCommonStockSharesOutstanding",
+    "RTX": "EntityCommonStockSharesOutstanding",
+    "SBUX": "EntityCommonStockSharesOutstanding",
+    "SCHW": "EntityCommonStockSharesOutstanding",
+    "SHW": "EntityCommonStockSharesOutstanding",
+    "SLB": "EntityCommonStockSharesOutstanding",
+    "SNOW": "EntityCommonStockSharesOutstanding",
+    "SO": "EntityCommonStockSharesOutstanding",
+    "SPGI": "EntityCommonStockSharesOutstanding",
+    "SRE": "EntityCommonStockSharesOutstanding",
+    "SYK": "EntityCommonStockSharesOutstanding",
+    "T": "EntityCommonStockSharesOutstanding",
+    "TJX": "EntityCommonStockSharesOutstanding",
+    "TMO": "EntityCommonStockSharesOutstanding",
+    "TMUS": "EntityCommonStockSharesOutstanding",
+    "TSLA": "EntityCommonStockSharesOutstanding",
+    "TXN": "EntityCommonStockSharesOutstanding",
+    "UNH": "EntityCommonStockSharesOutstanding",
+    "UNP": "EntityCommonStockSharesOutstanding",
+    "USB": "EntityCommonStockSharesOutstanding",
+    "VLO": "EntityCommonStockSharesOutstanding",
+    "VRTX": "EntityCommonStockSharesOutstanding",
+    "VZ": "EntityCommonStockSharesOutstanding",
+    "WELL": "EntityCommonStockSharesOutstanding",
+    "WFC": "EntityCommonStockSharesOutstanding",
+    "WMT": "EntityCommonStockSharesOutstanding",
+    "XEL": "EntityCommonStockSharesOutstanding",
+    "XOM": "EntityCommonStockSharesOutstanding"
+   }
+  }
+ },
+ "splits": {
+  "AVGO": [
+   [
+    "2024-07-15",
+    10.0,
+    0.1008,
+    true
+   ]
+  ],
+  "BKNG": [
+   [
+    "2026-04-06",
+    24.0,
+    0.042,
+    true
+   ]
+  ],
+  "CMG": [
+   [
+    "2024-06-26",
+    50.0,
+    0.0201,
+    true
+   ]
+  ],
+  "CRWD": [
+   [
+    "2026-07-02",
+    4.0,
+    0.251,
+    true
+   ]
+  ],
+  "DD": [
+   [
+    "2026-06-24",
+    0.3333333333333333,
+    2.9531,
+    true
+   ]
+  ],
+  "NFLX": [
+   [
+    "2025-11-17",
+    10.0,
+    0.0992,
+    true
+   ]
+  ],
+  "NOW": [
+   [
+    "2025-12-18",
+    5.0,
+    0.196,
+    true
+   ]
+  ],
+  "NVDA": [
+   [
+    "2024-06-10",
+    10.0,
+    0.1007,
+    true
+   ]
+  ],
+  "ORLY": [
+   [
+    "2025-06-10",
+    15.0,
+    0.068,
+    true
+   ]
+  ],
+  "PANW": [
+   [
+    "2024-12-16",
+    2.0,
+    0.5151,
+    true
+   ]
+  ],
+  "SRE": [
+   [
+    "2023-08-22",
+    2.0,
+    0.5013,
+    true
+   ]
+  ],
+  "WMT": [
+   [
+    "2024-02-26",
+    3.0,
+    0.3395,
+    true
+   ]
+  ]
+ },
+ "reason_codes": [
+  "financials_fcf_not_defined",
+  "financials_netcash_not_defined",
+  "no_filing_as_of",
+  "no_shares_as_of",
+  "shares_not_reported",
+  "ttm_eps_nonpositive",
+  "ttm_incomplete"
+ ],
+ "coverage_train_window": {
+  "train_window": [
+   "2024-01-02",
+   "2026-08-17"
+  ],
+  "train_rows": 87514,
+  "by_feature": {
+   "trailing_pe": {
+    "covered": 81873,
+    "total": 87514,
+    "share": 0.9355
+   },
+   "fcf_yield": {
+    "covered": 64922,
+    "total": 87514,
+    "share": 0.7418
+   },
+   "net_cash_to_mktcap": {
+    "covered": 70708,
+    "total": 87514,
+    "share": 0.808
+   }
+  },
+  "by_issuer": {
+   "AAPL": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ABBV": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ABT": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ADBE": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "AEP": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.1945,
+    "net_cash_to_mktcap": 1.0
+   },
+   "AMAT": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "AMD": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "AMGN": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "AMT": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "AMZN": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "APD": {
+    "trailing_pe": 0.8146,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "AVGO": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "AXP": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "BA": {
+    "trailing_pe": 0.2082,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "BAC": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "BKNG": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "BLK": {
+    "trailing_pe": 0.4696,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "BMY": {
+    "trailing_pe": 0.6216,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "C": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "CAT": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "CB": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "CCI": {
+    "trailing_pe": 0.6413,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "CL": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "CMCSA": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "CME": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "CMG": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "COF": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "COP": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "COST": {
+    "trailing_pe": 0.8359,
+    "fcf_yield": 0.8359,
+    "net_cash_to_mktcap": 1.0
+   },
+   "CRM": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "CRWD": {
+    "trailing_pe": 0.3815,
+    "fcf_yield": 0.459,
+    "net_cash_to_mktcap": 0.459
+   },
+   "CSCO": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "CVX": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "D": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "DD": {
+    "trailing_pe": 0.5228,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "DE": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "DHR": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "DIS": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "DOW": {
+    "trailing_pe": 0.5942,
+    "fcf_yield": 0.8085,
+    "net_cash_to_mktcap": 1.0
+   },
+   "DUK": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ECL": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "EMR": {
+    "trailing_pe": 0.9848,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "EOG": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "EQIX": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ETN": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "EXC": {
+    "trailing_pe": 0.81,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "F": {
+    "trailing_pe": 0.804,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "FCX": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "GE": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.9666,
+    "net_cash_to_mktcap": 1.0
+   },
+   "GILD": {
+    "trailing_pe": 0.9878,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "GM": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "GOOGL": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "GS": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "HAL": {
+    "trailing_pe": 0.8085,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "HD": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "HON": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "IBM": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ICE": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "INTC": {
+    "trailing_pe": 0.3739,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ISRG": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "JNJ": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "JPM": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "KMB": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "KO": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "LIN": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "LLY": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "LMT": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "LOW": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MA": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "MAR": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.8921,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MCD": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MDLZ": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MDT": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "META": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "MMM": {
+    "trailing_pe": 0.7842,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MO": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MPC": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MRK": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.848,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MS": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "MSFT": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "MU": {
+    "trailing_pe": 0.7097,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "NEE": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "NFLX": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "NKE": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "NOW": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "NUE": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "NVDA": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.8526,
+    "net_cash_to_mktcap": 1.0
+   },
+   "O": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ORCL": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "ORLY": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "OXY": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PANW": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PEG": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PEP": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PFE": {
+    "trailing_pe": 0.8116,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PG": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PLD": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PM": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PNC": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "PSA": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "PSX": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "QCOM": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "REGN": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "RTX": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "SBUX": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "SCHW": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "SHW": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "SLB": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "SNOW": {
+    "trailing_pe": 0.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "SO": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "SPG": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "SPGI": {
+    "trailing_pe": 0.6991,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "SRE": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "SYK": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "T": {
+    "trailing_pe": 0.9453,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "TJX": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "TMO": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "TMUS": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "TSLA": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "TXN": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "UNH": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "UNP": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "UPS": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "USB": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "V": {
+    "trailing_pe": 0.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "VLO": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.8085,
+    "net_cash_to_mktcap": 1.0
+   },
+   "VRTX": {
+    "trailing_pe": 0.6185,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "VZ": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "WELL": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "WFC": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 0.0,
+    "net_cash_to_mktcap": 0.0
+   },
+   "WMT": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "XEL": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   },
+   "XOM": {
+    "trailing_pe": 1.0,
+    "fcf_yield": 1.0,
+    "net_cash_to_mktcap": 1.0
+   }
+  },
+  "by_date": {
+   "2024-01-02": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-03": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-04": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-05": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-08": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-09": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-10": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-11": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-12": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-16": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-17": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-18": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-19": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-22": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-23": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-24": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-25": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-26": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-29": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-30": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-01-31": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-01": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7143,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-02": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-05": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-06": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-07": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-08": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-09": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-13": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-14": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-15": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-16": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-20": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-21": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-22": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-23": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-26": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-27": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-28": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-02-29": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-01": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-04": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-05": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-06": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-07": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-08": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-11": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-12": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-13": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-14": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-15": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-18": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-19": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-20": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-21": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-22": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-25": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-26": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-27": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-03-28": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-01": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-02": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-03": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-04": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-05": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-08": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-09": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-10": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-11": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-12": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-15": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-16": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-17": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-18": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-19": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-22": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-23": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-24": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-25": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-26": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-29": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-04-30": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-01": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-02": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-03": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-06": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-07": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-08": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-09": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-10": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-13": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-14": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-15": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-16": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-17": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-20": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-21": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-22": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-23": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-24": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-28": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-29": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-30": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-05-31": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-03": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-04": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-05": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7218,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-06": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-07": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-10": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-11": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-13": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-14": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-17": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-18": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-20": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-21": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-24": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-25": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-26": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-27": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-06-28": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-01": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-02": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-03": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-05": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-08": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-09": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-10": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-11": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-15": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-16": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-17": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-18": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-19": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-22": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-23": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-24": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-25": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-26": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-29": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-30": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-07-31": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-01": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-02": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-05": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-06": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-07": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-08": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-09": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-13": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-14": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-15": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-16": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-19": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-20": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-21": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-22": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-23": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-26": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-27": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-28": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-29": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-08-30": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-03": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-04": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-05": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-06": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-09": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-10": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-11": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-13": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-16": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-17": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-18": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-19": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-20": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-23": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-24": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-25": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-26": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-27": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-09-30": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-01": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-02": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-03": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-04": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-07": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-08": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-09": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-10": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-11": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-14": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-15": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-16": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-17": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-18": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-21": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-22": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-23": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-24": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-25": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-28": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-29": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-30": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-10-31": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-01": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-04": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-05": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-06": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-07": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-08": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-11": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-12": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-13": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-14": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-15": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-18": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-19": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-20": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-21": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-22": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-25": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-26": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-27": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-11-29": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-02": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-03": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-04": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-05": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-06": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-09": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-10": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-11": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-12": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-13": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-16": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-17": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-18": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-19": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-20": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-23": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-24": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-26": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-27": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-30": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2024-12-31": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-02": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-03": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-06": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-07": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-08": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-10": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-13": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-14": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-15": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-16": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-17": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-21": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-22": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-23": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-24": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-27": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-28": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-29": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-30": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-01-31": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-03": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-04": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-05": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-06": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-07": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-10": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-11": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-12": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-13": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-14": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-18": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-19": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-20": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-21": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-24": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-25": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-26": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-27": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-02-28": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-03": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-04": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-05": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-06": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-07": {
+    "trailing_pe": 0.9549,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-10": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-11": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-12": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-13": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-14": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-17": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-18": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-19": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-20": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-21": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-24": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-25": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-26": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-27": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-28": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-03-31": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-01": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-02": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-03": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-04": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-07": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-08": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-09": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-10": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-11": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-14": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-15": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-16": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-17": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-21": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-22": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-23": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-24": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-25": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-28": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-29": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-04-30": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-01": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-02": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-05": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-06": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-07": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-08": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-09": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-12": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-13": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-14": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-15": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-16": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-19": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-20": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-21": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-22": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-23": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-27": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-28": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-29": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-05-30": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-06-02": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-06-03": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7293,
+    "net_cash_to_mktcap": 0.8045
+   },
+   "2025-06-04": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-05": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-06": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-09": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-10": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-11": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-12": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-13": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-16": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-17": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-18": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-20": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-23": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-24": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-25": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-26": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-27": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-06-30": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-01": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-02": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-03": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-07": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-08": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-09": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-10": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-11": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-14": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-15": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-16": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-17": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-18": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-21": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-22": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-23": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-24": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-25": {
+    "trailing_pe": 0.9098,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-28": {
+    "trailing_pe": 0.9098,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-29": {
+    "trailing_pe": 0.9098,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-30": {
+    "trailing_pe": 0.9098,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-07-31": {
+    "trailing_pe": 0.9098,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-01": {
+    "trailing_pe": 0.9098,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-04": {
+    "trailing_pe": 0.9098,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-05": {
+    "trailing_pe": 0.9173,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-06": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-07": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-08": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-11": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-12": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-13": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-14": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-15": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-18": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-19": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-20": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-21": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-22": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-25": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-26": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-27": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-28": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-08-29": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-02": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-03": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-04": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-05": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-08": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-09": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-10": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-11": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-12": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-15": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-16": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-17": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-18": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-19": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-22": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-23": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-24": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-25": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-26": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-29": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-09-30": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-01": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-02": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-03": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-06": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-07": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-08": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-09": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-10": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-13": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-14": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-15": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-16": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-17": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-20": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-21": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-22": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7368,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-23": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7444,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-24": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-27": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-28": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-29": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-30": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-10-31": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-03": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-04": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-05": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-06": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-07": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-10": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-11": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-12": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-13": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-14": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-17": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-18": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-19": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-20": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-21": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-24": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-25": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-26": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-11-28": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-01": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-02": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-03": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-04": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-05": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-08": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-09": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-10": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-11": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-15": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-16": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-17": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-18": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-19": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-22": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-23": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-24": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-26": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-29": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-30": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2025-12-31": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-02": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-05": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-06": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-07": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-08": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-09": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-13": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-14": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-15": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-16": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-20": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-21": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-22": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-23": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-26": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-27": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-28": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-29": {
+    "trailing_pe": 0.9248,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-01-30": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-02": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-03": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-04": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-05": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-06": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-09": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-10": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-11": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-13": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-17": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-18": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-19": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-20": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-23": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-24": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-25": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-26": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-02-27": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-02": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-03": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-04": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-05": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-06": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-09": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-10": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-11": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-12": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-13": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-16": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-17": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-18": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-19": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-20": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-23": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-24": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-25": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-26": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-27": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-30": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-03-31": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-01": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-02": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-06": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-07": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-08": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-09": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-10": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-13": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-14": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-15": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-16": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-17": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-20": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-21": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-22": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-23": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-24": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-27": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-28": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-29": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-04-30": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-01": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-04": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-05": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7594,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-06": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-07": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-08": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-11": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-12": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-13": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-14": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-15": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-18": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-19": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-20": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-21": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-22": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-26": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-27": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-28": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-05-29": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-01": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-02": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-03": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-04": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-05": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-08": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-09": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-10": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-11": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-12": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-15": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-16": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-17": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-18": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-22": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-23": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-24": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-25": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-26": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-29": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-06-30": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-01": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-02": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-06": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-07": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-08": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-09": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-10": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-13": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-14": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-15": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-16": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-17": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-20": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-21": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-22": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-23": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-24": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-27": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-28": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-29": {
+    "trailing_pe": 0.9474,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-30": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-07-31": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-03": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-04": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-05": {
+    "trailing_pe": 0.9398,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-06": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-07": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-10": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-11": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-12": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-13": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-14": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   },
+   "2026-08-17": {
+    "trailing_pe": 0.9323,
+    "fcf_yield": 0.7519,
+    "net_cash_to_mktcap": 0.812
+   }
+  },
+  "reason_counts": {
+   "trailing_pe": {
+    "ttm_eps_nonpositive": 4067,
+    "ttm_incomplete": 1360,
+    "no_filing_as_of": 214
+   },
+   "fcf_yield": {
+    "financials_fcf_not_defined": 11844,
+    "ttm_incomplete": 5786,
+    "shares_not_reported": 4606,
+    "no_shares_as_of": 356
+   },
+   "net_cash_to_mktcap": {
+    "financials_netcash_not_defined": 11844,
+    "shares_not_reported": 4606,
+    "no_shares_as_of": 356
+   }
+  }
+ },
+ "source": "SEC EDGAR companyfacts + submissions APIs; prices: .cache/backtest_data (raw closes)",
+ "built_at": "2026-11-30T00:53:59.286788+00:00",
+ "build_script": "scripts/build_pit_financials.py"
+}
