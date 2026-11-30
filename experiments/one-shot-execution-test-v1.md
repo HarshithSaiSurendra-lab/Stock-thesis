@@ -187,3 +187,11 @@ quoted spread so the midpoint IS $12.00, paper equity $100,000).
   `.cache/one_shot_execution_test.json`
 - Intent store (production): `./order_intents.db` (does not exist yet;
   created on the first live submission)
+
+## Rescheduling (Nov 29, 2026 ~22:17 EST — user-approved)
+
+The Monday 10:19 run was PAUSED (cron disabled) after the Guardian limit-price finding, so the Guardian could be fixed first. The Guardian fix is now verified (test_guardian_limit_price.py, 14 passed; full agentic-p0 suite 450 passed, 0 failed) and committed. The user then approved rescheduling the single paper attempt for **Monday, Nov 30, 2026 ~10:19 a.m. ET** (cron `ats-one-shot-execution-test-nov30`, re-enabled; verified by read-back: enabled true, next run Mon Nov 30, 2026 10:19:37 EST, runonce, America/New_York, timeout 1800s).
+
+**The user's explicit bounds for this run (carried verbatim into the cron body):** ONE scheduled run with at most ONE submission attempt — one share of F in the Alpaca paper account, using the existing limit-price rule (0.95 × the fresh IEX midpoint, rounded down) and the corrected Guardian (which validates the exact `limit_price`). Keep live trading disabled (ALLOW_LIVE=0). If a check blocks, report the midpoint, rounded limit, and reason, then end the run. Do not retry, change the price, or reschedule automatically. If Alpaca accepts the order, report the order ID, status, and whether an open order or paper position remains. If the response times out, use lookup-only reconciliation (reconcile by client order ID without resubmitting). Keep the daily job in preview and the extended-hours observations read-only. This approval applies only to this one-shot.
+
+**Note on the Guardian and the 0.95× rule:** with the corrected Guardian, the one-shot test submits only when Monday's fresh midpoint yields a rounded limit at or under the 5% cap (e.g. $12.00 → $11.40, 5.000000%, PASS). On most midpoints the rounded price falls just outside the cap (e.g. $12.10 → $11.49, 5.041%, BLOCK; $11.91 → $11.31, 5.038%, BLOCK; $11.99 → $11.39, 5.004%, BLOCK) and the run blocks with exit 1 — and a blocked run does NOT consume the one-shot, so the user can decide whether to reschedule again after seeing Monday's midpoint. The rule and the cap were not changed to make it pass.
