@@ -64,10 +64,14 @@ audit outcome, not a training result.
   (Verified against the NYSE calendar: the 20th trading day after
   Jul 20 is Aug 17; the 20th trading day after Aug 17 is Sep 15,
   which is inside the holdout — so Aug 17 as a SIGNAL date would
-  leak holdout prices into the labels.) The frozen holdout
-  (Aug 18–Nov 13, 2026) and the January fresh window (Nov 16–Dec
-  31, 2026) are never training data for either model — neither as
-  signal dates nor as label prices.
+  leak holdout prices into the labels.) **Enforced per row on each
+  row's ACTUAL label-end date (≤ Aug 17, 2026).** Jul 20 is a useful
+  calendar check, but the saved labels are what the models actually
+  consume — so the filter is applied to the label-end dates, not
+  the signal dates. The frozen holdout (Aug 18–Nov 13, 2026) and
+  the January fresh window (Nov 16–Dec 31, 2026) are never training
+  data for either model — neither as signal dates nor as label
+  prices.
 - **Baseline: exp-ml-ranker-v1 (the frozen ranker) as built in the
   January run.** Same features, same execution, same costs
   (0/10/20bps, per-leg units). The challenger is the frozen ranker
@@ -83,6 +87,16 @@ audit outcome, not a training result.
   as a separate operational comparison. Do NOT compare the January
   model's result directly against the feature-comparison baseline
   as a feature test — they were trained on different samples.
+  **The overlap, precisely:** the January model's training labels
+  use prices from Aug 18–Sep 15, 2026 (inside the frozen holdout
+  Aug 18–Nov 13, 2026). Therefore, results from the Aug–Nov
+  holdout interval cannot serve as a fully independent test of the
+  January model — its training already used prices from Aug 18–Sep
+  15 of that interval. The later fresh window (Nov 16–Dec 31,
+  2026) remains a separate evaluation: it is independent of the
+  January model's training (the latest training label ends Sep 15,
+  well before Nov 16), so the January gate read on the fresh window
+  is a valid independent test.
 - **Comparison rule: identical rows for training AND evaluation.**
   Both arms are TRAINED on the IDENTICAL eligible rows (signal
   dates ≤ Jul 20, 2026, labels ending ≤ Aug 17, 2026) and
