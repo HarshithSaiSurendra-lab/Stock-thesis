@@ -3532,3 +3532,5 @@ Record: PIT dataset — research commit 5879eb6 (remote c0945ba, tree c2fed14); 
 **Monday's quote check:** cron `iex-quote-freshness-nov30` fires Mon Nov 30, 2026 16:15 ET (read-only). The report will bring back per-symbol quote, timestamp, age, validity, and what the runner would have done — nothing else.
 
 Record: PIT rebuild — research commit f97b6ff (remote ad244a5, tree aa03956); agentic-p0 PROGRESS + pilot proposal commit 3e1cd77 (remote c6597a6). Sheet row 226. Registry challenger entry amended (TSLA dates corrected to the convention + rebuild note + cutoff enforcement + overlap documentation).
+
+Record: cutoff enforcement + overlap documentation — research commit aacf4f7 (remote 0d4a394); agentic-p0 commit 6514733 (remote d77bd87).
