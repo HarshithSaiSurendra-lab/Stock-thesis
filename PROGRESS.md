@@ -3602,3 +3602,14 @@ Record: cutoff enforcement + overlap documentation — research commit aacf4f7 (
 **Midpoint movement:** $12.235 (10:19, 10:42) → $12.195 (10:51); would-be limit $11.62 → $11.58; deviation 5.027% → 5.043% — still over the cap.
 **Next step (user's call):** the one-shot is still available (a blocked run does not consume it). A future rerun would need the midpoint to move to a pass value (e.g. $12.00 → $11.40, exactly 5.00%) for the Guardian to pass; the cap and the 0.95× rule stay as he decided. No automatic further rerun.
 **Logging:** Sheet row 232 (verified by read-back); registry entry added (agentic-p0 registry now 57 lines); daily log Nov 30. Commit local `2614630`, remote `2055472` (tree c278cbc, diff empty).
+
+## IEX quote freshness check 16:15 (decision 5b) — BOTH SYMBOLS STALE (Nov 30, 2026 16:11:14 EST)
+
+**DECISION 5(b) ANSWERED.** One-time read-only check, run 2026-11-30 16:11:14 EST; cache `.cache/quote_freshness/2026-11-30.json`.
+- **SPY:** bid $709.79 / ask $753.77, feed iex, quote timestamp 2026-11-30T21:00:00.359394Z (16:00:00.359 EST), age **674.135s** (> the 120s cap), verdict **stale**, reason `quote_stale`, runner would **skip**.
+- **NVDA:** bid $142.94 / ask $160.93, feed iex, quote timestamp 2026-11-30T21:00:00.853116Z (16:00:00.853 EST), age **673.641s**, verdict **stale**, reason `quote_stale`, runner would **skip**.
+Downside_ok fails closed on a stale quote (B19 `quote_stale` reason).
+**ASSESSMENT: the 16:15 schedule is NOT workable with the 120s cap and the IEX latest-quote source** — the IEX latest quote at decision time is routinely stamped at the 16:00 close, ~11 min old (674s vs the 120s cap), so the runner would skip every symbol. Options (do NOT change the schedule or the cap without the user's decision): decide earlier while the market is open, use a different quote source, or revisit the cap with justification.
+**SECONDARY FLAG:** the close-stamped quotes show absurd spreads — SPY $43.98 wide (~6.0% of the $731.78 midpoint), NVDA $17.99 wide (~11.8% of the $151.94 midpoint) — so even if the age cap were lifted, the close-stamped quote is not a usable decision price.
+Script exit 0; paper leg enabled; no orders or state writes. Milo verified the cache JSON (matches the worker's report exactly; SPY spread 6.01% of midpoint, NVDA 11.84% of midpoint). Outcome recorded in `~/memory/2026-11-30.md` and the goal timeline. **Decision 5(b) is now answered, but soak readiness is NOT marked complete and the soak is NOT started — that stays the user's explicit decision (post-January).**
+**Logging:** Sheet row 233 (verified by read-back); registry entry added (agentic-p0 registry now 58 lines); daily log Nov 30. Commit local `AGENTIC_SHA`, remote `AGENTIC_REMOTE` (filled in by the follow-up commit).
