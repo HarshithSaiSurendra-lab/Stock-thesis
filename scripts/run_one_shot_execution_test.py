@@ -58,18 +58,22 @@ DESIGN (fixed — do not change):
   timestamps (decision/submission/acknowledgment), broker status,
   and any open order or paper position left afterward.
 
-GUARDIAN PRICE-DEVIATION NOTE (verified Nov 29, 2026): the
-Guardian's validate_order reads the "limit" key of the order dict
-for its price-sanity check, but the strategy's order shape (and
+GUARDIAN PRICE-DEVIATION NOTE (fixed Nov 29/30, 2026): the
+Guardian's validate_order used to read the "limit" key of the order
+dict for its price-sanity check, but the strategy's order shape (and
 this runner's, matching it) carries the limit price under
-"limit_price", not "limit" — so the check falls back to last_price
-and the deviation is 0 (the check passes trivially). No production
-code sets a "limit" key on an order dict. This means the price-
-sanity check does NOT actually validate a limit price for
-strategy-shaped orders — a latent gap, flagged here, NOT fixed
-here (fixing the Guardian is a separate change). The test order
-therefore passes validate_order on its notional and position caps
-(1 share x ~$12 is far below both), not on a price-deviation check.
+"limit_price" — so the check fell back to last_price and passed
+trivially. The Guardian now validates the EXACT limit_price the
+broker adapter will receive (test_guardian_limit_price.py, 14
+passed). Consequence for this runner: the 0.95x-midpoint limit,
+rounded DOWN to the cent, usually lands just over the unchanged 5%
+cap (e.g. midpoint $12.10 -> limit $11.49, deviation 5.041% ->
+BLOCK; midpoint $11.91 -> $11.31, 5.038% -> BLOCK; midpoint $11.99
+-> $11.39, 5.004% -> BLOCK; only an exact-cap midpoint such as
+$12.00 -> $11.40, 5.000000% -> PASS). The rule and the cap were NOT
+changed to make it pass — if the rounded price falls outside the
+cap, the run blocks (exit 1) and the one-shot is NOT consumed, and
+the user decides whether to reschedule the paper attempt.
 
 Usage:
   # Dry run (no submission, no intent-store write, no flag):

@@ -29,8 +29,9 @@ Alpaca, or a paper simulator without changing the safety logic.
 
 from __future__ import annotations
 import json
-import time
 import logging
+import math
+import time
 from dataclasses import dataclass, field, asdict
 from datetime import datetime, timezone, date
 from pathlib import Path
@@ -142,6 +143,30 @@ class GuardianState:
         Path(path).write_text(json.dumps(asdict(self), indent=2))
 
 
+def _parse_limit_price(value) -> tuple[Optional[float], str]:
+    """Parse a limit price from an order dict.
+
+    Returns (price, error): price is a positive finite float, or None
+    when the value is missing/invalid. error names the problem
+    ("missing", "not a number", "not finite", "not positive").
+    A bool is rejected (bool is an int subclass; True would parse
+    as 1.0, which is never a real limit price).
+    """
+    if value is None:
+        return None, "missing"
+    if isinstance(value, bool):
+        return None, "not a number"
+    try:
+        price = float(value)
+    except (TypeError, ValueError):
+        return None, "not a number"
+    if not math.isfinite(price):
+        return None, "not finite"
+    if price <= 0:
+        return None, "not positive"
+    return price, ""
+
+
 # ----------------------------------------------------------------------------- 
 # The Guardian
 # ----------------------------------------------------------------------------- 
@@ -235,15 +260,68 @@ class Guardian:
         self, order: dict, last_price: float, equity: float, positions: dict
     ) -> tuple[bool, str]:
         """
-        order = {"symbol": str, "side": "buy"/"sell", "qty": float, "limit": float|None}
+        order = {"symbol": str, "side": "buy"/"sell", "qty": float,
+                 "order_type": "market"|"limit",
+                 "limit_price": float|None, "limit": float|None (legacy)}
         Returns (ok, reason). Rejects anything that fails a sanity check.
+
+        The price-sanity check validates the EXACT limit price the broker
+        adapter will receive — the value in the order dict under
+        "limit_price" (the rounded-to-the-cent price the strategy puts
+        there; broker_alpaca._rest_order_payload sends exactly
+        str(order["limit_price"])). "limit" is read only as a
+        backward-compatible fallback when "limit_price" is absent
+        (the Guardian's own tests/demo use it). The rounded price is
+        validated as-is; it is never recomputed (validate_order has no
+        midpoint input — it only sees the order dict and last_price).
+        A limit order with no limit price, or an invalid one (None,
+        <= 0, non-numeric, NaN/inf), is BLOCKED. The 5% cap
+        (max_price_deviation_pct) is a strict `>` comparison: a
+        deviation of exactly 5.00% passes; anything above blocks.
         """
         sym = order["symbol"]
         qty = float(order["qty"])
-        px = order.get("limit") or last_price
 
         if qty <= 0:
             return False, "non-positive quantity"
+
+        # Resolve the price the broker adapter will receive.
+        # "limit_price" is read first (the strategy/one-shot order
+        # shape); "limit" only as a fallback when "limit_price" is
+        # absent from the dict. If "limit_price" is present, that is
+        # what the adapter gets — even if it is None/invalid — so no
+        # fallback is applied in that case.
+        if "limit_price" in order:
+            raw_limit = order["limit_price"]
+            limit_source = "limit_price"
+        elif "limit" in order:
+            raw_limit = order["limit"]
+            limit_source = "limit"
+        else:
+            raw_limit = None
+            limit_source = None
+        order_type = str(order.get("order_type") or "").lower()
+        if order_type == "limit":
+            is_limit = True
+        elif order_type == "market":
+            is_limit = False
+        else:
+            # Backward compatibility (no order_type): an order
+            # carrying a limit key is a limit order; one with no
+            # limit key is a market order.
+            is_limit = limit_source is not None
+
+        if is_limit:
+            px, limit_err = _parse_limit_price(raw_limit)
+            if px is None:
+                if raw_limit is None:
+                    return False, "limit order missing limit_price"
+                return False, (
+                    f"limit order has invalid {limit_source}: "
+                    f"{raw_limit!r} ({limit_err})"
+                )
+        else:
+            px = last_price
 
         notional = qty * px
         if notional > self.cfg.max_order_notional:
