@@ -3467,3 +3467,34 @@ Monday Nov 30 16:15 ET IEX quote capture. Sheet row 223; registry
 3f0535d. (First push attempt failed transiently at the branch update —
 422 "Object does not exist" — re-run succeeded; the remote commit was
 recreated with a new SHA.)
+
+## exp-ml-ranker-fundamentals-v1 — Step 0 audit COMPLETE (Nov 29, 2026)
+
+No training done. Audit doc:
+`experiments/exp-ml-ranker-fundamentals-v1-audit.md`
+(research-historical). Forward P/E and PEG EXCLUDED — no dated
+historical analyst-estimates source available to the project
+(IBES subscription-only via LSEG/WRDS; FMP's analyst-estimates
+endpoint returns forward consensus by fiscal period with no
+as-of parameter; the earnings-calendar surprise history is dated
+but is the estimate for the just-reported quarter, not a forward
+consensus — rejected as an approximation). CONDITIONAL on a PIT
+financials build (SEC EDGAR companyfacts, free, no key): trailing
+P/E (coverage ceiling 95.87% of issuer-days), FCF yield (~82.9%),
+net cash / market cap (~82.9%). Filing-inventory proxy measured
+on 133 issuers x 658 train days (87,514 issuer-days): no prior
+filing 2.79%; filing age median 59d, p90 185d; the inventory has
+holes (CMG 735d gap, OXY 652d — the build must use EDGAR
+directly, not this inventory). 18 XLF financials excluded from
+FCF yield and net cash (not defined the same way for banks).
+Rules decided now: missing -> (issuer, date) pair excluded from
+both arms (no imputation; frozen ranker re-evaluated on the
+covered subset); TTM EPS <= 0 -> pair excluded; stale values are
+NOT missing (latest filed value carried forward); restatements
+count only from their filing date. Proposed evaluation window
+2027-02-01..2027-03-31 (needs the user's confirmation before
+training). The trainable challenger is the frozen ranker + 3
+trailing features, not 5. The PIT build is scoped in the audit
+and needs a go-ahead; no training until it exists and coverage
+is measured from it. Sheet row 224; registry challenger entry
+amended with the audit outcome.
