@@ -3497,4 +3497,5 @@ training). The trainable challenger is the frozen ranker + 3
 trailing features, not 5. The PIT build is scoped in the audit
 and needs a go-ahead; no training until it exists and coverage
 is measured from it. Sheet row 224; registry challenger entry
-amended with the audit outcome.
+amended with the audit outcome. Research commit local a99d60e,
+remote f6a26a5; this entry's commit local dae210d, remote 5c5e708.
