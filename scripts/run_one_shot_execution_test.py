@@ -123,8 +123,15 @@ ORDER_TYPE = "limit"
 DESIGN_ID = "execution_test_v1"
 LIMIT_FACTOR = Decimal("0.95")
 # A quote dated this far in the future is genuine clock skew (block).
-# A smaller future offset is clock granularity (clamp to age 0, accept).
-FUTURE_TOLERANCE_SECONDS = 1.0
+# A smaller future offset is feed clock skew (clamp to age 0, accept).
+# Widened 2026-11-30 (user-approved) from 1.0s to 5.0s: the IEX feed's
+# quote timestamp runs ~3s ahead of the VM clock (measured on both
+# one-shot runs, Nov 30: age -3.021s and -3.007s; the VM clock is within
+# ~1s of a public time source). A 5s tolerance accepts the measured
+# ~3s feed skew with ~2s of headroom, while still blocking a quote
+# dated grossly in the future. The Guardian 5% price cap and the
+# 0.95x limit-price rule are UNCHANGED (user decision, Nov 29).
+FUTURE_TOLERANCE_SECONDS = 5.0
 FLAG_PATH = REPO / ".cache" / "one_shot_execution_test.json"
 RECORD_DIR = REPO / ".cache" / "one_shot_execution_test"
 
@@ -269,8 +276,10 @@ def check_fresh_quote(leg, symbol: str, max_age_seconds: int,
     tightening: a quote dated more than FUTURE_TOLERANCE_SECONDS in
     the future (genuine clock skew) BLOCKS a real submission here,
     where the freshness script merely reports it — a submission is
-    higher-stakes than a diagnostic. A sub-second future offset is
-    clock granularity, not skew: it is clamped to age 0 and accepted.
+    higher-stakes than a diagnostic. A future offset within the
+    tolerance is feed clock skew, not a stale quote: it is clamped
+    to age 0 and accepted. (Tolerance widened 2026-11-30 from 1.0s
+    to 5.0s, user-approved, for the measured ~3s IEX feed skew.)
     `now` is captured AFTER the quote fetch, so a locally-stamped
     quote cannot read as "future" merely because `now` was taken
     before the fetch.
@@ -309,7 +318,8 @@ def check_fresh_quote(leg, symbol: str, max_age_seconds: int,
         info["verdict"] = "future_timestamp"
         return False, info, structural or "future_timestamp"
     if age < 0:
-        # Sub-second future offset: clock granularity, not skew.
+        # Future offset within FUTURE_TOLERANCE_SECONDS: feed clock
+        # skew (measured ~3s), not a stale quote. Clamp to age 0.
         age = 0.0
         info["age_seconds"] = 0.0
     if structural:

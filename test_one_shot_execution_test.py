@@ -239,3 +239,48 @@ def test_fresh_quote_check_blocks_stale_and_accepts_fresh(tmp_path):
     ok, info, reason = check_fresh_quote(_StubLeg(crossed), "F", 120, now=now)
     assert not ok
     assert reason == "crossed"
+
+
+def test_fresh_quote_future_tolerance_5s(tmp_path):
+    """check_fresh_quote: a quote ~3s in the future passes (5s tolerance);
+    a quote >5s in the future still blocks as future_timestamp.
+
+    The 5s tolerance is user-approved (Nov 30, 2026): the IEX feed's
+    quote timestamp runs ~3s ahead of the VM clock (measured on both
+    one-shot runs: age -3.021s and -3.007s). A quote dated grossly in
+    the future must still block.
+    """
+    from datetime import datetime, timezone, timedelta
+
+    class _StubLeg:
+        def __init__(self, quote):
+            self._quote = quote
+
+        def latest_quote(self, symbol):
+            return self._quote
+
+    now = datetime.now(timezone.utc)
+    # Sub-second future offset: clamped to age 0, accepted.
+    sub = {"bid": 12.23, "ask": 12.24,
+           "timestamp": (now + timedelta(seconds=0.5)).isoformat()}
+    ok, info, reason = check_fresh_quote(_StubLeg(sub), "F", 120, now=now)
+    assert ok, info
+    assert info["verdict"] == "fresh"
+    assert info["age_seconds"] == 0.0
+
+    # Measured IEX feed skew (~3s ahead): within the 5s tolerance.
+    skew3 = {"bid": 12.23, "ask": 12.24,
+             "timestamp": (now + timedelta(seconds=3.0)).isoformat()}
+    ok, info, reason = check_fresh_quote(_StubLeg(skew3), "F", 120, now=now)
+    assert ok, info
+    assert info["verdict"] == "fresh"
+    assert info["age_seconds"] == 0.0
+    assert info["midpoint"] == 12.235
+
+    # Beyond the tolerance: 6s in the future still blocks.
+    skew6 = {"bid": 12.23, "ask": 12.24,
+             "timestamp": (now + timedelta(seconds=6.0)).isoformat()}
+    ok, info, reason = check_fresh_quote(_StubLeg(skew6), "F", 120, now=now)
+    assert not ok
+    assert reason == "future_timestamp"
+    assert info["verdict"] == "future_timestamp"
