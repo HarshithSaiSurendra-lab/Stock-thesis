@@ -4,13 +4,20 @@ exp-ml-ranker-fundamentals-v1 (the fundamentals challenger).
 Sources: SEC EDGAR companyfacts API + submissions API (free, no key).
 User-Agent declared per SEC fair-access rules; <= 10 req/s (we use ~3/s).
 
-As-of rule (from the audit, exact): for each (tag, period), take the
-fact instance with the latest FILING date on or before the signal
-date. A restated value counts only from the date its restatement was
-filed. TTM = the four most recent quarterly periods as filed on or
-before the signal date (annual 10-K fact where it covers the same
-12 months, else the sum of the four quarterly facts, with Q4 derived
-as annual minus 9M where no 3-month fact exists).
+As-of rule (from the audit, exact; NEXT-TRADING-SESSION convention
+added 2026-11-30): for each (tag, period), take the fact instance
+with the latest FILING date strictly BEFORE the signal date. A filing
+dated D is eligible only from the next trading session after D — a
+filing dated D could have been accepted after the 16:15 ET decision
+on D, so using it on D would be lookahead. A restated value counts
+only from the next trading session after its restatement was filed.
+Splits are NOT delayed: a split dated S takes effect on S itself
+(the price on S is already split-adjusted, so per-share values must
+be split-adjusted on S too). TTM = the four most recent quarterly
+periods as filed strictly before the signal date (annual 10-K fact
+where it covers the same 12 months, else the sum of the four
+quarterly facts, with Q4 derived as annual minus 9M where no
+3-month fact exists).
 
 Split basis: price bars are RAW (unadjusted) closes, so market cap =
 raw close x as-reported shares outstanding is on one basis. EPS is
@@ -38,6 +45,7 @@ $0 spend (SEC API is free). No LLM calls. No training.
 from __future__ import annotations
 
 import argparse
+import bisect
 import json
 import math
 import sys
@@ -440,13 +448,16 @@ def resolve_tag(doc, concept):
 
 
 def asof(facts, D):
-    return [f for f in facts if f["filed"] <= D]
+    """Facts filed strictly before D (see the module as-of rule)."""
+    return [f for f in facts if f["filed"] < D]
 
 
 def latest_instance(facts, end, start, D):
-    """Latest-filed fact for one (end, start) with filed <= D."""
+    """Latest-filed fact for one (end, start) with filed < D (strictly
+    before the signal date; a filing dated D is eligible only from the
+    next trading session)."""
     cands = [f for f in facts
-             if f["end"] == end and f["start"] == start and f["filed"] <= D]
+             if f["end"] == end and f["start"] == start and f["filed"] < D]
     if not cands:
         return None
     return max(cands, key=lambda f: (f["filed"], f["accn"]))
@@ -455,29 +466,31 @@ def latest_instance(facts, end, start, D):
 def ytd_value(facts, end, D):
     """Cumulative (YTD/annual) value through `end`, as of D.
 
-    Among facts ending at `end` filed <= D, the one with the longest
+    Among facts ending at `end` filed < D, the one with the longest
     duration is the cumulative figure (3M for Q1, 6M for Q2, 9M for
     Q3, 12M/annual for Q4).
     """
-    cands = [f for f in facts if f["end"] == end and f["filed"] <= D]
+    cands = [f for f in facts if f["end"] == end and f["filed"] < D]
     if not cands:
         return None
     return max(cands, key=lambda f: ((f["dur"] or 0), f["filed"], f["accn"]))
 
 
 def q3m_value(facts, end, D):
-    """3-month value ending at `end`, as of D (None when not reported)."""
+    """3-month value ending at `end`, as of D (None when not reported).
+    Facts filed on D itself are not yet eligible (strict cutoff)."""
     cands = [f for f in facts
              if f["end"] == end and f["dur"] is not None
-             and 80 <= f["dur"] <= 100 and f["filed"] <= D]
+             and 80 <= f["dur"] <= 100 and f["filed"] < D]
     if not cands:
         return None
     return max(cands, key=lambda f: (f["filed"], f["accn"]))
 
 
 def quarter_ends(facts, D):
-    """Distinct period ends of facts filed <= D, sorted."""
-    return sorted({f["end"] for f in facts if f["filed"] <= D})
+    """Distinct period ends of facts filed < D (strictly before D),
+    sorted."""
+    return sorted({f["end"] for f in facts if f["filed"] < D})
 
 
 def split_adjust(val, filed, D, splits):
@@ -547,7 +560,7 @@ def ttm_value(facts, D, splits, per_share):
     # for the sum-of-four-quarters path.
     annual = [f for f in facts
               if f["end"] == e4 and f["dur"] is not None
-              and 350 <= f["dur"] <= 370 and f["filed"] <= D]
+              and 350 <= f["dur"] <= 370 and f["filed"] < D]
     if annual:
         f = max(annual, key=lambda x: (x["filed"], x["accn"]))
         v, fac = split_adjust(f["val"], f["filed"], D, splits) \
@@ -569,8 +582,9 @@ def ttm_value(facts, D, splits, per_share):
 
 
 def instant_value(facts, D):
-    """Latest-filed snapshot value as of D (balance sheet / shares)."""
-    cands = [f for f in facts if f["filed"] <= D]
+    """Latest-filed snapshot value as of D (balance sheet / shares).
+    Facts filed on D itself are not yet eligible (strict cutoff)."""
+    cands = [f for f in facts if f["filed"] < D]
     if not cands:
         return None
     return max(cands, key=lambda f: (f["filed"], f["accn"]))
@@ -801,25 +815,32 @@ def main(argv=None):
                 "trailing_pe": ("signal-date close / TTM diluted EPS; "
                                 "TTM EPS = annual 10-K fact where it "
                                 "covers the same 12 months, else sum of "
-                                "the 4 most recent quarterly facts; "
-                                "pre-split-filed EPS facts are divided by "
-                                "the split factor when the signal date is "
-                                "on/after the split"),
+                                "the 4 most recent quarterly facts, "
+                                "all as filed strictly before the signal "
+                                "date; pre-split-filed EPS facts are "
+                                "divided by the split factor when the "
+                                "signal date is on/after the split"),
                 "fcf_yield": ("(TTM operating cash flow - TTM capex) / "
                               "market cap; TTM built the same way as EPS"),
                 "net_cash_to_mktcap": ("(cash + marketable securities - "
                                        "total debt) / market cap, from the "
                                        "latest filed balance sheet as of "
-                                       "the signal date (snapshot, not "
-                                       "TTM)"),
+                                       "the start of the signal date "
+                                       "(snapshot, not TTM)"),
                 "market_cap": ("signal-date close (RAW, unadjusted) x "
                                "latest filed shares outstanding "
                                "(dei EntityCommonStockSharesOutstanding)"),
             },
             "as_of_rule": ("for each (tag, period), the fact instance "
-                           "with the latest filing date on or before the "
-                           "signal date; a restated value counts only "
-                           "from the date its restatement was filed"),
+                           "with the latest filing date strictly before "
+                           "the signal date; a filing dated D is eligible "
+                           "only from the next trading session after D "
+                           "(a filing dated D could have been accepted "
+                           "after the 16:15 ET decision on D); a restated "
+                           "value counts only from the next trading "
+                           "session after its restatement was filed; "
+                           "splits are NOT delayed — a split dated S "
+                           "takes effect on S itself"),
             "tag_mapping": {c: TAG_SETS[c] for c in TAG_SETS},
             "cik_overrides": CIK_OVERRIDES,
             "derived_eps": {
@@ -917,6 +938,15 @@ def _filed_max(facts):
     return max(f["filed"] for f in facts).isoformat() if facts else ""
 
 
+def _next_session(F, days):
+    """First trading day in `days` strictly after date F, or None if
+    there is none within the panel (the filing never becomes eligible
+    inside the panel). This is the EFFECTIVE date of a filing dated F
+    under the next-trading-session convention."""
+    i = bisect.bisect_right(days, F)
+    return days[i] if i < len(days) else None
+
+
 def build_issuer(ticker, days, doc, prices, splits, is_financial):
     """Per-issuer panel rows + tag mapping + provenance states.
 
@@ -955,13 +985,30 @@ def build_issuer(ticker, days, doc, prices, splits, is_financial):
     if derived:
         resolved["eps"] = (eps_tag, eps_facts + derived)
         tag_report["eps"]["n_derived_annual"] = len(derived)
-    # knowledge dates: filing dates of relevant facts + split dates
+    # Knowledge dates: the dates the as-of state can CHANGE.
+    # Next-trading-session convention (2026-11-30): a filing dated F
+    # is eligible only from the next trading session after F, so a
+    # filing creates a knowledge date at its EFFECTIVE date (the first
+    # trading day in `days` strictly after F), not at F itself.
+    # Splits are NOT delayed: a split dated S takes effect on S
+    # itself, so split dates are knowledge dates as before. The state
+    # at a knowledge date K is computed with facts filed strictly
+    # before K (see _state_at) and splits effective on/before K (see
+    # split_adjust and the shares loop), so the panel loop's "latest
+    # knowledge date <= D" lookup gives the correct state for trading
+    # day D: facts filed < D, splits with sdate <= D. WARNING: do not
+    # "simplify" this to bisect_left in the panel loop (that would
+    # delay splits too) or to filed < D in the fact selectors alone
+    # (that would delay a filing until the NEXT knowledge date, which
+    # can be months later, not the next trading session).
     kdates = set()
     for concept in ("eps", "ocf", "capex", "cash", "shares"):
         _, facts = resolved[concept]
         for f in facts:
             if f["filed"] >= date(2022, 1, 1):
-                kdates.add(f["filed"])
+                eff = _next_session(f["filed"], days)
+                if eff is not None:
+                    kdates.add(eff)
     for sdate, _, _, _ in splits:
         kdates.add(sdate)
     kdates.add(days[0])
@@ -975,7 +1022,6 @@ def build_issuer(ticker, days, doc, prices, splits, is_financial):
     rows, prov_states = [], {}
     for D in days:
         # latest knowledge date <= D
-        import bisect
         i = bisect.bisect_right(kd, D) - 1
         if i < 0:
             st = None
@@ -990,7 +1036,14 @@ def build_issuer(ticker, days, doc, prices, splits, is_financial):
 
 
 def _state_at(ticker, K, resolved, splits, is_financial):
-    """As-of feature components at knowledge date K."""
+    """As-of feature components at knowledge date K.
+
+    Facts are selected with filed < K (strictly before K): a filing
+    dated K is eligible only from the next trading session after K
+    (see the module as-of rule). Splits use sdate <= K — a split
+    dated K takes effect on K itself, so the split cutoff is inclusive
+    while the fact cutoff is strict. The two cutoffs differ by design.
+    """
     eps_tag, eps_facts = resolved["eps"]
     ocf_tag, ocf_facts = resolved["ocf"]
     capex_tag, capex_facts = resolved["capex"]
@@ -999,7 +1052,7 @@ def _state_at(ticker, K, resolved, splits, is_financial):
     dc_tag, dc_facts = resolved["debt_current"]
     dl_tag, dl_facts = resolved["debt_long"]
     sh_tag, sh_facts = resolved["shares"]
-    any_filed = any(f["filed"] <= K for _, facts in resolved.values()
+    any_filed = any(f["filed"] < K for _, facts in resolved.values()
                     for f in facts)
     prov = {"knowledge_date": K.isoformat()}
     st = {"ttm_eps": None, "ttm_eps_method": "", "ttm_eps_facts": [],

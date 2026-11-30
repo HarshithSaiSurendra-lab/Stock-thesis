@@ -1,10 +1,11 @@
 # PIT financials dataset — audit report
 ## exp-ml-ranker-fundamentals-v1, Step 1 (dataset build)
 
-**Date:** 2026-11-30. **Builder:** `scripts/build_pit_financials.py`.
+**Date:** 2026-11-30 (rebuilt under the next-trading-session convention;
+see §1). **Builder:** `scripts/build_pit_financials.py`.
 **Dataset:** `data/pit_financials_v1/` — `panel.csv.gz` (9.1 MB, **95,893 rows**,
 133 tickers, 2024-01-02..2026-11-13), `manifest.json` (158 KB),
-`coverage.json` (82 KB). **Tests:** `test_pit_financials.py` — **22 passed**.
+`coverage.json` (82 KB). **Tests:** `test_pit_financials.py` — **23 passed**.
 **Source:** SEC EDGAR companyfacts + submissions APIs (free, no key),
 User-Agent `ATS-research Harshithsai.surendra@gmail.com`, ≤10 req/s.
 Raw cache `.cache/pit_financials/` (582 MB, 270 files: 133 companyfacts +
@@ -34,28 +35,77 @@ recast"; $236M prior-period adjustment, net of tax.
 | Q1 2024 net income | $1,129M | $1,390M | +$261M (+23.1%) |
 | Q1 2024 diluted EPS | $0.34 | $0.41 | +$0.07 (+20.6%) |
 
-**Filings:**
-- Original: Q1 2024 10-Q, filed **2024-04-24**, accn `0001628280-24-017503`.
-- FY2024 10-K, filed **2025-01-30**, accn `0001628280-25-003063` — still
-  carried the ORIGINAL $1,129M / $0.34 (as a comparative).
-- Restatement: Q1 2025 10-Q, filed **2025-04-23**, accn
-  `0001628280-25-018911` — restates Q1 2024 as a comparative column.
+**Filings (acceptance timestamps verified from EDGAR's submissions API,
+CIK 1318605, 2026-11-30):**
+- Original: Q1 2024 10-Q, filed **2024-04-24**, accepted
+  2024-04-24T00:27:48.000Z, accn `0001628280-24-017503`.
+- FY2024 10-K, filed **2025-01-30**, accepted 2025-01-30T01:42:33.000Z,
+  accn `0001628280-25-003063` — still carried the ORIGINAL $1,129M /
+  $0.34 (as a comparative).
+- Restatement: Q1 2025 10-Q, filed **2025-04-23**, accepted
+  2025-04-23T01:02:10.000Z (= 21:02 ET Tue Apr 22, 2025 — BEFORE the
+  Apr 23 open), accn `0001628280-25-018911` — restates Q1 2024 as a
+  comparative column.
 
 **Two decision dates (same 12-month window, ending 2024-12-31):**
 
 | Decision date | Q1 2024 EPS used | Quarterly EPS [Q1,Q2,Q3,Q4] | Same-window TTM EPS | TTM net income |
 |---|---|---|---|---|
-| **2025-04-22** (before amendment) | $0.34 | [0.34, 0.42, 0.62, 0.66] | **2.04** | $7,091M |
-| **2025-04-23** (after amendment) | $0.41 | [0.41, 0.42, 0.62, 0.66] | **2.11** | $7,352M |
+| **2025-04-23** (before amendment is eligible) | $0.34 | [0.34, 0.42, 0.62, 0.66] | **2.04** | $7,091M |
+| **2025-04-24** (after amendment is eligible) | $0.41 | [0.41, 0.42, 0.62, 0.66] | **2.11** | $7,352M |
 
-Only Q1 changed; Q2–Q4 are identical on both dates. The panel reproduces
-this: TSLA TTM EPS 2.04 on 2025-04-22 (PE 116.65) and the restated
-quarterly facts are in force from 2025-04-23. Reproduced from the raw
+Only Q1 changed; Q2–Q4 are identical on both dates. (A decision on
+2025-04-22 also gives 2.04 / $7,091M.) Reproduced from the raw
 companyfacts + the filings; locked in as tests
 (`test_tsla_restatement_q1_eps_asof`,
 `test_tsla_restatement_same_window_ttm_eps`,
 `test_tsla_restatement_q1_net_income_asof`,
-`test_tsla_restatement_ttm_net_income`).
+`test_tsla_restatement_ttm_net_income`, plus the panel-level
+`test_tsla_panel_next_session_convention`).
+
+**Next-trading-session convention (applied 2026-11-30; the panel was
+rebuilt under it).** The panel only knows the FILING DATE, not the
+acceptance timestamp. A filing dated D could have been accepted after
+the 16:15 ET decision on D, which would be lookahead. So a filing
+dated D is eligible only from the NEXT TRADING SESSION after D. In
+the builder this is implemented as a strict fact cutoff (facts filed
+strictly before the signal date) plus knowledge dates at each filing's
+effective date (the first trading day strictly after the filing date)
+— see `build_pit_financials.py` (`_next_session`, `_state_at`, and the
+knowledge-date construction in `build_issuer`). Splits are NOT
+delayed: a split dated S takes effect on S itself (the price on S is
+already split-adjusted), so split dates stay as knowledge dates and
+the split cutoff stays inclusive (`sdate <= D` in `split_adjust` and
+the shares loop). The NVDA split check still passes exactly after the
+rebuild (§3).
+
+For TSLA: the restated value (filed Apr 23) is first usable on Thu
+Apr 24, 2025. The panel row for Apr 23 shows TTM EPS **2.04**
+(method `annual`, eps_filed 2025-01-30 — the filing is not used on its
+own date) and the row for Apr 24 shows **1.82** (method `sum4`,
+eps_filed 2025-04-23). Note Apr 24 is 1.82, NOT 2.11: on Apr 24 the
+Q1 2025 10-Q also arrives and the TTM window shifts to ending
+2025-03-31, so the restated Q1 2024 value (which only affects the
+window ending 2024-12-31) never appears as the panel's TTM EPS. The
+2.04 → 2.11 comparison above is the same-window demonstration, not a
+panel value. The convention is still doing its job: the Apr 23 row
+matches the old Apr 22 row exactly (no lookahead into the Apr 23
+filing).
+
+**Conservative by one session (TSLA).** The restatement was actually
+accepted at 21:02 ET on Tue Apr 22 — before the Apr 23 open — so a
+decision on Apr 23 COULD have used the restated $0.41. The date-only
+convention delays it to Apr 24 anyway. That one-session delay is the
+price of a date-only rule, and it is in the safe direction (never
+lookahead). If acceptance timestamps were ever carried into the panel,
+Apr 23 could use the restated value; the panel does not carry them.
+
+**Rebuild coverage (train window, 87,514 rows):** trailing P/E 93.55%
+(81,872, was 81,873), FCF yield 74.18% (64,917, was 64,922), net cash
+/ market cap 80.80% (70,707, was 70,708). The convention shifts
+eligibility by one session, so coverage barely moves (7 rows total
+across the three features). The panel still has 95,893 rows, 133
+tickers, 2024-01-02..2026-11-13.
 
 **Note on /A amendments:** a scan of all 10-K/A and 10-Q/A filings in the
 universe found only immaterial restatements (DE rounding; LMT Q1 2016 NI
@@ -69,9 +119,9 @@ a value counts only from the date its restatement was filed.
 annual 10-K fact when it covers the same 12 months. If a quarterly fact
 were restated after the 10-K but before the next 10-Q, the annual fact
 would be used until the next quarter arrives. In practice restatements
-arrive with the next 10-Q (as TSLA's did), so the TTM window shifts on the
-same date the restatement is published and the staleness never bites.
-Recorded here; no fix needed for this dataset.
+arrive with the next 10-Q (as TSLA's did), so the TTM window shifts on
+the next trading session after the restatement is published and the
+staleness never bites. Recorded here; no fix needed for this dataset.
 
 ---
 
@@ -86,7 +136,7 @@ accn `0000320193-24-000123`):
 | TTM net income | $93,736M | $93,736M | exact |
 | TTM operating cash flow | $118,254M | $118,254M | exact |
 | TTM capex | $9,447M | $9,447M | exact |
-| Trailing P/E | 36.51 | — | (close 222.05 / 6.08) |
+| Trailing P/E | 36.51 | — | (close 222.01 / 6.08) |
 
 Locked in as `test_aapl_known_values_2024_11_04`.
 
@@ -128,9 +178,9 @@ Locked in as `test_nvda_split_eps_no_jump`,
 
 | Feature | Covered | Share | Main missing reasons (rows) |
 |---|---|---|---|
-| Trailing P/E | 81,873 | **93.55%** | ttm_eps_nonpositive 4,067; ttm_incomplete 1,360; no_filing_as_of 214 |
-| FCF yield | 64,922 | **74.18%** | financials_fcf_not_defined 11,844; ttm_incomplete 5,786; shares_not_reported 4,606; no_shares_as_of 356 |
-| Net cash / market cap | 70,708 | **80.80%** | financials_netcash_not_defined 11,844; shares_not_reported 4,606; no_shares_as_of 356 |
+| Trailing P/E | 81,872 | **93.55%** | ttm_eps_nonpositive 4,067; ttm_incomplete 1,360; no_filing_as_of 215 |
+| FCF yield | 64,917 | **74.18%** | financials_fcf_not_defined 11,844; ttm_incomplete 5,790; shares_not_reported 4,606; no_shares_as_of 357 |
+| Net cash / market cap | 70,707 | **80.80%** | financials_netcash_not_defined 11,844; shares_not_reported 4,606; no_shares_as_of 357 |
 
 Improvements over the Step 0 audit ceilings (P/E 95.87%, FCF/NC ~82.9%):
 the P/E ceiling was not reached because 6 issuers are at 0–50% (see below)
@@ -166,10 +216,12 @@ ttm_incomplete (a capex/OCF gap in part of the window).
 
 **No.** The worst date for every feature is the window start (a ramp, not
 a collapse): 2024-01-02 — P/E 0.92, FCF 0.71, NC 0.80. Coverage rises
-from there and is flat afterwards: P/E min 0.9098 (2025-07-25), max 0.9549
-(2025-02-25); FCF min 0.7143 (2024-01-02), max 0.7594 (2026-02-12).
+from there and is flat afterwards: P/E min 0.9098 (2025-07-28), max 0.9549
+(2025-02-26); FCF min 0.7143 (2024-01-02), max 0.7594 (2026-02-13).
 No single date drops below the start-of-window level. Full per-date
-table is in `coverage.json` (`by_date`, 658 entries).
+table is in `coverage.json` (`by_date`, 658 entries). (The min/max
+dates moved by 1–3 days vs the pre-convention build; the values are
+unchanged.)
 
 ---
 
@@ -301,7 +353,9 @@ pending the user's confirmation of that window):**
   with a share count (92 at FCF = 1.00, 107 at NC = 1.00). Financials
   are excluded by rule; the 10 no-shares issuers are excluded by data.
 - The as-of discipline is verified end-to-end by the TSLA restatement
-  (acceptance test) and the AAPL/NVDA reproductions, with 22 unit tests.
+  (acceptance test) and the AAPL/NVDA reproductions, with 23 unit tests.
+  The panel was rebuilt 2026-11-30 under the next-trading-session
+  convention (§1); coverage is unchanged to two decimals.
 
 **Not usable / excluded:**
 - Forward P/E and PEG — no point-in-time estimate source (§5).
@@ -337,13 +391,14 @@ carried forward; restatements count only from filing date.
 cd ~/workspace/stock-thesis-research   # branch research-historical
 .venv/bin/python scripts/build_pit_financials.py --fetch   # SEC API, free
 .venv/bin/python scripts/build_pit_financials.py --build   # panel + manifest + coverage
-.venv/bin/python -m pytest test_pit_financials.py -v       # 22 passed
+.venv/bin/python -m pytest test_pit_financials.py -v       # 23 passed
 ```
 
 Re-running `--build` is deterministic from the cache (no network).
 Re-running `--fetch` only fetches tickers whose cache files are missing.
 The dataset is point-in-time as of the cache: facts are selected by
-filing date ≤ signal date, so the panel does not change if the cache is
-re-fetched later — except that a re-fetch would add newly filed facts
+filing date strictly before the signal date (next-trading-session
+convention), so the panel does not change if the cache is re-fetched
+later — except that a re-fetch would add newly filed facts
 (comparatives/restatements) for later signal dates, which is correct
 PIT behaviour for those dates.

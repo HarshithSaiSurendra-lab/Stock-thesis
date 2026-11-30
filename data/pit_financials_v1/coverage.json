@@ -6,17 +6,17 @@
  "train_rows": 87514,
  "by_feature": {
   "trailing_pe": {
-   "covered": 81873,
+   "covered": 81872,
    "total": 87514,
    "share": 0.9355
   },
   "fcf_yield": {
-   "covered": 64922,
+   "covered": 64917,
    "total": 87514,
    "share": 0.7418
   },
   "net_cash_to_mktcap": {
-   "covered": 70708,
+   "covered": 70707,
    "total": 87514,
    "share": 0.808
   }
@@ -44,7 +44,7 @@
   },
   "AEP": {
    "trailing_pe": 1.0,
-   "fcf_yield": 0.1945,
+   "fcf_yield": 0.193,
    "net_cash_to_mktcap": 1.0
   },
   "AMAT": {
@@ -73,7 +73,7 @@
    "net_cash_to_mktcap": 1.0
   },
   "APD": {
-   "trailing_pe": 0.8146,
+   "trailing_pe": 0.8161,
    "fcf_yield": 1.0,
    "net_cash_to_mktcap": 1.0
   },
@@ -88,7 +88,7 @@
    "net_cash_to_mktcap": 0.0
   },
   "BA": {
-   "trailing_pe": 0.2082,
+   "trailing_pe": 0.2067,
    "fcf_yield": 1.0,
    "net_cash_to_mktcap": 1.0
   },
@@ -103,7 +103,7 @@
    "net_cash_to_mktcap": 1.0
   },
   "BLK": {
-   "trailing_pe": 0.4696,
+   "trailing_pe": 0.4681,
    "fcf_yield": 0.0,
    "net_cash_to_mktcap": 0.0
   },
@@ -163,8 +163,8 @@
    "net_cash_to_mktcap": 1.0
   },
   "COST": {
-   "trailing_pe": 0.8359,
-   "fcf_yield": 0.8359,
+   "trailing_pe": 0.8343,
+   "fcf_yield": 0.8343,
    "net_cash_to_mktcap": 1.0
   },
   "CRM": {
@@ -174,8 +174,8 @@
   },
   "CRWD": {
    "trailing_pe": 0.3815,
-   "fcf_yield": 0.459,
-   "net_cash_to_mktcap": 0.459
+   "fcf_yield": 0.4574,
+   "net_cash_to_mktcap": 0.4574
   },
   "CSCO": {
    "trailing_pe": 1.0,
@@ -213,7 +213,7 @@
    "net_cash_to_mktcap": 1.0
   },
   "DOW": {
-   "trailing_pe": 0.5942,
+   "trailing_pe": 0.5957,
    "fcf_yield": 0.8085,
    "net_cash_to_mktcap": 1.0
   },
@@ -228,7 +228,7 @@
    "net_cash_to_mktcap": 1.0
   },
   "EMR": {
-   "trailing_pe": 0.9848,
+   "trailing_pe": 0.9863,
    "fcf_yield": 1.0,
    "net_cash_to_mktcap": 1.0
   },
@@ -253,7 +253,7 @@
    "net_cash_to_mktcap": 1.0
   },
   "F": {
-   "trailing_pe": 0.804,
+   "trailing_pe": 0.8055,
    "fcf_yield": 0.0,
    "net_cash_to_mktcap": 0.0
   },
@@ -264,11 +264,11 @@
   },
   "GE": {
    "trailing_pe": 1.0,
-   "fcf_yield": 0.9666,
+   "fcf_yield": 0.965,
    "net_cash_to_mktcap": 1.0
   },
   "GILD": {
-   "trailing_pe": 0.9878,
+   "trailing_pe": 0.9894,
    "fcf_yield": 1.0,
    "net_cash_to_mktcap": 1.0
   },
@@ -369,7 +369,7 @@
   },
   "MAR": {
    "trailing_pe": 1.0,
-   "fcf_yield": 0.8921,
+   "fcf_yield": 0.8936,
    "net_cash_to_mktcap": 1.0
   },
   "MCD": {
@@ -393,7 +393,7 @@
    "net_cash_to_mktcap": 0.0
   },
   "MMM": {
-   "trailing_pe": 0.7842,
+   "trailing_pe": 0.7827,
    "fcf_yield": 1.0,
    "net_cash_to_mktcap": 1.0
   },
@@ -409,7 +409,7 @@
   },
   "MRK": {
    "trailing_pe": 1.0,
-   "fcf_yield": 0.848,
+   "fcf_yield": 0.8465,
    "net_cash_to_mktcap": 1.0
   },
   "MS": {
@@ -423,7 +423,7 @@
    "net_cash_to_mktcap": 1.0
   },
   "MU": {
-   "trailing_pe": 0.7097,
+   "trailing_pe": 0.7082,
    "fcf_yield": 1.0,
    "net_cash_to_mktcap": 1.0
   },
@@ -454,7 +454,7 @@
   },
   "NVDA": {
    "trailing_pe": 1.0,
-   "fcf_yield": 0.8526,
+   "fcf_yield": 0.8511,
    "net_cash_to_mktcap": 1.0
   },
   "O": {
@@ -593,7 +593,7 @@
    "net_cash_to_mktcap": 1.0
   },
   "T": {
-   "trailing_pe": 0.9453,
+   "trailing_pe": 0.9438,
    "fcf_yield": 1.0,
    "net_cash_to_mktcap": 1.0
   },
@@ -775,7 +775,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-01-26": {
-   "trailing_pe": 0.9323,
+   "trailing_pe": 0.9248,
    "fcf_yield": 0.7143,
    "net_cash_to_mktcap": 0.8045
   },
@@ -801,7 +801,7 @@
   },
   "2024-02-02": {
    "trailing_pe": 0.9323,
-   "fcf_yield": 0.7218,
+   "fcf_yield": 0.7143,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-02-05": {
@@ -861,7 +861,7 @@
   },
   "2024-02-21": {
    "trailing_pe": 0.9323,
-   "fcf_yield": 0.7293,
+   "fcf_yield": 0.7218,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-02-22": {
@@ -870,13 +870,13 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-02-23": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9323,
    "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-02-26": {
    "trailing_pe": 0.9398,
-   "fcf_yield": 0.7368,
+   "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-02-27": {
@@ -915,7 +915,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-03-07": {
-   "trailing_pe": 0.9474,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.8045
   },
@@ -1085,7 +1085,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-04-25": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9474,
    "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.8045
   },
@@ -1110,13 +1110,13 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-05-02": {
-   "trailing_pe": 0.9323,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-05-03": {
    "trailing_pe": 0.9323,
-   "fcf_yield": 0.7293,
+   "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-05-06": {
@@ -1130,7 +1130,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-05-08": {
-   "trailing_pe": 0.9248,
+   "trailing_pe": 0.9323,
    "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
@@ -1201,7 +1201,7 @@
   },
   "2024-05-29": {
    "trailing_pe": 0.9248,
-   "fcf_yield": 0.7218,
+   "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-05-30": {
@@ -1230,8 +1230,8 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-06-06": {
-   "trailing_pe": 0.9323,
-   "fcf_yield": 0.7293,
+   "trailing_pe": 0.9248,
+   "fcf_yield": 0.7218,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-06-07": {
@@ -1400,7 +1400,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-07-26": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9323,
    "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
@@ -1425,13 +1425,13 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-08-02": {
-   "trailing_pe": 0.9323,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-08-05": {
    "trailing_pe": 0.9323,
-   "fcf_yield": 0.7368,
+   "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-08-06": {
@@ -1516,7 +1516,7 @@
   },
   "2024-08-28": {
    "trailing_pe": 0.9323,
-   "fcf_yield": 0.7444,
+   "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-08-29": {
@@ -1645,7 +1645,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-10-04": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9323,
    "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.8045
   },
@@ -1735,7 +1735,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-10-30": {
-   "trailing_pe": 0.9474,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.8045
   },
@@ -1745,12 +1745,12 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2024-11-01": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9474,
    "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.8045
   },
   "2024-11-04": {
-   "trailing_pe": 0.9474,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.8045
   },
@@ -2125,7 +2125,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2025-02-25": {
-   "trailing_pe": 0.9549,
+   "trailing_pe": 0.9474,
    "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.8045
   },
@@ -2170,7 +2170,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2025-03-10": {
-   "trailing_pe": 0.9474,
+   "trailing_pe": 0.9549,
    "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.8045
   },
@@ -2190,7 +2190,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2025-03-14": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9474,
    "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.8045
   },
@@ -2330,13 +2330,13 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2025-04-24": {
-   "trailing_pe": 0.9474,
-   "fcf_yield": 0.7368,
+   "trailing_pe": 0.9398,
+   "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.8045
   },
   "2025-04-25": {
-   "trailing_pe": 0.9398,
-   "fcf_yield": 0.7293,
+   "trailing_pe": 0.9474,
+   "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.8045
   },
   "2025-04-28": {
@@ -2345,7 +2345,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2025-04-29": {
-   "trailing_pe": 0.9323,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
@@ -2360,7 +2360,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2025-05-02": {
-   "trailing_pe": 0.9248,
+   "trailing_pe": 0.9323,
    "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
@@ -2375,7 +2375,7 @@
    "net_cash_to_mktcap": 0.8045
   },
   "2025-05-07": {
-   "trailing_pe": 0.9173,
+   "trailing_pe": 0.9248,
    "fcf_yield": 0.7293,
    "net_cash_to_mktcap": 0.8045
   },
@@ -2471,8 +2471,8 @@
   },
   "2025-06-04": {
    "trailing_pe": 0.9173,
-   "fcf_yield": 0.7368,
-   "net_cash_to_mktcap": 0.812
+   "fcf_yield": 0.7293,
+   "net_cash_to_mktcap": 0.8045
   },
   "2025-06-05": {
    "trailing_pe": 0.9173,
@@ -2645,7 +2645,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2025-07-25": {
-   "trailing_pe": 0.9098,
+   "trailing_pe": 0.9173,
    "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.812
   },
@@ -2680,12 +2680,12 @@
    "net_cash_to_mktcap": 0.812
   },
   "2025-08-05": {
-   "trailing_pe": 0.9173,
+   "trailing_pe": 0.9098,
    "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.812
   },
   "2025-08-06": {
-   "trailing_pe": 0.9248,
+   "trailing_pe": 0.9173,
    "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.812
   },
@@ -2961,12 +2961,12 @@
   },
   "2025-10-23": {
    "trailing_pe": 0.9248,
-   "fcf_yield": 0.7444,
+   "fcf_yield": 0.7368,
    "net_cash_to_mktcap": 0.812
   },
   "2025-10-24": {
-   "trailing_pe": 0.9323,
-   "fcf_yield": 0.7519,
+   "trailing_pe": 0.9248,
+   "fcf_yield": 0.7444,
    "net_cash_to_mktcap": 0.812
   },
   "2025-10-27": {
@@ -3010,7 +3010,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2025-11-06": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9323,
    "fcf_yield": 0.7519,
    "net_cash_to_mktcap": 0.812
   },
@@ -3060,7 +3060,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2025-11-20": {
-   "trailing_pe": 0.9323,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7519,
    "net_cash_to_mktcap": 0.812
   },
@@ -3270,7 +3270,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2026-01-23": {
-   "trailing_pe": 0.9248,
+   "trailing_pe": 0.9323,
    "fcf_yield": 0.7519,
    "net_cash_to_mktcap": 0.812
   },
@@ -3295,7 +3295,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2026-01-30": {
-   "trailing_pe": 0.9323,
+   "trailing_pe": 0.9248,
    "fcf_yield": 0.7519,
    "net_cash_to_mktcap": 0.812
   },
@@ -3341,7 +3341,7 @@
   },
   "2026-02-12": {
    "trailing_pe": 0.9323,
-   "fcf_yield": 0.7594,
+   "fcf_yield": 0.7519,
    "net_cash_to_mktcap": 0.812
   },
   "2026-02-13": {
@@ -3370,7 +3370,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2026-02-23": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9323,
    "fcf_yield": 0.7594,
    "net_cash_to_mktcap": 0.812
   },
@@ -3605,7 +3605,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2026-04-30": {
-   "trailing_pe": 0.9474,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7594,
    "net_cash_to_mktcap": 0.812
   },
@@ -3626,7 +3626,7 @@
   },
   "2026-05-06": {
    "trailing_pe": 0.9474,
-   "fcf_yield": 0.7519,
+   "fcf_yield": 0.7594,
    "net_cash_to_mktcap": 0.812
   },
   "2026-05-07": {
@@ -3915,7 +3915,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2026-07-30": {
-   "trailing_pe": 0.9398,
+   "trailing_pe": 0.9474,
    "fcf_yield": 0.7519,
    "net_cash_to_mktcap": 0.812
   },
@@ -3940,7 +3940,7 @@
    "net_cash_to_mktcap": 0.812
   },
   "2026-08-06": {
-   "trailing_pe": 0.9323,
+   "trailing_pe": 0.9398,
    "fcf_yield": 0.7519,
    "net_cash_to_mktcap": 0.812
   },
@@ -3984,18 +3984,18 @@
   "trailing_pe": {
    "ttm_eps_nonpositive": 4067,
    "ttm_incomplete": 1360,
-   "no_filing_as_of": 214
+   "no_filing_as_of": 215
   },
   "fcf_yield": {
    "financials_fcf_not_defined": 11844,
-   "ttm_incomplete": 5786,
+   "ttm_incomplete": 5790,
    "shares_not_reported": 4606,
-   "no_shares_as_of": 356
+   "no_shares_as_of": 357
   },
   "net_cash_to_mktcap": {
    "financials_netcash_not_defined": 11844,
    "shares_not_reported": 4606,
-   "no_shares_as_of": 356
+   "no_shares_as_of": 357
   }
  }
 }

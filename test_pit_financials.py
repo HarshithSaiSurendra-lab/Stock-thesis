@@ -3,9 +3,12 @@ the restatement acceptance test.
 
 What is tested:
 
-1. As-of selection (synthetic facts): a fact filed after the signal
-   date is not used; the latest filed instance on/before the signal
-   date wins; a restated value counts only from its filing date.
+1. As-of selection (synthetic facts): a fact filed on or after the
+   signal date is not used (next-trading-session convention: a filing
+   dated D is eligible only from the next trading session after D);
+   the latest filed instance strictly before the signal date wins; a
+   restated value counts only from the next trading session after its
+   filing date.
 2. TTM construction (synthetic facts): the annual 10-K fact is
    preferred when it covers the same 12 months; otherwise the four
    quarterly values are summed; Q4 is derived as annual - 9M YTD
@@ -14,10 +17,18 @@ What is tested:
    cache): Q1 2024 net income $1,129M -> $1,390M and diluted EPS
    $0.34 -> $0.41, restated in the Q1 2025 10-Q filed 2025-04-23
    (accn 0001628280-25-018911; original 10-Q filed 2024-04-24,
-   accn 0001628280-24-017503). A decision dated 2025-04-22
-   reproduces the original figures (same-window TTM EPS 2.04); a
-   decision dated 2025-04-23 uses the amended figures (same-window
-   TTM EPS 2.11).
+   accn 0001628280-24-017503; accepted 2025-04-23T01:02:10Z, i.e.
+   21:02 ET Apr 22 — before the Apr 23 open, so the date-only
+   convention is conservative by one session here). A decision dated
+   2025-04-23 reproduces the original figures (same-window TTM EPS
+   2.04 — the amendment was filed that day and is not yet eligible);
+   a decision dated 2025-04-24 uses the amended figures (same-window
+   TTM EPS 2.11). The panel row for 2025-04-23 shows TTM EPS 2.04
+   and for 2025-04-24 shows 1.82: on Apr 24 the Q1 2025 10-Q also
+   arrives and the TTM window shifts to ending 2025-03-31, so the
+   restated Q1 2024 value (which only affects the window ending
+   2024-12-31) never appears as the panel's TTM EPS — the 2.11 is
+   the same-window demonstration, not a panel value.
 4. Known-value reproduction (REAL AAPL facts): TTM EPS 6.08, TTM
    OCF $118,254M, TTM capex $9,447M as of 2024-11-04 (FY2024 10-K
    filed 2024-11-01, accn 0000320193-24-000123).
@@ -126,14 +137,20 @@ def test_asof_ignores_future_filing():
     facts = [F("2024-03-31", "2024-01-01", "2024-05-01", 1.00)]
     assert b.latest_instance(facts, date(2024, 3, 31), date(2024, 1, 1),
                              date(2024, 4, 30)) is None
-    # asof() itself returns the facts filed on/before D (a list).
+    # asof() returns the facts filed strictly before D (a list).
     assert b.asof(facts, date(2024, 4, 30)) == []
-    assert len(b.asof(facts, date(2024, 5, 1))) == 1
+    # Next-trading-session convention: a fact filed ON the signal
+    # date is not yet eligible on that date; it becomes eligible the
+    # next day.
+    assert b.asof(facts, date(2024, 5, 1)) == []
+    assert len(b.asof(facts, date(2024, 5, 2))) == 1
 
 
 def test_asof_restatement_never_applies_early():
     # A restated value filed 2025-04-23 must not leak into a
-    # 2025-04-22 decision, even though it describes an earlier period.
+    # 2025-04-22 decision, even though it describes an earlier period
+    # — nor into a 2025-04-23 decision (the filing date itself). It
+    # applies from the next trading session, 2025-04-24.
     facts = [
         F("2024-03-31", "2024-01-01", "2024-04-24", 0.34),
         F("2024-03-31", "2024-01-01", "2025-04-23", 0.41),
@@ -143,6 +160,9 @@ def test_asof_restatement_never_applies_early():
     assert f["val"] == 0.34
     f = b.latest_instance(facts, date(2024, 3, 31), date(2024, 1, 1),
                           date(2025, 4, 23))
+    assert f["val"] == 0.34
+    f = b.latest_instance(facts, date(2024, 3, 31), date(2024, 1, 1),
+                          date(2025, 4, 24))
     assert f["val"] == 0.41
 
 
@@ -212,16 +232,25 @@ def test_tsla_restatement_q1_eps_asof():
     facts = eps_facts("TSLA")
     # Original Q1 2024 EPS (10-Q filed 2024-04-24).
     assert q3m(facts, "2024-03-31", date(2025, 4, 22)) == 0.34
-    # Restated Q1 2024 EPS (Q1 2025 10-Q filed 2025-04-23).
-    assert q3m(facts, "2024-03-31", date(2025, 4, 23)) == 0.41
+    # The restatement was filed 2025-04-23, so it is NOT used on the
+    # filing date itself (next-trading-session convention).
+    assert q3m(facts, "2024-03-31", date(2025, 4, 23)) == 0.34
+    # Restated Q1 2024 EPS (Q1 2025 10-Q filed 2025-04-23), in force
+    # from the next trading session, 2025-04-24.
+    assert q3m(facts, "2024-03-31", date(2025, 4, 24)) == 0.41
 
 
 def test_tsla_restatement_same_window_ttm_eps():
     facts = eps_facts("TSLA")
     before = ttm_quarterly_sum(facts, TSLA_2024_QUARTERS, date(2025, 4, 22))
-    after = ttm_quarterly_sum(facts, TSLA_2024_QUARTERS, date(2025, 4, 23))
+    # The filing date itself (2025-04-23) still uses the original
+    # figures — the restatement is not yet eligible.
+    on_filing_date = ttm_quarterly_sum(facts, TSLA_2024_QUARTERS,
+                                       date(2025, 4, 23))
+    after = ttm_quarterly_sum(facts, TSLA_2024_QUARTERS, date(2025, 4, 24))
     # Only Q1 changed: [0.34, 0.42, 0.62, 0.66] -> [0.41, 0.42, 0.62, 0.66]
     assert abs(before - 2.04) < 1e-9
+    assert abs(on_filing_date - 2.04) < 1e-9
     assert abs(after - 2.11) < 1e-9
 
 
@@ -229,8 +258,13 @@ def test_tsla_restatement_q1_net_income_asof():
     doc = load("TSLA")
     facts, _ = b.load_tag_facts(doc, "us-gaap", "NetIncomeLoss", "USD")
     before = b.q3m_value(facts, date(2024, 3, 31), date(2025, 4, 22))
-    after = b.q3m_value(facts, date(2024, 3, 31), date(2025, 4, 23))
+    on_filing_date = b.q3m_value(facts, date(2024, 3, 31),
+                                 date(2025, 4, 23))
+    after = b.q3m_value(facts, date(2024, 3, 31), date(2025, 4, 24))
     assert before["val"] == 1_129_000_000.0
+    # The filing date itself still sees the original $1,129M.
+    assert on_filing_date["val"] == 1_129_000_000.0
+    assert on_filing_date["accn"] == "0001628280-25-003063"
     assert after["val"] == 1_390_000_000.0
     # The restating filing is the Q1 2025 10-Q.
     assert after["accn"] == "0001628280-25-018911"
@@ -247,22 +281,46 @@ def test_tsla_restatement_ttm_net_income():
     doc = load("TSLA")
     facts, _ = b.load_tag_facts(doc, "us-gaap", "NetIncomeLoss", "USD")
     ends = [date.fromisoformat(e) for e in TSLA_2024_QUARTERS]
-    before = 0.0
-    after = 0.0
-    for D, acc in ((date(2025, 4, 22), "before"),
-                   (date(2025, 4, 23), "after")):
+    totals = {}
+    for D in (date(2025, 4, 22), date(2025, 4, 23), date(2025, 4, 24)):
         all_ends = b.quarter_ends(facts, D)
         total = 0.0
         for e in ends:
             v, _, _ = b.quarter_value(facts, e, all_ends, D, [], False)
             assert v is not None, (e, D)
             total += v
-        if acc == "before":
-            before = total
-        else:
-            after = total
-    assert before == 7_091_000_000.0
-    assert after == 7_352_000_000.0  # +$261M
+        totals[D] = total
+    assert totals[date(2025, 4, 22)] == 7_091_000_000.0
+    # The filing date itself still totals the original $7,091M.
+    assert totals[date(2025, 4, 23)] == 7_091_000_000.0
+    assert totals[date(2025, 4, 24)] == 7_352_000_000.0  # +$261M
+
+
+def test_tsla_panel_next_session_convention():
+    """Panel-level next-trading-session convention (TSLA restatement).
+
+    The Q1 2025 10-Q (restating Q1 2024 EPS $0.34 -> $0.41) was filed
+    2025-04-23, so the panel row for 2025-04-23 still shows the
+    pre-restatement TTM EPS 2.04 (the filing is not yet eligible) and
+    the row for 2025-04-24 is the first to use the filing
+    (eps_filed 2025-04-23). NOTE: the Apr 24 row shows TTM EPS 1.82,
+    NOT 2.11 — on Apr 24 the Q1 2025 10-Q also arrives and the TTM
+    window shifts to ending 2025-03-31, so the restated Q1 2024 value
+    (which only affects the window ending 2024-12-31) never appears
+    as the panel's TTM EPS. The 2.04 -> 2.11 comparison is the
+    same-window demonstration (see
+    test_tsla_restatement_same_window_ttm_eps), not a panel value.
+    The convention is still doing its job: the Apr 23 row matches the
+    old Apr 22 row exactly (no lookahead into the Apr 23 filing).
+    """
+    import pandas as pd
+    df = pd.read_csv(PANEL)
+    t = df[df["ticker"] == "TSLA"].set_index("date")
+    assert abs(t.loc["2025-04-22", "ttm_eps"] - 2.04) < 1e-9
+    assert abs(t.loc["2025-04-23", "ttm_eps"] - 2.04) < 1e-9
+    assert t.loc["2025-04-23", "eps_filed"] == "2025-01-30"
+    assert abs(t.loc["2025-04-24", "ttm_eps"] - 1.82) < 1e-9
+    assert t.loc["2025-04-24", "eps_filed"] == "2025-04-23"
 
 
 # ---------------------------------------------------------------- AAPL known values (real facts)

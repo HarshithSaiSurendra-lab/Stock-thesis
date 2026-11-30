@@ -42,14 +42,74 @@ audit outcome, not a training result.
 
 ## Evaluation
 
-- Window: a SEPARATELY DESIGNATED FUTURE window — not the frozen
-  holdout, not the January fresh window (the January window belongs
-  to the five registered designs). The window is designated after the
-  audit, before training.
+- Window: **Feb 1–Mar 31, 2027 (CONFIRMED by the user Nov 29, 2026).**
+  A separately designated future window — not the frozen holdout, not
+  the January fresh window (the January window belongs to the five
+  registered designs).
 - Comparison: the challenger (frozen ranker features + audited
   fundamentals features) vs the frozen ranker on the same window,
   same execution, same costs (0/10/20bps, per-leg units).
 - Target: 20-day forward excess return (same as the ranker).
+
+## Pinned (Nov 29, 2026 — user-confirmed, before any training)
+
+- **Training cutoff: Aug 17, 2026 is the last date by which a
+  training OUTCOME (label) can be known — NOT the last training
+  signal date.** The target is 20-day forward excess return, so a
+  training signal dated S needs prices through the 20th trading day
+  after S. The last included training SIGNAL date is **Jul 20,
+  2026**, and its 20-day label ends **Aug 17, 2026**. No training
+  label uses any price after Aug 17, 2026 — so no training label
+  uses prices from the excluded holdout (Aug 18–Nov 13, 2026).
+  (Verified against the NYSE calendar: the 20th trading day after
+  Jul 20 is Aug 17; the 20th trading day after Aug 17 is Sep 15,
+  which is inside the holdout — so Aug 17 as a SIGNAL date would
+  leak holdout prices into the labels.) The frozen holdout
+  (Aug 18–Nov 13, 2026) and the January fresh window (Nov 16–Dec
+  31, 2026) are never training data for either model — neither as
+  signal dates nor as label prices.
+- **Baseline: exp-ml-ranker-v1 (the frozen ranker) as built in the
+  January run.** Same features, same execution, same costs
+  (0/10/20bps, per-leg units). The challenger is the frozen ranker
+  + the three trailing features (trailing P/E, FCF yield, net cash /
+  market cap), trained on the same cutoff, evaluated on the same
+  window.
+- **January's frozen model is a SEPARATE operational comparison.**
+  The registered January design trains on the 1,446 filings with
+  signal dates through Aug 17, 2026 — the broader set. Its labels
+  for the last ~20 trading days of signals (Jul 21–Aug 17) extend
+  into the holdout (the last label ends Sep 15, 2026). That design
+  is NOT changed; its result on the Nov–Dec fresh window is kept
+  as a separate operational comparison. Do NOT compare the January
+  model's result directly against the feature-comparison baseline
+  as a feature test — they were trained on different samples.
+- **Comparison rule: identical rows for training AND evaluation.**
+  Both arms are TRAINED on the IDENTICAL eligible rows (signal
+  dates ≤ Jul 20, 2026, labels ending ≤ Aug 17, 2026) and
+  EVALUATED on the IDENTICAL set of (issuer, date) pairs in the
+  Feb–Mar 2027 window (the intersection of pairs where BOTH arms
+  have all required features). Any pair missing a feature in EITHER
+  arm is excluded from BOTH arms (no imputation, per the audit).
+  Report: the number and share of issuer-days excluded (out of the
+  original universe x window), the number of issuers excluded
+  entirely, and the per-feature exclusion breakdown. The performance
+  comparison (SG1–SG3-style gates) is computed on the identical
+  covered subset only. The excluded share is reported as the cost
+  of the features. Training both arms on the same eligible rows
+  isolates the value of the three features from the effect of
+  changing the training sample.
+- **Forward-return labels finishing after Mar 31:** the evaluation
+  window defines the SIGNAL dates (Feb 1–Mar 31, 2027). The 20-day
+  forward excess-return labels are computed from the actual
+  subsequent 20 trading days, even when they extend beyond Mar 31
+  (into late April 2027). The labels are NOT truncated at Mar 31 —
+  truncating would bias the labels for late-March signals and would
+  exclude most of March from the evaluation. The price data for the
+  label window is fetched when the labels are computed (in April
+  2027, after the window closes). The evaluation is read in April
+  2027, once all labels are complete. A signal whose 20-day forward
+  window cannot be completed (because the price data ends) is
+  excluded and reported.
 
 ## Decision rule
 
