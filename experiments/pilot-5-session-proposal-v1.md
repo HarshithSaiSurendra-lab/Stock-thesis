@@ -81,13 +81,19 @@ Three values, kept distinct — they are NOT the same number:
   fill-versus-open mixes two things: the price movement between the
   open and the submission time, and the execution cost between
   submission and the fill. So the REFERENCE for simulated execution
-  cost is the timestamped submission quote (the IEX quote the morning
-  step consumed), not the open: execution cost = fill minus the
-  timestamped submission quote. Fill-versus-open is reported
-  separately as the total (movement before submission + execution
-  cost). (The overnight move — Tuesday open minus Monday close — is
-  a market move the decision could not capture, not an execution
-  cost; it is reported separately from both.)
+  cost is the timestamped submission quote, not the open. The
+  submission quote is recorded as BOTH bid and ask; its midpoint is
+  (bid + ask) / 2. The simulated execution cost is reported versus
+  the submission midpoint in basis points, with a positive number
+  meaning a worse fill: for a buy, 10,000 × (fill − midpoint) /
+  midpoint; for a sell, 10,000 × (midpoint − fill) / midpoint. It is
+  labeled as simulated and IEX-referenced. This gives a consistent
+  comparison across buys and sells (a positive number always means a
+  worse fill). Fill-versus-open is reported separately as the total
+  (movement before submission + execution cost). (The overnight move
+  — Tuesday open minus Monday close — is a market move the decision
+  could not capture, not an execution cost; it is reported separately
+  from both.)
 
 ## Bounds
 
