@@ -234,14 +234,21 @@ def test_load_scores_missing_invalid_and_valid(tmp_path):
 
 def test_already_spent_usd_reads_ledger_plus_off_ledger_validation(tmp_path, monkeypatch):
     import json as _json
+    from datetime import datetime as _datetime, timezone as _timezone
 
     import run_llm_backtest as driver
 
+    # The ledger is keyed by the CURRENT UTC month (already_spent_usd
+    # uses datetime.now(timezone.utc) "%Y-%m"). Hardcoding "2026-11"
+    # broke when the calendar rolled to December, so the current-month
+    # entry is computed dynamically; "2026-10" is a past month that
+    # must NOT count.
+    month_key = _datetime.now(_timezone.utc).strftime("%Y-%m")
     ledger = tmp_path / "llm_spend.json"
-    ledger.write_text(_json.dumps({"2026-11": 1.07088, "2026-10": 5.0}))
+    ledger.write_text(_json.dumps({month_key: 1.07088, "2026-10": 5.0}))
     monkeypatch.setattr(driver, "LEDGER_PATH", ledger)
-    # Current month is 2026-11, so only that month's total counts, plus
-    # the $0.018034 validation that never hit the ledger.
+    # Current month is `month_key`, so only that month's total counts,
+    # plus the $0.018034 validation that never hit the ledger.
     assert driver.already_spent_usd() == pytest.approx(1.07088 + 0.018034)
 
 

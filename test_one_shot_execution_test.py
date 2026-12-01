@@ -98,14 +98,17 @@ def _run(tmp_path, monkeypatch, home, *, drop_next_response=False, dry_run=False
 
 
 def test_compute_limit_price_rounds_down():
-    # 0.95 x 12.00 = 11.40 exactly (no rounding loss).
-    assert compute_limit_price(12.00) == 11.40
-    # 0.95 x 12.005 = 11.40475 -> floor to 11.40.
-    assert compute_limit_price(12.005) == 11.40
-    # 0.95 x 11.91 = 11.3145 -> floor to 11.31.
-    assert compute_limit_price(11.91) == 11.31
-    # 0.95 x 11.99 = 11.3905 -> floor to 11.39.
-    assert compute_limit_price(11.99) == 11.39
+    # 0.98 x 12.00 = 11.76 exactly (no rounding loss).
+    assert compute_limit_price(12.00) == 11.76
+    # 0.98 x 12.005 = 11.7649 -> floor to 11.76.
+    assert compute_limit_price(12.005) == 11.76
+    # 0.98 x 11.91 = 11.6718 -> floor to 11.67.
+    assert compute_limit_price(11.91) == 11.67
+    # 0.98 x 11.99 = 11.7502 -> floor to 11.75.
+    assert compute_limit_price(11.99) == 11.75
+    # Worked example from the Dec 1, 2026 approval: 0.98 x 12.20 =
+    # 11.956 -> floor to 11.95 (deviation 2.049% vs the 5% cap).
+    assert compute_limit_price(12.20) == 11.95
 
 
 def test_fake_broker_submission_exact_once(tmp_path, monkeypatch, _env):
@@ -114,11 +117,13 @@ def test_fake_broker_submission_exact_once(tmp_path, monkeypatch, _env):
     assert result["outcome"] == "submitted", result
     assert result["broker_order_id"], result
     assert result["broker_status"] == "SUBMITTED", result
-    # The limit price is 0.95 x the $12.00 midpoint, rounded down.
-    assert result["limit_price"] == 11.40, result
+    # The limit price is 0.98 x the $12.00 midpoint, rounded down.
+    assert result["limit_price"] == 11.76, result
     assert result["quote"]["midpoint"] == 12.00, result
     # Exactly one broker order — the exact-once guarantee.
     assert broker.paper._store.order_count() == 1
+    # Exactly one persisted submission attempt (the durable count).
+    assert result["persisted_submission_attempts"] == 1, result
     # The intent is in the store, marked as an execution test.
     manager = OrderManager(store)
     try:
@@ -131,7 +136,7 @@ def test_fake_broker_submission_exact_once(tmp_path, monkeypatch, _env):
     assert intent["side"] == "buy"
     assert intent["qty"] == 1.0
     assert intent["order_type"] == "limit"
-    assert intent["limit_price"] == 11.40
+    assert intent["limit_price"] == 11.76
     assert intent["status"] == "SUBMITTED"
     assert intent["attempts"] == 1
     assert intent["broker_order_id"] == result["broker_order_id"]
@@ -141,7 +146,7 @@ def test_fake_broker_submission_exact_once(tmp_path, monkeypatch, _env):
     assert flag_data["intent_id"] == result["intent"]["intent_id"]
     assert flag_data["status"] == "SUBMITTED"
     # No open order is left unfilled in the fake broker's view of
-    # positions (the limit is 5% below the market, so it does not
+    # positions (the limit is 2% below the market, so it does not
     # fill — but it IS an open order, which the report must show).
     assert result["open_order_left"], result
     assert result["open_order_left"][0]["symbol"] == "F"
@@ -161,6 +166,8 @@ def test_fake_broker_drop_response_reconciles_without_resubmit(
     assert result["broker_status"] == "SUBMITTED", result
     # Still exactly ONE broker order — no resubmission happened.
     assert broker.paper._store.order_count() == 1
+    # Still exactly ONE persisted submission attempt.
+    assert result["persisted_submission_attempts"] == 1, result
     manager = OrderManager(store)
     try:
         intent = manager.get_intent(result["intent"]["intent_id"])
@@ -194,6 +201,9 @@ def test_one_shot_guard_refuses_second_run(tmp_path, monkeypatch, _env):
     assert second["outcome"] == "already_ran", second
     assert "already ran" in second["blocked_reason"], second
     assert broker2.paper._store.order_count() == 1
+    # The persisted count is still 1 (the first run's intent); the
+    # refused second run persisted nothing.
+    assert second["persisted_submission_attempts"] == 1, second
     # The guard also refuses a second DRY run (it is still a run).
     broker3, guardian3, _memory = build_components(cfg, broker_name="fake")
     manager3 = OrderManager(store)
@@ -208,6 +218,27 @@ def test_one_shot_guard_refuses_second_run(tmp_path, monkeypatch, _env):
     finally:
         manager3.close()
     assert third["outcome"] == "already_ran", third
+    # The persisted count is still 1 (the dry run persisted nothing).
+    assert third["persisted_submission_attempts"] == 1, third
+
+
+def test_dry_run_would_submit_persists_nothing(tmp_path, monkeypatch, _env):
+    """A dry run that passes the checks reports would_submit and
+    persists NOTHING: no intent in the store, no flag file, and the
+    persisted submission-attempt count is 0."""
+    home = _env
+    result, broker, store, flag = _run(
+        tmp_path, monkeypatch, home, dry_run=True)
+    assert result["outcome"] == "would_submit", result
+    assert result["limit_price"] == 11.76, result
+    assert result["persisted_submission_attempts"] == 0, result
+    assert not flag.exists()
+    # No test intent in the store.
+    manager = OrderManager(store)
+    try:
+        assert manager.get_intent(result["intent"]["intent_id"]) is None
+    finally:
+        manager.close()
 
 
 def test_fresh_quote_check_blocks_stale_and_accepts_fresh(tmp_path):

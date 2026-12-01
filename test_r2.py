@@ -6,6 +6,7 @@ temporary directories. Run: python3 -m pytest test_r2.py -q
 
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -337,9 +338,12 @@ def test_gpt_score_parses_reply_and_logs_usage(tmp_path):
     assert chat.calls[0]["max_tokens"] == GPT_MAX_OUTPUT_TOKENS
     # the standard system prompt is used by default
     assert chat.calls[0]["system"].startswith("You are a financial analyst scoring")
-    # ledger records the spend
+    # ledger records the spend, keyed by the CURRENT UTC month
+    # (the provider keys by datetime.now(timezone.utc) "%Y-%m";
+    # hardcoding "2026-11" broke when the calendar rolled to Dec).
     ledger = json.loads((tmp_path / "openai_spend.json").read_text())
-    assert ledger["2026-11"] == res["cost_usd"]
+    month_key = datetime.now(timezone.utc).strftime("%Y-%m")
+    assert ledger[month_key] == res["cost_usd"]
 
 
 def test_gpt_score_cached_second_call_is_free(tmp_path):

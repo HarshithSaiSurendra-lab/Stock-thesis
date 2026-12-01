@@ -219,17 +219,21 @@ def test_market_order_needs_no_limit(_guardian):
 
 
 def test_one_shot_rule_verdicts(_guardian):
-    """The one-shot 0.95x-midpoint rule (rounded down to the cent)
-    against the FIXED Guardian. The rounded price usually lands just
-    over the 5% cap, so it BLOCKS — that is the correct outcome, and
-    the user decides whether to reschedule the paper attempt. The
-    rule and the cap are NOT changed to make it pass."""
+    """The one-shot 0.98x-midpoint rule (rounded down to the cent)
+    against the FIXED Guardian. The rounded price lands ~2.00-2.08%
+    below the midpoint, comfortably inside the UNCHANGED 5% cap, so
+    it PASSES. The 0.95x rule (retired Dec 1, 2026 — Monday's
+    one-shot closed as "Guardian block verified; broker submission
+    untested") usually landed just over the cap and BLOCKED. The
+    0.98x rule was user-approved Dec 1, 2026 for the Wednesday Dec 2
+    test. The cap was NOT changed to make it pass."""
     cases = [
         # (midpoint, expected rounded limit, expected verdict)
-        (12.00, 11.40, True),    # dev exactly 5.000000% -> PASS
-        (12.10, 11.49, False),   # dev 5.041322% -> BLOCK
-        (11.91, 11.31, False),   # dev 5.037783% -> BLOCK
-        (11.99, 11.39, False),   # dev 5.004170% -> BLOCK
+        (12.00, 11.76, True),    # dev 2.000000% -> PASS
+        (12.10, 11.85, True),    # dev 2.066116% -> PASS
+        (11.91, 11.67, True),    # dev 2.015113% -> PASS
+        (11.99, 11.75, True),    # dev 2.001668% -> PASS
+        (12.20, 11.95, True),    # dev 2.049180% -> PASS (worked example)
     ]
     for midpoint, expected_limit, expected_ok in cases:
         limit = compute_limit_price(midpoint)

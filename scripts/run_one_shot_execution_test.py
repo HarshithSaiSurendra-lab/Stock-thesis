@@ -9,19 +9,34 @@ Monday Nov 30, 2026 during regular session (~10:00 ET). This script
 does NOT schedule itself; the Monday run is invoked once and reports
 to the ATS chat.
 
+AUTHORIZATION (user, Dec 1, 2026): Monday's one-shot is CLOSED
+("Guardian block verified; broker submission untested" — three runs,
+all blocked, zero submissions; the 0.95x rule is RETIRED, do not
+rerun it to catch a passing midpoint). A NEW single attempt is
+approved for Wednesday Dec 2, 2026, 10:19 a.m. ET, regular session,
+with the 0.98x limit-price rule below (one scheduled run, at most
+one submission attempt). A separate one-time read-only status check
+is approved for Wednesday Dec 2, 4:20 p.m. ET, reporting the broker
+order ID, status, filled quantity, and any F paper position
+independently. This approval ends with that scheduled run, even if
+it blocks. No replacement order or automatic sale.
+
 DESIGN (fixed — do not change):
 - Symbol F (Ford): liquid, cheap (~$12/share), in the 133-issuer
   universe (verified: F is in the seed list; last close $11.91 on
   2026-11-13 per the PIT panel, $12.10 on 2026-10-13 per the cached
   60-day bars).
-- Side buy, qty 1, LIMIT order. Limit price = 0.95 x the fresh IEX
+- Side buy, qty 1, LIMIT order. Limit price = 0.98 x the fresh IEX
   midpoint at submission time, rounded DOWN to the nearest cent.
-  The rule is recorded here; the exact limit price is computed on
-  Monday from the fresh quote and recorded in the intent BEFORE the
-  order is sent. A limit 5% below the market should be accepted by
-  Alpaca but not fill (an accepted-but-unfilled limit still
-  demonstrates submission). If it does fill, it is 1 share of a
-  cheap stock — trivial; report it.
+  The rule is recorded here; the exact limit price is computed at
+  submission time from the fresh quote and recorded in the intent
+  BEFORE the order is sent. A limit 2% below the market should be
+  accepted by Alpaca and is comfortably inside the unchanged 5%
+  Guardian cap (see the Guardian note below). It COULD fill: if F
+  trades at or below the limit during the session, the order fills
+  and the paper account holds 1 share of F until it is closed (the
+  test does not close it automatically). If it does not fill by the
+  close, the DAY order expires. Either outcome is reported.
 - The order goes through the normal Guardian + order-manager path
   (guardian.validate_order, then guardian.submit wrapping
   strategy_runner._submit_paper_via_manager, which routes through
@@ -58,22 +73,28 @@ DESIGN (fixed — do not change):
   timestamps (decision/submission/acknowledgment), broker status,
   and any open order or paper position left afterward.
 
-GUARDIAN PRICE-DEVIATION NOTE (fixed Nov 29/30, 2026): the
-Guardian's validate_order used to read the "limit" key of the order
-dict for its price-sanity check, but the strategy's order shape (and
-this runner's, matching it) carries the limit price under
-"limit_price" — so the check fell back to last_price and passed
+GUARDIAN PRICE-DEVIATION NOTE (fixed Nov 29/30, 2026; rule changed
+Dec 1, 2026): the Guardian's validate_order used to read the "limit"
+key of the order dict for its price-sanity check, but the strategy's
+order shape (and this runner's, matching it) carries the limit price
+under "limit_price" — so the check fell back to last_price and passed
 trivially. The Guardian now validates the EXACT limit_price the
 broker adapter will receive (test_guardian_limit_price.py, 14
-passed). Consequence for this runner: the 0.95x-midpoint limit,
-rounded DOWN to the cent, usually lands just over the unchanged 5%
-cap (e.g. midpoint $12.10 -> limit $11.49, deviation 5.041% ->
-BLOCK; midpoint $11.91 -> $11.31, 5.038% -> BLOCK; midpoint $11.99
--> $11.39, 5.004% -> BLOCK; only an exact-cap midpoint such as
-$12.00 -> $11.40, 5.000000% -> PASS). The rule and the cap were NOT
-changed to make it pass — if the rounded price falls outside the
-cap, the run blocks (exit 1) and the one-shot is NOT consumed, and
-the user decides whether to reschedule the paper attempt.
+passed). The 0.95x-midpoint rule (used Monday Nov 30) usually landed
+just over the unchanged 5% cap (e.g. midpoint $12.10 -> limit $11.49,
+deviation 5.041% -> BLOCK; midpoint $11.91 -> $11.31, 5.038% ->
+BLOCK; midpoint $11.99 -> $11.39, 5.004% -> BLOCK; only an exact-cap
+midpoint such as $12.00 -> $11.40, 5.000000% -> PASS). Monday's
+one-shot closed as "Guardian block verified; broker submission
+untested" and the 0.95x rule was RETIRED Dec 1 (user decision: do not
+rerun it to catch a passing midpoint). The rule is now 0.98x
+(user-approved Dec 1, 2026 for the Wednesday Dec 2 test): the
+0.98x-midpoint limit, rounded DOWN to the cent, lands ~2.00-2.08%
+below the midpoint across realistic F prices (e.g. midpoint $12.20
+-> limit $11.95, deviation 2.049% -> PASS with a 2.951pp margin;
+midpoint $12.00 -> $11.76, 2.000% -> PASS; midpoint $12.285 ->
+$12.03, 2.076% -> PASS), comfortably inside the UNCHANGED 5% cap.
+The cap was NOT changed to make it pass.
 
 Usage:
   # Dry run (no submission, no intent-store write, no flag):
@@ -121,7 +142,7 @@ SIDE = "buy"
 QTY = 1
 ORDER_TYPE = "limit"
 DESIGN_ID = "execution_test_v1"
-LIMIT_FACTOR = Decimal("0.95")
+LIMIT_FACTOR = Decimal("0.98")
 # A quote dated this far in the future is genuine clock skew (block).
 # A smaller future offset is feed clock skew (clamp to age 0, accept).
 # Widened 2026-11-30 (user-approved) from 1.0s to 5.0s: the IEX feed's
@@ -129,8 +150,11 @@ LIMIT_FACTOR = Decimal("0.95")
 # one-shot runs, Nov 30: age -3.021s and -3.007s; the VM clock is within
 # ~1s of a public time source). A 5s tolerance accepts the measured
 # ~3s feed skew with ~2s of headroom, while still blocking a quote
-# dated grossly in the future. The Guardian 5% price cap and the
-# 0.95x limit-price rule are UNCHANGED (user decision, Nov 29).
+# dated grossly in the future. The Guardian 5% price cap is UNCHANGED
+# (user decision, Nov 29). The limit-price rule changed Dec 1, 2026
+# (user-approved): 0.95x RETIRED (Monday's one-shot closed as
+# "Guardian block verified; broker submission untested"); the rule is
+# now 0.98x (see the Guardian note above).
 FUTURE_TOLERANCE_SECONDS = 5.0
 FLAG_PATH = REPO / ".cache" / "one_shot_execution_test.json"
 RECORD_DIR = REPO / ".cache" / "one_shot_execution_test"
@@ -147,7 +171,7 @@ def _utc_now() -> str:
 
 
 def compute_limit_price(midpoint: float) -> float:
-    """0.95 x the midpoint, rounded DOWN to the nearest cent.
+    """0.98 x the midpoint, rounded DOWN to the nearest cent.
 
     Decimal arithmetic (not binary float) so the floor is exact: a
     binary float product like 11.4049999 must not floor to 11.40
@@ -395,6 +419,35 @@ def find_test_intent(store_path: str | Path) -> dict | None:
     return dict(row) if row else None
 
 
+def count_test_intents(store_path: str | Path) -> int:
+    """Count of intents with design_id execution_test_v1 in the store.
+
+    Read-only (a URI mode=ro connection). A missing store file means
+    zero (no test intent has ever been persisted). This is the
+    persisted submission-attempt count: the number of submission
+    attempts durably recorded for this test. Exact-once means it is
+    0 before a run and at most 1 after — a second persisted test
+    intent would mean a second submission attempt happened.
+    """
+    path = Path(store_path)
+    if not path.exists():
+        return 0
+    try:
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    except sqlite3.Error:
+        return 0
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*) FROM intents WHERE design_id = ?",
+            (DESIGN_ID,),
+        ).fetchone()
+    except sqlite3.Error:
+        return 0
+    finally:
+        conn.close()
+    return int(row[0]) if row else 0
+
+
 def check_one_shot_guard(store_path: str | Path, flag_path: str | Path) -> tuple[bool, str]:
     """True if the test already ran (refuse to submit), else False.
 
@@ -464,6 +517,7 @@ def run_once(cfg: TradingConfig, broker, guardian, manager: OrderManager | None,
         "broker_status": None,
         "open_order_left": None,
         "position_left": None,
+        "persisted_submission_attempts": count_test_intents(store_path),
         "timestamps": {},
     }
 
@@ -515,7 +569,7 @@ def run_once(cfg: TradingConfig, broker, guardian, manager: OrderManager | None,
     result["limit_price"] = limit_price
     result["checks"]["limit_price_rule"] = {
         "ok": True,
-        "detail": f"0.95 x midpoint ${midpoint:.4f} rounded down = ${limit_price:.2f}",
+        "detail": f"0.98 x midpoint ${midpoint:.4f} rounded down = ${limit_price:.2f}",
     }
 
     # ---- Check 3: buying power.
@@ -542,7 +596,7 @@ def run_once(cfg: TradingConfig, broker, guardian, manager: OrderManager | None,
         "qty": QTY,
         "order_type": ORDER_TYPE,
         "limit_price": limit_price,
-        "limit_factor": "0.95",
+        "limit_factor": "0.98",
         "quote_bid": quote_info["bid"],
         "quote_ask": quote_info["ask"],
         "quote_timestamp": quote_info["quote_timestamp"],
@@ -650,6 +704,10 @@ def run_once(cfg: TradingConfig, broker, guardian, manager: OrderManager | None,
     }
     _write_json(Path(flag_path), flag_record)
     result["flag_path"] = str(flag_path)
+    # The submission attempt is now persisted (the intent is in the
+    # store and the flag is written). Re-count from the store so the
+    # record shows the durable post-run count (exact-once: at most 1).
+    result["persisted_submission_attempts"] = count_test_intents(store_path)
 
     # Reconcile-on-timeout: if the submit returned None (guardian
     # counted an error, or _submit_paper_via_manager raised
