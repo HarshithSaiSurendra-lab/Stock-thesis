@@ -1,0 +1,311 @@
+{
+  "cost_0bps": {
+    "A_composite_v2": {
+      "total_return": 0.1018,
+      "ending_equity_1000": 1101.78,
+      "annual_return": 0.0977,
+      "annual_vol": 0.1869,
+      "sharpe": 0.523,
+      "sortino": 0.882,
+      "max_drawdown": -0.1179,
+      "hit_rate": 0.5267,
+      "avg_daily_turnover": 0.8458,
+      "n_days": 262,
+      "trades": 559
+    },
+    "B_frozen_ridge": {
+      "total_return": -0.3541,
+      "ending_equity_1000": 645.85,
+      "annual_return": -0.3433,
+      "annual_vol": 0.3191,
+      "sharpe": -1.076,
+      "sortino": -0.999,
+      "max_drawdown": -0.4277,
+      "hit_rate": 0.4771,
+      "avg_daily_turnover": 0.3756,
+      "n_days": 262,
+      "trades": 251
+    },
+    "C_retrained_ridge": {
+      "total_return": -0.3653,
+      "ending_equity_1000": 634.71,
+      "annual_return": -0.3542,
+      "annual_vol": 0.3245,
+      "sharpe": -1.092,
+      "sortino": -1.037,
+      "max_drawdown": -0.4731,
+      "hit_rate": 0.4618,
+      "avg_daily_turnover": 0.345,
+      "n_days": 262,
+      "trades": 231
+    }
+  },
+  "cost_10bps": {
+    "A_composite_v2": {
+      "total_return": -0.1172,
+      "ending_equity_1000": 882.82,
+      "annual_return": -0.113,
+      "annual_vol": 0.1865,
+      "sharpe": -0.606,
+      "sortino": -0.985,
+      "max_drawdown": -0.14,
+      "hit_rate": 0.4885,
+      "avg_daily_turnover": 0.8458,
+      "n_days": 262,
+      "trades": 559
+    },
+    "B_frozen_ridge": {
+      "total_return": -0.4147,
+      "ending_equity_1000": 585.3,
+      "annual_return": -0.4026,
+      "annual_vol": 0.3186,
+      "sharpe": -1.264,
+      "sortino": -1.177,
+      "max_drawdown": -0.4605,
+      "hit_rate": 0.4733,
+      "avg_daily_turnover": 0.3756,
+      "n_days": 262,
+      "trades": 251
+    },
+    "C_retrained_ridge": {
+      "total_return": -0.4203,
+      "ending_equity_1000": 579.69,
+      "annual_return": -0.4081,
+      "annual_vol": 0.3246,
+      "sharpe": -1.257,
+      "sortino": -1.194,
+      "max_drawdown": -0.5012,
+      "hit_rate": 0.4618,
+      "avg_daily_turnover": 0.345,
+      "n_days": 262,
+      "trades": 231
+    }
+  },
+  "cost_20bps": {
+    "A_composite_v2": {
+      "total_return": -0.2928,
+      "ending_equity_1000": 707.17,
+      "annual_return": -0.2834,
+      "annual_vol": 0.1867,
+      "sharpe": -1.518,
+      "sortino": -2.385,
+      "max_drawdown": -0.2928,
+      "hit_rate": 0.4389,
+      "avg_daily_turnover": 0.8458,
+      "n_days": 262,
+      "trades": 559
+    },
+    "B_frozen_ridge": {
+      "total_return": -0.4696,
+      "ending_equity_1000": 530.37,
+      "annual_return": -0.4566,
+      "annual_vol": 0.3184,
+      "sharpe": -1.434,
+      "sortino": -1.361,
+      "max_drawdown": -0.4924,
+      "hit_rate": 0.4427,
+      "avg_daily_turnover": 0.3756,
+      "n_days": 262,
+      "trades": 251
+    },
+    "C_retrained_ridge": {
+      "total_return": -0.4706,
+      "ending_equity_1000": 529.38,
+      "annual_return": -0.4576,
+      "annual_vol": 0.325,
+      "sharpe": -1.408,
+      "sortino": -1.347,
+      "max_drawdown": -0.5278,
+      "hit_rate": 0.4466,
+      "avg_daily_turnover": 0.345,
+      "n_days": 262,
+      "trades": 231
+    }
+  },
+  "baselines_no_cost": {
+    "spy_buy_and_hold": {
+      "total_return": 0.2428
+    },
+    "equal_weight_universe": {
+      "total_return": 0.2625
+    }
+  },
+  "top5": {
+    "regime_allowed_eval_dates": 189,
+    "dates_where_C_top5_differs_from_B": 127,
+    "top5_change_frequency": 0.672,
+    "mean_names_changed_when_different": 3.01,
+    "mean_names_changed_all_dates": 2.02
+  },
+  "attribution_C_minus_B": {
+    "cost_0bps": {
+      "C_minus_B_total_return": -0.0112,
+      "sum_daily_diff": -0.0155,
+      "attributed_to_top5_differed_days": -0.0155,
+      "attributed_to_top5_same_days": 0.0,
+      "n_scored_days": 262
+    },
+    "cost_10bps": {
+      "C_minus_B_total_return": -0.0056,
+      "sum_daily_diff": -0.0075,
+      "attributed_to_top5_differed_days": -0.0099,
+      "attributed_to_top5_same_days": 0.0024,
+      "n_scored_days": 262
+    },
+    "cost_20bps": {
+      "C_minus_B_total_return": -0.001,
+      "sum_daily_diff": 0.0005,
+      "attributed_to_top5_differed_days": -0.0043,
+      "attributed_to_top5_same_days": 0.0048,
+      "n_scored_days": 262
+    }
+  },
+  "concentration": {
+    "cost_10bps": {
+      "by_retraining_block": {
+        "2025-08-01": 0.0,
+        "2025-08-29": 0.0155,
+        "2025-09-29": 0.0158,
+        "2025-10-27": -0.0287,
+        "2025-11-24": 0.0091,
+        "2025-12-23": -0.021,
+        "2026-01-23": -0.0341,
+        "2026-02-23": -0.0043,
+        "2026-03-23": 0.0,
+        "2026-04-21": -0.0381,
+        "2026-05-19": -0.0236,
+        "2026-06-17": 0.0734,
+        "2026-07-17": 0.0192,
+        "2026-08-14": 0.0093
+      },
+      "by_quarter": {
+        "2025-09-30": 0.0349,
+        "2025-12-31": -0.0299,
+        "2026-03-31": -0.0526,
+        "2026-06-30": -0.0149,
+        "2026-09-30": 0.055
+      }
+    }
+  },
+  "ranking_quality": {
+    "mean_per_date_spearman_IC_B": -0.0243,
+    "mean_per_date_spearman_IC_C": -0.028,
+    "n_dates_scored": 262
+  },
+  "meta": {
+    "experiment_id": "exp-adaptive-ranker-v1",
+    "status": "EXPLORATORY \u2014 chronological replay inside the development period",
+    "evaluation_window": [
+      "2025-08-01",
+      "2026-08-17"
+    ],
+    "evaluation_sessions": 262,
+    "distinct_issuers": 133,
+    "usable_dates_dev_period": 658,
+    "excluded_dates_dev_period": 0,
+    "initial_training_rows": 50008,
+    "initial_training_decision_range": [
+      "2024-01-02",
+      "2025-07-02"
+    ],
+    "update_dates": [
+      "2025-08-01",
+      "2025-08-29",
+      "2025-09-29",
+      "2025-10-27",
+      "2025-11-24",
+      "2025-12-23",
+      "2026-01-23",
+      "2026-02-23",
+      "2026-03-23",
+      "2026-04-21",
+      "2026-05-19",
+      "2026-06-17",
+      "2026-07-17",
+      "2026-08-14"
+    ],
+    "retraining_cycles_adding_new_labels": 13,
+    "rows_added_per_retraining": 2660,
+    "final_training_rows": 84588,
+    "c_versions": {
+      "2025-08-01": {
+        "n_train_rows": 50008,
+        "latest_label_end": "2025-08-01",
+        "block_sessions": 20
+      },
+      "2025-08-29": {
+        "n_train_rows": 52668,
+        "latest_label_end": "2025-08-29",
+        "block_sessions": 20
+      },
+      "2025-09-29": {
+        "n_train_rows": 55328,
+        "latest_label_end": "2025-09-29",
+        "block_sessions": 20
+      },
+      "2025-10-27": {
+        "n_train_rows": 57988,
+        "latest_label_end": "2025-10-27",
+        "block_sessions": 20
+      },
+      "2025-11-24": {
+        "n_train_rows": 60648,
+        "latest_label_end": "2025-11-24",
+        "block_sessions": 20
+      },
+      "2025-12-23": {
+        "n_train_rows": 63308,
+        "latest_label_end": "2025-12-23",
+        "block_sessions": 20
+      },
+      "2026-01-23": {
+        "n_train_rows": 65968,
+        "latest_label_end": "2026-01-23",
+        "block_sessions": 20
+      },
+      "2026-02-23": {
+        "n_train_rows": 68628,
+        "latest_label_end": "2026-02-23",
+        "block_sessions": 20
+      },
+      "2026-03-23": {
+        "n_train_rows": 71288,
+        "latest_label_end": "2026-03-23",
+        "block_sessions": 20
+      },
+      "2026-04-21": {
+        "n_train_rows": 73948,
+        "latest_label_end": "2026-04-21",
+        "block_sessions": 20
+      },
+      "2026-05-19": {
+        "n_train_rows": 76608,
+        "latest_label_end": "2026-05-19",
+        "block_sessions": 20
+      },
+      "2026-06-17": {
+        "n_train_rows": 79268,
+        "latest_label_end": "2026-06-17",
+        "block_sessions": 20
+      },
+      "2026-07-17": {
+        "n_train_rows": 81928,
+        "latest_label_end": "2026-07-17",
+        "block_sessions": 20
+      },
+      "2026-08-14": {
+        "n_train_rows": 84588,
+        "latest_label_end": "2026-08-14",
+        "block_sessions": 2
+      }
+    },
+    "model": "Ridge lam=10.0 (same as H5), 8 features, expanding window",
+    "portfolio": "max_positions=5, rebalance_every=1, min_hold_days=1, long-only, $1,000",
+    "cost_convention": "per-leg (cost_bps charged on every weight change; @10bps embeds ~20bps per round trip)",
+    "reserved_windows_untouched": [
+      "frozen holdout Aug 18-Nov 13, 2026",
+      "fresh window Nov 16-Dec 31, 2026 (January gate)",
+      "Feb 1-Mar 31, 2027 challenger window"
+    ]
+  }
+}

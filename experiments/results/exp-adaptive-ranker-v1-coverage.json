@@ -1,0 +1,49 @@
+{
+  "development_period": [
+    "2024-01-02",
+    "2026-08-17"
+  ],
+  "development_trading_days": 658,
+  "distinct_issuers": 133,
+  "usable_dates_dev": 658,
+  "excluded_dates_dev": 0,
+  "min_eligible_symbols_usable": 133,
+  "median_eligible_symbols_usable": 133.0,
+  "regime_allowed_dev": 411,
+  "regime_blocked_dev": 247,
+  "extension_first_mom_formed": "2023-07-06",
+  "extension_first_regime_computable": "2023-10-18",
+  "extension_usable_dates": 51,
+  "extension_regime_allowed": 23,
+  "extension_limitation": "today's 133-symbol list only; no delisted names; survivorship-biased",
+  "filings_pre2024": 532,
+  "filings_pre2024_scored": 94,
+  "filings_pre2024_with_prior_c6": 399,
+  "proposed_initial_training_window": [
+    "2024-01-02",
+    "2025-06-30"
+  ],
+  "proposed_first_evaluation_date": "2025-08-01",
+  "proposed_evaluation_sessions": 262,
+  "proposed_retraining_cycles_full_20": 13,
+  "proposed_evaluation_leftover_sessions": 2,
+  "extension_tier2_survivorship_free": {
+    "status": "NOT feasible free from this environment; paid option priced, /bin/bash lead unverified",
+    "free_public_sources": "Stooq CSV and Yahoo Finance chart endpoints are bot-blocked / rate-limited for direct access from this VM (Stooq returns a JS-verification page even for AAPL; Yahoo returns Too Many Requests). Not a reliable delisted-bars source here.",
+    "alpaca_inactive_lead_UNVERIFIED": "A third-party proposal (bowlesb/quant-fp, 2026-06-20) claims Alpaca lists ~19,253 INACTIVE US-equity assets and serves their historical bars to last trade (2016+) for free via the Assets + Bars APIs. NOT verified by this build: no Alpaca key in the research worktree (.env absent) and the parent instructed not to touch agentic-p0. Worth a /bin/bash test by the parent (list inactive assets, fetch bars for a known delisted ticker such as SIVB/BBBY) before any purchase.",
+    "edgar_filings_for_delisted": "Current EDGAR dataset covers ONLY the 133 current-universe tickers (2,108 filings). Delisted companies filed 10-K/10-Q while public, so their excerpts COULD be fetched free from EDGAR (SEC companyfacts/submissions, no key), but that is a separate build (new ticker list + excerpt fetch + Haiku scoring). Not in the current dataset.",
+    "paid_option_norgate_platinum": {
+      "price_12mo_usd": 630,
+      "price_6mo_usd": 346.5,
+      "what_it_adds": "US EOD bars back to 1990, 25,222 delisted securities, point-in-time index constituents (S&P 500 from 1957). Silver (70/yr) and Gold (60/yr) do NOT include delisted. Diamond 87.50/yr back to 1950. 3-week free trial at Platinum, history capped at 2 years. Data is rented: the local database locks when the subscription lapses (must delete exports). Personal-use licence only.",
+      "source": "norgatedata.com pricing, verified via search 2026-12-01"
+    },
+    "paid_option_finzdata": {
+      "price": "25-year bundle 75 once + 9.95/mo; free tier /bin/bash (1,000 calls/day, last 12 months only)",
+      "note": "Alternative to Norgate; history bought stays on disk after stopping updates."
+    },
+    "recommendation": "Do NOT buy a dataset for Phase 1. Proceed on the existing 658-day development period (13 retraining cycles). If the parent wants the extension, first test the /bin/bash Alpaca inactive-assets lead; only if that fails and the extension is judged worth it, consider Norgate Platinum (30/yr) \u2014 it adds delisted bars + PIT constituents, the two things that make an extension survivorship-free.",
+    "coverage_gain_if_tier1_used": "Tier 1 (today's list, /bin/bash, already cached) adds 51 usable dates (2023-10-18..2023-12-29), 23 regime-allowed, ~6,783 candidate rows before label filtering. It is survivorship-biased (today's list only) and is kept SEPARATE from the main comparison.",
+    "cycles_now_vs_with_extension": "Now (existing data, proposed split): 13 full 20-session retraining cycles in evaluation (262 sessions). The Tier 1 extension adds training rows, NOT evaluation cycles (it sits before the initial training window). If the split were shifted earlier to evaluate on the extension dates, it could add ~2 cycles, but those dates are survivorship-biased, so they are not used as evaluation dates."
+  }
+}
