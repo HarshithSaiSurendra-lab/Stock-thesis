@@ -420,14 +420,19 @@ def find_test_intent(store_path: str | Path) -> dict | None:
 
 
 def count_test_intents(store_path: str | Path) -> int:
-    """Count of intents with design_id execution_test_v1 in the store.
+    """The number of persisted test intents in the store.
 
-    Read-only (a URI mode=ro connection). A missing store file means
-    zero (no test intent has ever been persisted). This is the
-    persisted submission-attempt count: the number of submission
-    attempts durably recorded for this test. Exact-once means it is
-    0 before a run and at most 1 after — a second persisted test
-    intent would mean a second submission attempt happened.
+    Counts intents with design_id execution_test_v1. Read-only (a URI
+    mode=ro connection). A missing store file means zero (no test
+    intent has ever been persisted). This is the number of persisted
+    test intents — NOT a count of broker submit calls, and NOT proof
+    Alpaca received anything: an intent is persisted (with attempts
+    incremented) BEFORE the broker call, so a crash in between leaves
+    attempts == 1 on disk with no broker_order_id and no proof Alpaca
+    received the order. Only Alpaca's independently observed order ID
+    and status prove receipt. Exact-once means the count is 0 before
+    a run and at most 1 after — a second persisted test intent would
+    mean a second submission attempt happened.
     """
     path = Path(store_path)
     if not path.exists():
@@ -446,6 +451,31 @@ def count_test_intents(store_path: str | Path) -> int:
     finally:
         conn.close()
     return int(row[0]) if row else 0
+
+
+_CONFIRMED_RECEIPT_STATUSES = {"SUBMITTED", "PARTIALLY_FILLED", "FILLED", "DONE_FOR_DAY"}
+
+
+def _receipt(broker_order_id, broker_status, attempts) -> str:
+    """Receipt of the order by Alpaca, from independent observation only.
+
+    "confirmed": Alpaca's order ID is independently observed (a broker
+    lookup returned it) and the status is a confirmed state — Alpaca
+    received the order.
+    "unknown": a submission was attempted (attempts >= 1) but Alpaca's
+    order ID/status was NOT independently observed. `attempts` is
+    persisted BEFORE the broker call, so a crash in between leaves
+    attempts == 1 on disk with no proof Alpaca received anything.
+    Report receipt as unknown and use lookup only — never assume
+    receipt, never resubmit.
+    "not_attempted": no submission was attempted (blocked, dry-run,
+    or an error before submission).
+    """
+    if broker_order_id and broker_status in _CONFIRMED_RECEIPT_STATUSES:
+        return "confirmed"
+    if (attempts or 0) >= 1:
+        return "unknown"
+    return "not_attempted"
 
 
 def check_one_shot_guard(store_path: str | Path, flag_path: str | Path) -> tuple[bool, str]:
@@ -517,7 +547,8 @@ def run_once(cfg: TradingConfig, broker, guardian, manager: OrderManager | None,
         "broker_status": None,
         "open_order_left": None,
         "position_left": None,
-        "persisted_submission_attempts": count_test_intents(store_path),
+        "persisted_test_intents": count_test_intents(store_path),
+        "receipt": "not_attempted",
         "timestamps": {},
     }
 
@@ -542,6 +573,37 @@ def run_once(cfg: TradingConfig, broker, guardian, manager: OrderManager | None,
     if already:
         result["outcome"] = "already_ran"
         result["blocked_reason"] = guard_reason
+        # Report the existing intent separately, alongside the client
+        # order ID and Alpaca's independently observed order ID and
+        # status — so a restart after a crash does not hide whether
+        # Alpaca received anything. The intent's `attempts` is its
+        # own field (persisted BEFORE the broker call); it does not
+        # prove receipt. If attempts >= 1 with no broker_order_id,
+        # receipt is unknown and the path is lookup only.
+        existing = find_test_intent(store_path)
+        if existing is not None:
+            result["intent"] = {
+                "intent_id": existing.get("intent_id"),
+                "design_id": existing.get("design_id"),
+                "trading_day": existing.get("trading_day"),
+                "symbol": existing.get("symbol"),
+                "account": existing.get("account"),
+                "side": existing.get("side"),
+                "qty": existing.get("qty"),
+                "order_type": existing.get("order_type"),
+                "limit_price": existing.get("limit_price"),
+                "status": existing.get("status"),
+                "broker_order_id": existing.get("broker_order_id"),
+                "filled_qty": existing.get("filled_qty"),
+                "attempts": existing.get("attempts"),
+            }
+            result["broker_order_id"] = existing.get("broker_order_id")
+            result["broker_status"] = existing.get("status")
+            result["receipt"] = _receipt(
+                existing.get("broker_order_id"),
+                existing.get("status"),
+                existing.get("attempts"),
+            )
         return result
 
     # ---- Check 1: paper endpoint reachable.
@@ -706,8 +768,11 @@ def run_once(cfg: TradingConfig, broker, guardian, manager: OrderManager | None,
     result["flag_path"] = str(flag_path)
     # The submission attempt is now persisted (the intent is in the
     # store and the flag is written). Re-count from the store so the
-    # record shows the durable post-run count (exact-once: at most 1).
-    result["persisted_submission_attempts"] = count_test_intents(store_path)
+    # record shows the durable post-run count of persisted test
+    # intents (exact-once: at most 1). This count is the number of
+    # persisted test intents — it does NOT prove Alpaca received the
+    # order; only Alpaca's independently observed order ID does.
+    result["persisted_test_intents"] = count_test_intents(store_path)
 
     # Reconcile-on-timeout: if the submit returned None (guardian
     # counted an error, or _submit_paper_via_manager raised
@@ -732,6 +797,17 @@ def run_once(cfg: TradingConfig, broker, guardian, manager: OrderManager | None,
         result["intent"]["broker_order_id"] = final_intent.get("broker_order_id")
         result["intent"]["filled_qty"] = final_intent.get("filled_qty")
         result["intent"]["attempts"] = final_intent.get("attempts")
+        # Receipt is from Alpaca's independently observed order ID and
+        # status ONLY. The intent's `attempts` is reported separately
+        # (it is persisted before the broker call, so attempts == 1
+        # with no broker_order_id means receipt is unknown — a crash
+        # in between leaves no proof Alpaca received anything, and
+        # the path is lookup only, never a resubmit).
+        result["receipt"] = _receipt(
+            final_intent.get("broker_order_id"),
+            final_intent.get("status"),
+            final_intent.get("attempts"),
+        )
     result["timestamps"]["acknowledgment"] = datetime.now(timezone.utc).isoformat()
     if submit_error:
         result["submit_error"] = submit_error

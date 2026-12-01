@@ -117,13 +117,16 @@ def test_fake_broker_submission_exact_once(tmp_path, monkeypatch, _env):
     assert result["outcome"] == "submitted", result
     assert result["broker_order_id"], result
     assert result["broker_status"] == "SUBMITTED", result
+    # Receipt is confirmed: Alpaca's order ID was independently
+    # observed (the broker recorded the order).
+    assert result["receipt"] == "confirmed", result
     # The limit price is 0.98 x the $12.00 midpoint, rounded down.
     assert result["limit_price"] == 11.76, result
     assert result["quote"]["midpoint"] == 12.00, result
     # Exactly one broker order — the exact-once guarantee.
     assert broker.paper._store.order_count() == 1
-    # Exactly one persisted submission attempt (the durable count).
-    assert result["persisted_submission_attempts"] == 1, result
+    # Exactly one persisted test intent (the durable count).
+    assert result["persisted_test_intents"] == 1, result
     # The intent is in the store, marked as an execution test.
     manager = OrderManager(store)
     try:
@@ -164,10 +167,13 @@ def test_fake_broker_drop_response_reconciles_without_resubmit(
     assert result["outcome"] == "submitted", result
     assert result["broker_order_id"], result
     assert result["broker_status"] == "SUBMITTED", result
+    # Receipt is confirmed: Alpaca's order ID was independently
+    # observed (the reconcile adopted it).
+    assert result["receipt"] == "confirmed", result
     # Still exactly ONE broker order — no resubmission happened.
     assert broker.paper._store.order_count() == 1
-    # Still exactly ONE persisted submission attempt.
-    assert result["persisted_submission_attempts"] == 1, result
+    # Still exactly ONE persisted test intent.
+    assert result["persisted_test_intents"] == 1, result
     manager = OrderManager(store)
     try:
         intent = manager.get_intent(result["intent"]["intent_id"])
@@ -176,6 +182,34 @@ def test_fake_broker_drop_response_reconciles_without_resubmit(
     assert intent["attempts"] == 1, intent
     assert intent["status"] == "SUBMITTED", intent
     assert flag.exists()
+    # Across restart: a second run (same store + flag) must refuse —
+    # the timeout + reconcile already consumed the one allowed
+    # attempt — and must NOT make a second submit call. Exactly one
+    # actual submit call, even across restart.
+    cfg = TradingConfig.from_env()
+    broker2, guardian2, _memory = build_components(cfg, broker_name="fake")
+    manager2 = OrderManager(store)
+    try:
+        second = run_once(
+            cfg, broker2, guardian2, manager2,
+            dry_run=False,
+            store_path=store,
+            flag_path=flag,
+            record_dir=home / "records",
+        )
+    finally:
+        manager2.close()
+    assert second["outcome"] == "already_ran", second
+    assert broker2.paper._store.order_count() == 1
+    # The second run reports the existing intent separately: the
+    # client order ID, its attempts (1), and Alpaca's independently
+    # observed order ID and status — receipt stays confirmed.
+    assert second["intent"]["intent_id"] == result["intent"]["intent_id"], second
+    assert second["intent"]["attempts"] == 1, second
+    assert second["broker_order_id"] == result["broker_order_id"], second
+    assert second["broker_status"] == "SUBMITTED", second
+    assert second["receipt"] == "confirmed", second
+    assert second["persisted_test_intents"] == 1, second
 
 
 def test_one_shot_guard_refuses_second_run(tmp_path, monkeypatch, _env):
@@ -203,7 +237,15 @@ def test_one_shot_guard_refuses_second_run(tmp_path, monkeypatch, _env):
     assert broker2.paper._store.order_count() == 1
     # The persisted count is still 1 (the first run's intent); the
     # refused second run persisted nothing.
-    assert second["persisted_submission_attempts"] == 1, second
+    assert second["persisted_test_intents"] == 1, second
+    # The second run reports the existing intent separately: the
+    # client order ID, its attempts (1), and Alpaca's independently
+    # observed order ID and status — receipt stays confirmed.
+    assert second["intent"]["intent_id"] == first["intent"]["intent_id"], second
+    assert second["intent"]["attempts"] == 1, second
+    assert second["broker_order_id"] == first["broker_order_id"], second
+    assert second["broker_status"] == "SUBMITTED", second
+    assert second["receipt"] == "confirmed", second
     # The guard also refuses a second DRY run (it is still a run).
     broker3, guardian3, _memory = build_components(cfg, broker_name="fake")
     manager3 = OrderManager(store)
@@ -219,19 +261,101 @@ def test_one_shot_guard_refuses_second_run(tmp_path, monkeypatch, _env):
         manager3.close()
     assert third["outcome"] == "already_ran", third
     # The persisted count is still 1 (the dry run persisted nothing).
-    assert third["persisted_submission_attempts"] == 1, third
+    assert third["persisted_test_intents"] == 1, third
+    assert third["receipt"] == "confirmed", third
+
+
+def test_crash_after_persist_reports_receipt_unknown(tmp_path, monkeypatch, _env):
+    """A crash between persisting attempts and the broker call leaves
+    attempts == 1 on disk with no broker_order_id and no proof Alpaca
+    received anything. A restart must NOT resubmit — the guard
+    refuses — and the run must report receipt as UNKNOWN (not
+    confirmed), with the intent's attempts reported separately
+    alongside the client order ID and Alpaca's (absent) order ID and
+    status. Lookup only; never assume receipt, never resubmit."""
+    home = _env
+    store = home / "order_intents.db"
+    flag = home / "one_shot_flag.json"
+    # Seed the crash state directly: an intent persisted with
+    # attempts == 1 (the OrderManager persists the attempt BEFORE
+    # calling the broker) and no broker_order_id — as if the process
+    # crashed after the persist and before the broker call.
+    from order_manager import build_intent, compute_inputs_hash
+    from run_one_shot_execution_test import DESIGN_ID, LIMIT_FACTOR
+    inputs = {
+        "design": DESIGN_ID,
+        "symbol": "F",
+        "side": "buy",
+        "qty": 1,
+        "order_type": "limit",
+        "limit_price": 11.76,
+        "limit_factor": str(LIMIT_FACTOR),
+        "quote_bid": 11.99,
+        "quote_ask": 12.01,
+        "quote_timestamp": "2026-12-02T15:19:00Z",
+        "trading_day": "2026-12-02",
+    }
+    intent = build_intent(
+        DESIGN_ID, "2026-12-02", "F", "buy", 1, "limit",
+        11.76, compute_inputs_hash(inputs), account="paper",
+    )
+    manager = OrderManager(store)
+    try:
+        assert manager._insert_intent(intent, "worker-1")
+        # The persist-before-broker-call: attempts == 1 on disk,
+        # broker never called, no broker_order_id.
+        manager._update(intent["intent_id"], attempts=1)
+        seeded = manager.get_intent(intent["intent_id"])
+    finally:
+        manager.close()
+    assert seeded["attempts"] == 1
+    assert seeded.get("broker_order_id") is None
+    # Now run the runner (a restart). It must refuse (already_ran),
+    # make NO broker submit call, and report receipt as unknown.
+    fixture = tmp_path / "fixture"
+    _write_fixture(fixture)
+    monkeypatch.setenv("ATS_FAKE_BROKER_DIR", str(fixture))
+    cfg = TradingConfig.from_env()
+    broker, guardian, _memory = build_components(cfg, broker_name="fake")
+    manager2 = OrderManager(store)
+    try:
+        result = run_once(
+            cfg, broker, guardian, manager2,
+            dry_run=False,
+            store_path=store,
+            flag_path=flag,
+            record_dir=home / "records",
+        )
+    finally:
+        manager2.close()
+    assert result["outcome"] == "already_ran", result
+    # No broker submit call was made by this run.
+    assert broker.paper._store.order_count() == 0
+    # The existing intent is reported separately: the client order ID,
+    # its attempts (1), and Alpaca's independently observed order ID
+    # and status (absent) — receipt is UNKNOWN, not confirmed.
+    assert result["intent"]["intent_id"] == intent["intent_id"], result
+    assert result["intent"]["attempts"] == 1, result
+    assert result["broker_order_id"] is None, result
+    assert result["receipt"] == "unknown", result
+    # Still exactly one persisted test intent (the seeded one); the
+    # refused run persisted nothing.
+    assert result["persisted_test_intents"] == 1, result
+    assert not flag.exists()
 
 
 def test_dry_run_would_submit_persists_nothing(tmp_path, monkeypatch, _env):
     """A dry run that passes the checks reports would_submit and
     persists NOTHING: no intent in the store, no flag file, and the
-    persisted submission-attempt count is 0."""
+    number of persisted test intents is 0."""
     home = _env
     result, broker, store, flag = _run(
         tmp_path, monkeypatch, home, dry_run=True)
     assert result["outcome"] == "would_submit", result
     assert result["limit_price"] == 11.76, result
-    assert result["persisted_submission_attempts"] == 0, result
+    assert result["persisted_test_intents"] == 0, result
+    # No submission was attempted, so receipt is not_attempted.
+    assert result["receipt"] == "not_attempted", result
     assert not flag.exists()
     # No test intent in the store.
     manager = OrderManager(store)
