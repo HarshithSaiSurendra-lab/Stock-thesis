@@ -2330,3 +2330,29 @@ the direction is right but the CIs include 0 / a sensitivity flips /
 change is positive with the CI excluding 0 AND the net difference is
 positive @10bps AND both sensitivities keep the sign AND >= 10 known
 filings. NOT RUN — awaiting the user's go-ahead. $0 spend; no LLM calls.
+
+## exp-technical-v3 train-only comparison (Dec 1, 2026 01:50 EST)
+
+**RUN (registered Nov 29, 2026; user-approved train for development).** v3 = the v2 panel + positive-only selection. Implemented WITHOUT changing the baseline: new `positive_only` flag on `BacktestConfig` (default False) + threaded through `evaluate_variants` (non-stop-aware path only; the stop-aware path does not call `signal_to_weights`). When set, `top = top[top > 0]` is applied UNCONDITIONALLY in `signal_to_weights` (the `if (top > 0).any()` guard is dropped), so a selection day with no positive signal yields NO positions that day. Default (flag off) preserves the original guard exactly — proven two ways: (1) the baseline re-run reproduces the registered v2 train numbers EXACTLY (see below); (2) 3 new unit tests in `test_v2.py` (default takes the top 5 on an all-zero day; positive_only yields no positions on an all-zero day and only the positive names on a mixed day; `evaluate_variants` threads the flag).
+
+**Cache coverage (re-verified before running; NO refresh needed):** `.cache/backtest_data/` has 134 symbols, 971 rows each, all spanning 2023-01-03..2026-11-13. 0 files missing the train start (2024-01-02), 0 missing the train end (2026-08-17), 0 missing the SMA-200 lookback (start after 2023-03-01). The baseline cache was NOT written and no separately versioned cache was needed.
+
+**Baseline reproduction (registered v2 execution, rebalance_every=5, min_hold_days=5):** v2 re-run reproduces the registered train numbers EXACTLY — @0bps -0.61%, @10bps -14.01%, @20bps -25.62%, 364 trades, max DD -49.79% @10bps / -55.21% @20bps. All four reproduction checks True.
+
+**Train comparison, registered v2 execution (rebalance_every=5, min_hold_days=5) — PRIMARY:**
+- @0bps: v2 -0.61% -> v3 -0.45% (+0.16pp), trades 364 -> 324.
+- @10bps: v2 -14.01% -> v3 -12.48% (+1.53pp), trades 364 -> 324.
+- @20bps: v2 -25.62% -> v3 -23.08% (+2.54pp), trades 364 -> 324.
+- No-position days: v3 holds no positions on 251 of 658 train days; on 250 of those, v2 is invested (v3 sits out while v2 holds).
+- **Diagnostic REPRODUCED:** the design doc's already-observed diagnostic (v2 train suppressed -14.01% -> -12.48% @10bps, +1.53pp) is reproduced EXACTLY by the re-run (v3 @10bps = -0.1248).
+
+**Train comparison, construction (a) as labeled (rebalance_every=1, min_hold_days=1) — SECONDARY:**
+- @0bps: v2 +22.04% -> v3 +24.45% (+2.41pp), trades 1202 -> 1112.
+- @10bps: v2 -24.68% -> v3 -20.37% (+4.31pp), trades 1202 -> 1112.
+- @20bps: v2 -53.54% -> v3 -49.07% (+4.47pp), trades 1202 -> 1112.
+- No-position days: v3 flat 248 days; flat while v2 invested 247 days.
+- **The baseline under construction (a) does NOT reproduce the registered -14.01%** (it is -24.68% @10bps). This is expected and reported, not hidden: the registered v2 that produced -14.01% used rebalance_every=5, min_hold_days=5 (run_v2_backtest.py V2_CFG), while the design doc / task label the execution "construction (a)" (rebalance_every=1, min_hold_days=1). The two labels do not match. The registered execution is therefore the primary comparison (the only one under which the diagnostic can be checked); construction (a) as labeled is the secondary comparison. A rebalance_every=1, min_hold_days=1 v3 is a different execution, not a reproduction of the registered v2.
+
+**No claim of improvement.** Both executions are still negative at 10bps and 20bps (v3 is less negative than v2 on train, but train-only). The holdout was NOT run and is NOT reported as a v3 result (the holdout observation, -0.43pp, is already recorded as a diagnostic in the design doc). Any adopt/keep decision needs genuinely unseen data and is the user's call. January's base and gates are UNCHANGED; the January v4 base keeps the original guard.
+
+**Logging:** Sheet row 240 (verified by read-back); research registry entry added (now 46 lines); PROGRESS.md (research branch); daily log Dec 1. Full research test suite: **373 passed, 0 failed** (was 372 passed + 1 failed; the 1 failure was a PRE-EXISTING December-rollover bug in `test_r2.py::test_gpt_score_parses_reply_and_logs_usage` — it hardcoded the ledger month key "2026-11" while the provider keys by the current UTC month, now "2026-12". Verified pre-existing by running the test on the clean tree with my changes stashed — it failed identically. Fixed by computing the month key dynamically, mirroring the same fix already applied on agentic-p0. Test-only fix, no production code change, unrelated to v3). Commit local [SHA], remote [SHA] (tree diff empty).

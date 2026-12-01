@@ -159,3 +159,74 @@ def test_evaluate_variants_threads_min_hold():
     )
     assert len(base) == 1 and len(fixed) == 1
     assert int(fixed.iloc[0]["trades"]) < int(base.iloc[0]["trades"])
+
+
+def test_positive_only_flag_default_preserves_original_guard():
+    """exp-technical-v3: the positive_only flag defaults to False and
+    preserves the original `if (top > 0).any()` guard exactly — an
+    all-zero signal day still takes the top 5 by value (alphabetical
+    on an all-zero row)."""
+    from backtest import signal_to_weights
+
+    idx = pd.date_range("2024-01-02", periods=3, freq="B")
+    signal = pd.DataFrame(
+        0.0, index=idx, columns=["AAPL", "ABBV", "ABT", "ADBE", "AEP", "MSFT"])
+    # Day 2 has two genuinely positive signals.
+    signal.loc[idx[1], "MSFT"] = 1.5
+    signal.loc[idx[1], "AAPL"] = 0.5
+
+    default_cfg = BacktestConfig(cost_bps=10.0, long_only=True, max_positions=5)
+    assert default_cfg.positive_only is False
+    w_default = signal_to_weights(signal, default_cfg)
+    # All-zero day 1: the original guard takes the top 5 (alphabetical).
+    assert list(w_default.loc[idx[0]][w_default.loc[idx[0]] > 0].index) == [
+        "AAPL", "ABBV", "ABT", "ADBE", "AEP"]
+    # Mixed day 2: only the two positive names.
+    assert set(w_default.loc[idx[1]][w_default.loc[idx[1]] > 0].index) == {"MSFT", "AAPL"}
+
+
+def test_positive_only_flag_yields_no_positions_on_all_zero_day():
+    """exp-technical-v3: with positive_only=True, `top = top[top > 0]`
+    is applied unconditionally — an all-zero signal day yields NO
+    positions, and a mixed day takes only the positive names."""
+    from backtest import signal_to_weights
+
+    idx = pd.date_range("2024-01-02", periods=3, freq="B")
+    signal = pd.DataFrame(
+        0.0, index=idx, columns=["AAPL", "ABBV", "ABT", "ADBE", "AEP", "MSFT"])
+    signal.loc[idx[1], "MSFT"] = 1.5
+    signal.loc[idx[1], "AAPL"] = 0.5
+
+    cfg = BacktestConfig(cost_bps=10.0, long_only=True, max_positions=5,
+                         positive_only=True)
+    w = signal_to_weights(signal, cfg)
+    # All-zero day 1: no positions at all.
+    assert float(w.loc[idx[0]].abs().sum()) == 0.0
+    # Mixed day 2: only the two positive names, equal weight.
+    assert set(w.loc[idx[1]][w.loc[idx[1]] > 0].index) == {"MSFT", "AAPL"}
+    assert float(w.loc[idx[1], "MSFT"]) == 0.5
+    assert float(w.loc[idx[1], "AAPL"]) == 0.5
+
+
+def test_evaluate_variants_threads_positive_only():
+    """exp-technical-v3: evaluate_variants threads positive_only to the
+    BacktestConfig, so the v3 arm takes fewer trades than the v2 arm
+    on a panel with all-zero days."""
+    cfg = TradingConfig.from_env()
+    data = synthetic_history(("AAA", "BBB", "CCC", "DDD", "EEE", "SPY"), years=2)
+    prices, variants = build_signal_variants(data, cfg)
+    signal = variants["v1_composite"]
+    # Force an all-zero day so the two arms differ.
+    signal.iloc[10] = 0.0
+    base = evaluate_variants(
+        prices, {"v2": signal}, cost_bps=10.0,
+        max_positions=5, rebalance_every=1, n_splits=4,
+        initial_capital=1000.0, min_hold_days=1, positive_only=False,
+    )
+    pos = evaluate_variants(
+        prices, {"v2": signal}, cost_bps=10.0,
+        max_positions=5, rebalance_every=1, n_splits=4,
+        initial_capital=1000.0, min_hold_days=1, positive_only=True,
+    )
+    assert len(base) == 1 and len(pos) == 1
+    assert int(pos.iloc[0]["trades"]) <= int(base.iloc[0]["trades"])

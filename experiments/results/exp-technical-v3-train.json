@@ -1,0 +1,119 @@
+{
+  "experiment_id": "exp-technical-v3",
+  "run_date": "2026-12-01",
+  "note": "TRAIN ONLY. The frozen holdout is NOT run here and is NOT reported as a v3 result.",
+  "panel": "v2 (build_v2_signal: strong_up only, trend-quality >= 4.0, regime mask same as v2_regime)",
+  "window": {
+    "train_start": "2024-01-02",
+    "train_end": "2026-08-17",
+    "train_trading_days": 658
+  },
+  "registered_v2_train": {
+    "total_return_0bps": -0.0061,
+    "total_return_10bps": -0.1401,
+    "total_return_20bps": -0.2562,
+    "trades": 364,
+    "max_drawdown_10bps": -0.4979,
+    "max_drawdown_20bps": -0.5521
+  },
+  "construction_note": "The v3 design doc labels the execution 'construction (a)' (rebalance_every=1, min_hold_days=1), but the registered v2 that produced -14.01% @10bps actually used rebalance_every=5, min_hold_days=5 (run_v2_backtest.py V2_CFG). The registered execution is therefore the PRIMARY comparison (the only one under which the registered numbers reproduce and the diagnostic -14.01% -> -12.48% can be checked). Construction (a) as labeled is reported as a SECONDARY comparison.",
+  "executions": {
+    "registered_v2": {
+      "execution": "registered v2 execution (rebalance_every=5, min_hold_days=5)",
+      "rebalance_every": 5,
+      "min_hold_days": 5,
+      "v2_cost_0bps": {
+        "total_return": -0.0061,
+        "trades": 364,
+        "max_drawdown": -0.4503
+      },
+      "v3_cost_0bps": {
+        "total_return": -0.0045,
+        "trades": 324,
+        "max_drawdown": -0.4456
+      },
+      "diff_pp_cost_0bps": 0.16,
+      "v2_cost_10bps": {
+        "total_return": -0.1401,
+        "trades": 364,
+        "max_drawdown": -0.4979
+      },
+      "v3_cost_10bps": {
+        "total_return": -0.1248,
+        "trades": 324,
+        "max_drawdown": -0.487
+      },
+      "diff_pp_cost_10bps": 1.53,
+      "v2_cost_20bps": {
+        "total_return": -0.2562,
+        "trades": 364,
+        "max_drawdown": -0.5521
+      },
+      "v3_cost_20bps": {
+        "total_return": -0.2308,
+        "trades": 324,
+        "max_drawdown": -0.536
+      },
+      "diff_pp_cost_20bps": 2.54,
+      "no_position_days": {
+        "v3_flat_days": 251,
+        "v3_flat_while_v2_invested_days": 250
+      }
+    },
+    "construction_a": {
+      "execution": "construction (a) as labeled (rebalance_every=1, min_hold_days=1)",
+      "rebalance_every": 1,
+      "min_hold_days": 1,
+      "v2_cost_0bps": {
+        "total_return": 0.2204,
+        "trades": 1202,
+        "max_drawdown": -0.236
+      },
+      "v3_cost_0bps": {
+        "total_return": 0.2445,
+        "trades": 1112,
+        "max_drawdown": -0.2121
+      },
+      "diff_pp_cost_0bps": 2.41,
+      "v2_cost_10bps": {
+        "total_return": -0.2468,
+        "trades": 1202,
+        "max_drawdown": -0.3678
+      },
+      "v3_cost_10bps": {
+        "total_return": -0.2037,
+        "trades": 1112,
+        "max_drawdown": -0.3798
+      },
+      "diff_pp_cost_10bps": 4.31,
+      "v2_cost_20bps": {
+        "total_return": -0.5354,
+        "trades": 1202,
+        "max_drawdown": -0.5867
+      },
+      "v3_cost_20bps": {
+        "total_return": -0.4907,
+        "trades": 1112,
+        "max_drawdown": -0.547
+      },
+      "diff_pp_cost_20bps": 4.47,
+      "no_position_days": {
+        "v3_flat_days": 248,
+        "v3_flat_while_v2_invested_days": 247
+      }
+    }
+  },
+  "baseline_reproduction": {
+    "v2_0bps": true,
+    "v2_10bps": true,
+    "v2_20bps": true,
+    "v2_trades": true,
+    "all": true
+  },
+  "diagnostic_check": {
+    "design_doc_suppressed_10bps": -0.1248,
+    "rerun_v3_10bps": -0.1248,
+    "reproduces": true,
+    "implied_diff_pp": 1.53
+  }
+}

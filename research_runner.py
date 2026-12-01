@@ -400,6 +400,12 @@ def evaluate_variants(
     min_trail_percent: float = 6.0,
     max_trail_percent: float = 15.0,
     min_hold_days: int = 1,
+    positive_only: bool = False,  # exp-technical-v3: if True, apply
+        # `top = top[top > 0]` unconditionally in signal_to_weights, so a
+        # selection day with no positive signal yields NO positions.
+        # Default False preserves the original guard exactly. Only
+        # applies to the non-stop-aware path (the stop-aware path does
+        # not call signal_to_weights).
 ) -> pd.DataFrame:
     rows = []
     for name, signal in variants.items():
@@ -429,6 +435,7 @@ def evaluate_variants(
                 max_positions=max_positions,
                 rebalance_every=rebalance_every,
                 min_hold_days=min_hold_days,
+                positive_only=positive_only,
                 throttle_drawdown_pct=throttle_drawdown_pct,
                 throttle_scale=throttle_scale,
                 halt_drawdown_pct=halt_drawdown_pct,

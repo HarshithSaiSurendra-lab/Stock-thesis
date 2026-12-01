@@ -41,6 +41,11 @@ class BacktestConfig:
     throttle_scale: float = 0.50
     halt_drawdown_pct: float | None = None      # e.g. 0.10 means no exposure after -10%
     halt_scale: float = 0.0
+    positive_only: bool = False  # exp-technical-v3: if True, apply
+        # `top = top[top > 0]` UNCONDITIONALLY (drop the `if (top > 0).any()`
+        # guard), so a selection day with no positive signal yields NO
+        # positions that day. Default False preserves the original guard
+        # exactly (a no-positive day still takes the top 5 by value).
 
 
 def _enforce_min_hold(held_w: pd.DataFrame, min_hold_days: int) -> pd.DataFrame:
@@ -109,7 +114,12 @@ def signal_to_weights(
         if cfg.long_only:
             # rank-select the top names by signal
             top = valid.nlargest(min(cfg.max_positions, len(valid)))
-            if (top > 0).any():
+            if cfg.positive_only:
+                # exp-technical-v3: positive-only selection — drop the
+                # guard unconditionally. A day with no positive signal
+                # yields NO positions (top becomes empty -> continue).
+                top = top[top > 0]
+            elif (top > 0).any():
                 top = top[top > 0]  # only take genuinely positive signals
             if top.empty:
                 continue
