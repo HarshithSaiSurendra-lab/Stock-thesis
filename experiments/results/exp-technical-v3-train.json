@@ -19,7 +19,7 @@
   "construction_note": "The v3 design doc labels the execution 'construction (a)' (rebalance_every=1, min_hold_days=1), but the registered v2 that produced -14.01% @10bps actually used rebalance_every=5, min_hold_days=5 (run_v2_backtest.py V2_CFG). The registered execution is therefore the PRIMARY comparison (the only one under which the registered numbers reproduce and the diagnostic -14.01% -> -12.48% can be checked). Construction (a) as labeled is reported as a SECONDARY comparison.",
   "executions": {
     "registered_v2": {
-      "execution": "registered v2 execution (rebalance_every=5, min_hold_days=5)",
+      "execution": "v3 train, registered execution (rebalance 5 / min-hold 5)",
       "rebalance_every": 5,
       "min_hold_days": 5,
       "v2_cost_0bps": {
@@ -61,7 +61,7 @@
       }
     },
     "construction_a": {
-      "execution": "construction (a) as labeled (rebalance_every=1, min_hold_days=1)",
+      "execution": "v3 train, construction (a) sensitivity (rebalance 1 / min-hold 1)",
       "rebalance_every": 1,
       "min_hold_days": 1,
       "v2_cost_0bps": {

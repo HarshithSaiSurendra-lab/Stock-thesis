@@ -96,3 +96,65 @@ retain the original guard) is separate, made by the user, and
 requires genuinely unseen data (a future window) — not the train
 re-run and not the already-observed holdout difference. The January
 base and the January gate are unaffected by this registration.
+
+## Train results (Dec 1, 2026 — run, train only)
+
+Every historical result below is linked to its EXACT settings. The
+labels carry the settings (rebalance interval + minimum hold) so the
+two train executions are distinguishable at a glance. Each result
+states its panel, rebalance interval, minimum hold, cost convention,
+and output file. v3 stays experimental; January's baseline is frozen
+and unchanged by these results.
+
+### v3 train, registered execution (rebalance 5 / min-hold 5)
+
+- Panel: v2 panel (`build_v2_signal`: strong_up only, trend-quality
+  >= 4.0, regime mask same as v2_regime).
+- Rebalance interval: every 5 trading days (`rebalance_every=5`).
+- Minimum hold: 5 days (`min_hold_days=5`).
+- Train window: 2024-01-02..2026-08-17 (658 trading days).
+- Costs: 0/10/20bps, per-leg convention (the backtest charges
+  `cost_bps` on every weight change, so a figure quoted "@10bps"
+  embeds ~20bps per round trip).
+- Output file: `experiments/results/exp-technical-v3-train.json`
+  (executions.registered_v2).
+- v2 (baseline, flag off): @0bps -0.61%, @10bps -14.01%, @20bps
+  -25.62%, 364 trades. This REPRODUCES the registered v2 train
+  numbers exactly (exp-technical-v2.json) — all four reproduction
+  checks True. This is the execution that reproduces the registered
+  v2 train numbers.
+- v3 (positive-only, flag on): @0bps -0.45%, @10bps -12.48%, @20bps
+  -23.08%, 324 trades. Differences: +0.16pp @0bps, +1.53pp @10bps,
+  +2.54pp @20bps. No-position days: v3 holds no positions on 251 of
+  658 train days; on 250 of those, v2 is invested.
+- Diagnostic REPRODUCED: the already-observed diagnostic (v2 train
+  suppressed -14.01% -> -12.48% @10bps, +1.53pp) is reproduced
+  EXACTLY by this re-run (v3 @10bps = -0.1248).
+
+### v3 train, construction (a) sensitivity (rebalance 1 / min-hold 1)
+
+- Panel: v2 panel (same as above).
+- Rebalance interval: every trading day (`rebalance_every=1`).
+- Minimum hold: 1 day (`min_hold_days=1`).
+- Train window: 2024-01-02..2026-08-17 (658 trading days).
+- Costs: 0/10/20bps, per-leg convention (same as above).
+- Output file: `experiments/results/exp-technical-v3-train.json`
+  (executions.construction_a).
+- v2 (baseline, flag off): @0bps +22.04%, @10bps -24.68%, @20bps
+  -53.54%, 1202 trades.
+- v3 (positive-only, flag on): @0bps +24.45%, @10bps -20.37%,
+  @20bps -49.07%, 1112 trades. Differences: +2.41pp @0bps,
+  +4.31pp @10bps, +4.47pp @20bps. No-position days: v3 flat 248
+  days; flat while v2 invested 247 days.
+- Labelled explicitly as the SENSITIVITY under the design doc's
+  construction-(a) label. Its baseline (-24.68% @10bps) does NOT
+  reproduce the registered -14.01% — the two labels do not match,
+  and the 5/5 execution (above) is the registered one. The
+  registered v2 that produced -14.01% used rebalance_every=5,
+  min_hold_days=5 (run_v2_backtest.py V2_CFG); construction (a) as
+  labelled here (rebalance 1 / min-hold 1) is a different execution.
+
+No claim of improvement: both executions are still negative at
+10bps and 20bps on train. The holdout was NOT run and is NOT
+reported as a v3 result. Any adopt/keep decision needs genuinely
+unseen data and is the user's call.

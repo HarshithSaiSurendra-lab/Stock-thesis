@@ -73,11 +73,14 @@ REGISTERED = {
 # Executions to compare. The registered execution is PRIMARY (it is the
 # only one under which the registered numbers reproduce and the
 # diagnostic can be checked). Construction (a) as labeled is SECONDARY.
+# Labels carry the settings (rebalance interval + minimum hold) so the
+# two executions are distinguishable at a glance; each result also
+# states its panel, cost convention, and output file.
 EXECUTIONS = {
     "registered_v2": {"rebalance_every": 5, "min_hold_days": 5,
-                      "label": "registered v2 execution (rebalance_every=5, min_hold_days=5)"},
+                      "label": "v3 train, registered execution (rebalance 5 / min-hold 5)"},
     "construction_a": {"rebalance_every": 1, "min_hold_days": 1,
-                       "label": "construction (a) as labeled (rebalance_every=1, min_hold_days=1)"},
+                       "label": "v3 train, construction (a) sensitivity (rebalance 1 / min-hold 1)"},
 }
 
 
