@@ -125,6 +125,15 @@ def test_fake_broker_submission_exact_once(tmp_path, monkeypatch, _env):
     assert result["quote"]["midpoint"] == 12.00, result
     # Exactly one broker order — the exact-once guarantee.
     assert broker.paper._store.order_count() == 1
+    # Exactly one SUBMIT METHOD CALL. order_count() counts stored
+    # orders, but the inner FakeBroker.submit is idempotent
+    # (fake_broker.py: it returns the original order when the
+    # client_order_id is already stored, never a second order), so a
+    # stored-order count of 1 does not prove the method was called
+    # only once. submit_calls is incremented at method entry in
+    # FileBackedFakeBroker.submit (fake_dual_broker.py), BEFORE that
+    # dedup — it counts invocations, not stored orders.
+    assert broker.paper._store.submit_calls == 1
     # Exactly one persisted test intent (the durable count).
     assert result["persisted_test_intents"] == 1, result
     # The intent is in the store, marked as an execution test.
@@ -172,6 +181,10 @@ def test_fake_broker_drop_response_reconciles_without_resubmit(
     assert result["receipt"] == "confirmed", result
     # Still exactly ONE broker order — no resubmission happened.
     assert broker.paper._store.order_count() == 1
+    # Still exactly ONE submit method call (see the submission test:
+    # submit_calls counts method-entry invocations before the inner
+    # broker's idempotent dedup; order_count alone cannot prove it).
+    assert broker.paper._store.submit_calls == 1
     # Still exactly ONE persisted test intent.
     assert result["persisted_test_intents"] == 1, result
     manager = OrderManager(store)
@@ -201,6 +214,12 @@ def test_fake_broker_drop_response_reconciles_without_resubmit(
         manager2.close()
     assert second["outcome"] == "already_ran", second
     assert broker2.paper._store.order_count() == 1
+    # submit_calls is persisted in the fake broker's state file, so
+    # broker2's count is the TOTAL across both runs: still exactly
+    # one submit method call (the first run's), zero new calls from
+    # the restart. This is the assertion that counts calls to the
+    # fake broker's submit method.
+    assert broker2.paper._store.submit_calls == 1
     # The second run reports the existing intent separately: the
     # client order ID, its attempts (1), and Alpaca's independently
     # observed order ID and status — receipt stays confirmed.
@@ -217,6 +236,7 @@ def test_one_shot_guard_refuses_second_run(tmp_path, monkeypatch, _env):
     first, broker, store, flag = _run(tmp_path, monkeypatch, home)
     assert first["outcome"] == "submitted", first
     assert broker.paper._store.order_count() == 1
+    assert broker.paper._store.submit_calls == 1
     # A second run (same store + same flag) must refuse — and must
     # not create a second broker order.
     cfg = TradingConfig.from_env()
@@ -235,6 +255,9 @@ def test_one_shot_guard_refuses_second_run(tmp_path, monkeypatch, _env):
     assert second["outcome"] == "already_ran", second
     assert "already ran" in second["blocked_reason"], second
     assert broker2.paper._store.order_count() == 1
+    # submit_calls is persisted, so this is the total across both
+    # runs: still exactly one submit method call.
+    assert broker2.paper._store.submit_calls == 1
     # The persisted count is still 1 (the first run's intent); the
     # refused second run persisted nothing.
     assert second["persisted_test_intents"] == 1, second
@@ -331,6 +354,13 @@ def test_crash_after_persist_reports_receipt_unknown(tmp_path, monkeypatch, _env
     assert result["outcome"] == "already_ran", result
     # No broker submit call was made by this run.
     assert broker.paper._store.order_count() == 0
+    # Zero SUBMIT METHOD CALLS during this restart. order_count()
+    # alone cannot prove it (the inner broker dedups by
+    # client_order_id), so assert the method-entry counter:
+    # submit_calls is incremented in FileBackedFakeBroker.submit
+    # before the inner broker's dedup, and it is persisted — a fresh
+    # fixture starts at 0, and this restart must leave it at 0.
+    assert broker.paper._store.submit_calls == 0
     # The existing intent is reported separately: the client order ID,
     # its attempts (1), and Alpaca's independently observed order ID
     # and status (absent) — receipt is UNKNOWN, not confirmed.

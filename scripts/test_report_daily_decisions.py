@@ -236,7 +236,11 @@ def test_entry_session_not_yet_traded_reports_pending(tmp_path):
 
 def test_duplicate_logs_for_one_date_keep_the_latest(tmp_path):
     """A date with more than one log (re-runs) contributes ONE row —
-    the latest log file for that date is the day's frozen preview."""
+    the latest log file for that date is the day's frozen preview.
+    Both logs here are OUTSIDE the scheduled window (04:30/04:32 UTC
+    = 23:30/23:32 EST, not 16:00-17:00 ET), so there is no scheduled
+    preview: the row falls back to the latest log and is flagged
+    ambiguous, with the earlier log kept identifiable as a rerun."""
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
     _write_log(log_dir, "2026-11-17_regime_blocked_20261117T043033Z.json",
@@ -253,7 +257,141 @@ def test_duplicate_logs_for_one_date_keep_the_latest(tmp_path):
     assert len(report["decisions"]) == 1
     assert report["duplicate_logs_skipped"] == 1
     # The latest file is the dry_run, not the earlier regime_blocked.
-    assert report["decisions"][0]["status"] == "dry_run"
+    row = report["decisions"][0]
+    assert row["status"] == "dry_run"
+    assert row["scheduled_preview"] is False
+    assert row["ambiguous"] is True
+    assert "no scheduled preview" in (row["ambiguity_reason"] or "")
+    assert row["log_path"].endswith("2026-11-17_dry_run_20261117T043237Z.json")
+    assert len(row["reruns"]) == 1
+    assert row["reruns"][0]["log_path"].endswith(
+        "2026-11-17_regime_blocked_20261117T043033Z.json")
+    assert row["reruns"][0]["status"] == "regime_blocked"
+
+
+def test_scheduled_preview_in_window_is_the_anchor(tmp_path):
+    """Two logs for one date — one inside the scheduled window
+    (16:13 ET) and one outside it (02:42 UTC = 21:42 EST the night
+    before). The row anchors to the 16:13 log (the scheduled
+    preview), and the 02:42 log is listed as a rerun. The two agree
+    (both regime_blocked, no selection), so the date is NOT
+    ambiguous."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-26_regime_blocked_20261126T024202Z.json",
+               _regime_blocked_log("2026-11-26", "old reason"))
+    _write_log(log_dir, "2026-11-26_regime_blocked_20261126T211303Z.json",
+               _regime_blocked_log(
+                   "2026-11-26",
+                   "benchmark below 50-day average"))
+    sessions = _trading_sessions(date(2026, 11, 27), date(2026, 12, 7))
+    aaa, spy = _fixture_bars(sessions, 100.0, 100.0, 500.0, 500.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    row = report["decisions"][0]
+    assert row["scheduled_preview"] is True
+    assert row["log_path"].endswith("2026-11-26_regime_blocked_20261126T211303Z.json")
+    assert row["ambiguous"] is False
+    assert len(row["reruns"]) == 1
+    assert row["reruns"][0]["log_path"].endswith(
+        "2026-11-26_regime_blocked_20261126T024202Z.json")
+
+
+def test_later_rerun_changing_selection_does_not_override_scheduled_decision(tmp_path):
+    """A later rerun that CHANGES a selection does not override the
+    original scheduled decision. The scheduled preview (16:15 ET)
+    selects AAA; a rerun at 18:00 ET selects BBB. The report still
+    shows AAA (the scheduled decision), lists BBB as a rerun, and
+    marks the date ambiguous."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T211500Z.json",
+               _dry_run_log("2026-11-06", ["AAA"], [], {}))
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T230000Z.json",
+               _dry_run_log("2026-11-06", ["BBB"], [], {}))
+    sessions = _trading_sessions(date(2026, 11, 9), date(2026, 12, 7))
+    assert len(sessions) == 20
+    aaa, spy = _fixture_bars(sessions, 100.0, 110.0, 500.0, 510.0)
+    # BBB's bars exist too — the report must still not score it,
+    # because only the scheduled decision (AAA) is scored.
+    bbb = pd.DataFrame({
+        "open": [200.0] * len(sessions),
+        "close": [200.0] * len(sessions),
+    }, index=pd.to_datetime([str(s) for s in sessions]))
+    bbb.loc[pd.Timestamp("2026-12-07"), "close"] = 300.0
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "BBB": bbb, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    row = report["decisions"][0]
+    # The row shows the ORIGINAL scheduled decision (AAA), not BBB.
+    assert row["selected"] == ["AAA"]
+    assert row["scheduled_preview"] is True
+    assert row["log_path"].endswith("2026-11-06_dry_run_20261106T211500Z.json")
+    assert len(row["selections"]) == 1
+    assert row["selections"][0]["symbol"] == "AAA"
+    assert row["selections"][0]["status"] == "mature"
+    assert row["selections"][0]["forward_return"] == pytest.approx(0.10)
+    # The rerun is identifiable, and the date is ambiguous.
+    assert len(row["reruns"]) == 1
+    assert row["reruns"][0]["selected"] == ["BBB"]
+    assert row["reruns"][0]["log_path"].endswith(
+        "2026-11-06_dry_run_20261106T230000Z.json")
+    assert row["ambiguous"] is True
+    assert "disagree" in (row["ambiguity_reason"] or "")
+    # BBB is never scored as a selection.
+    assert all(s["symbol"] != "BBB" for s in report["selections"][0]["selections"])
+
+
+def test_abstentions_shown_separately_with_benchmark(tmp_path):
+    """Abstentions (decisions with no selection) appear in the
+    `abstentions` list with the benchmark's later outcome, and NOT
+    in the `selections` list. A decision WITH a selection appears in
+    `selections`, not `abstentions`. The two sets are never blended:
+    an abstention's benchmark return is the market's outcome on a
+    sat-out day, not a trade ATS proposed."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T211500Z.json",
+               _dry_run_log("2026-11-06", ["AAA"], [], {}))
+    _write_log(log_dir, "2026-11-09_regime_blocked_20261109T211500Z.json",
+               _regime_blocked_log("2026-11-09", "benchmark below 50-day average"))
+    # Two decisions, two windows: Nov 6 enters Nov 9 and exits Dec 7;
+    # Nov 9 enters Nov 10 and exits Dec 8. The fixture sets the exit
+    # close on BOTH Dec 7 and Dec 8 so both windows are mature.
+    sessions = _trading_sessions(date(2026, 11, 9), date(2026, 12, 8))
+    assert len(sessions) == 21
+    idx = pd.to_datetime([str(s) for s in sessions])
+    aaa = pd.DataFrame({"open": [100.0] * len(sessions),
+                        "close": [100.0] * len(sessions)}, index=idx)
+    aaa.loc[pd.Timestamp("2026-12-07"), "close"] = 110.0
+    aaa.loc[pd.Timestamp("2026-12-08"), "close"] = 110.0
+    spy = pd.DataFrame({"open": [500.0] * len(sessions),
+                        "close": [500.0] * len(sessions)}, index=idx)
+    spy.loc[pd.Timestamp("2026-12-07"), "close"] = 510.0
+    spy.loc[pd.Timestamp("2026-12-08"), "close"] = 510.0
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    assert len(report["selections"]) == 1
+    assert report["selections"][0]["date"] == "2026-11-06"
+    assert report["selections"][0]["selected"] == ["AAA"]
+    assert len(report["abstentions"]) == 1
+    abst = report["abstentions"][0]
+    assert abst["date"] == "2026-11-09"
+    assert abst["selected"] == []
+    assert abst["selections"] == []
+    # The abstention carries the benchmark's later outcome.
+    assert abst["benchmark"]["status"] == "mature"
+    assert abst["benchmark"]["forward_return"] == pytest.approx(0.02)
+    assert report["summary"]["abstentions"] == 1
+    assert report["summary"]["with_selection"] == 1
 
 
 def test_skip_reasons_are_carried_from_the_log(tmp_path):

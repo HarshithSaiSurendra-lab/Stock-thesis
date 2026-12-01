@@ -18,6 +18,24 @@ For each decision log it records:
   - the same 20-day forward return for SPY over the same window, and
     each selection's excess vs SPY, once both are mature.
 
+ANCHOR: each row is anchored to ONE log — the SCHEDULED preview's
+log (the daily preview runs at ~16:15 ET; a log is the scheduled
+preview when its UTC timestamp converts to America/New_York on the
+decision date with a local time in [16:00, 17:00)). A later rerun
+that changes a selection does NOT override it — the row still shows
+the original scheduled decision, and the rerun is listed (path,
+timestamp, status, selection) so it stays identifiable. When no log
+is in the window, the row falls back to the latest log and is flagged.
+A date is marked AMBIGUOUS when its logs disagree (different status
+or different selection) or when there is no scheduled preview.
+
+ABSTENTIONS vs SELECTIONS: the report keeps two learning sets apart.
+A selection's outcome is a proposed trade's outcome. An abstention
+(a decision with no selection — a day ATS sat out) is reported with
+the benchmark's later outcome as the market's result on that sat-out
+day, never counted as a trade ATS proposed. The markdown renders the
+two sets in separate sections.
+
 FORECAST WINDOW: 20 trading days, matching the ranker's 20-day horizon
 and the fresh-validation gate's label horizon. A decision's outcome is
 mature only when the price data contains the close of session E+19.
@@ -190,21 +208,65 @@ def _log_timestamp(path: Path) -> str:
     return ""
 
 
+def _parse_log_timestamp(tail: str) -> datetime | None:
+    """Parse a decision-log filename timestamp (YYYYMMDDTHHMMSSZ) to an
+    aware UTC datetime, or None when it does not parse."""
+    try:
+        return datetime.strptime(tail, "%Y%m%dT%H%M%SZ").replace(
+            tzinfo=timezone.utc)
+    except (ValueError, TypeError):
+        return None
+
+
+def _is_scheduled_preview(ts: datetime | None, decision_date: date) -> bool:
+    """Is this log the SCHEDULED preview for its decision date?
+
+    The daily preview runs at ~16:15 ET (cron ats-daily-run, weekdays
+    16:15). A log is the scheduled preview for its decision date when
+    its UTC timestamp converts to America/New_York on that date and
+    the local time is in [16:00, 17:00). The window is wide enough
+    for a run that fires a few minutes early (the Nov 30 run fired at
+    16:12) and for the log to be written a few minutes after the run
+    starts. A dev run or a manual rerun lands outside the window
+    (e.g. the Nov 17 logs at 23:30 EST, or a rerun at 18:00 ET) and
+    is NOT the scheduled preview. DST is handled by the zone, not by
+    a fixed UTC offset.
+    """
+    if ts is None:
+        return False
+    try:
+        from zoneinfo import ZoneInfo
+        local = ts.astimezone(ZoneInfo("America/New_York"))
+    except Exception:
+        return False
+    return (local.date() == decision_date
+            and local.hour == 16)
+
+
 def _read_decision_logs(log_dir: Path) -> tuple[list[dict], int]:
-    """All decision logs in the dir, one row per decision date.
+    """All decision logs in the dir, one group per decision date.
 
     The daily job writes one log per run, and a date can have more
-    than one (re-runs, development runs). The report is daily, so it
-    keeps the LATEST log file for each decision date (the most recent
-    run's preview is the day's frozen preview) and notes how many
-    duplicates were skipped. 'Latest' is by the UTC timestamp embedded
-    in the filename, not by filename order.
+    than one (re-runs, development runs). Each date's group has:
+      - anchor: the log the row is built from. This is the SCHEDULED
+        preview's log (the earliest log in the 16:00-17:00 ET window
+        for that date) when one exists. A later rerun that changes a
+        selection does NOT override it — the row still shows the
+        original scheduled decision. When no log is in the window,
+        the anchor falls back to the latest log, and the date is
+        flagged (no scheduled preview).
+      - reruns: the other logs for the date (path, timestamp, status,
+        selected), kept identifiable — never silently dropped.
+      - has_scheduled_preview: whether an anchor in the window exists.
+      - ambiguous: True when the date's logs disagree (different
+        status or different selection) OR when there is no scheduled
+        preview. ambiguity_reason explains which.
+    'Latest' / 'earliest' are by the UTC timestamp embedded in the
+    filename, not by filename order (the status sorts before the
+    timestamp, so filename order is not chronological).
     """
-    by_date: dict[date, dict] = {}
-    duplicates = 0
-    paths = sorted(log_dir.glob("*.json"),
-                   key=lambda p: (_log_timestamp(p), p.name))
-    for path in paths:
+    by_date: dict[date, list[dict]] = {}
+    for path in sorted(log_dir.glob("*.json")):
         try:
             log = json.loads(path.read_text())
         except (OSError, ValueError):
@@ -212,13 +274,64 @@ def _read_decision_logs(log_dir: Path) -> tuple[list[dict], int]:
         d = _parse_date(log.get("date"))
         if d is None:
             continue
-        if d in by_date:
-            duplicates += 1
-        # Ordered by embedded timestamp, so the later file overwrites
-        # the earlier one for the date.
-        by_date[d] = {"date": d, "path": str(path), "log": log}
-    logs = sorted(by_date.values(), key=lambda item: item["date"])
-    return logs, duplicates
+        tail = _log_timestamp(path)
+        ts = _parse_log_timestamp(tail)
+        by_date.setdefault(d, []).append(
+            {"date": d, "path": str(path), "log": log,
+             "timestamp": tail, "ts": ts})
+    groups = []
+    duplicates = 0
+    for d in sorted(by_date):
+        items = sorted(by_date[d],
+                       key=lambda it: (it["ts"] or datetime.min.replace(
+                           tzinfo=timezone.utc), it["path"]))
+        scheduled = [it for it in items
+                     if _is_scheduled_preview(it["ts"], d)]
+        if scheduled:
+            anchor = scheduled[0]
+            reruns = [it for it in items if it is not anchor]
+            has_scheduled = True
+        else:
+            anchor = items[-1]
+            reruns = [it for it in items if it is not anchor]
+            has_scheduled = False
+        duplicates += len(reruns)
+        # Ambiguous when the logs disagree, or when there is no
+        # scheduled preview to anchor on (even a single non-scheduled
+        # log is flagged — it may be a rerun, not the scheduled
+        # decision, so the row is not the canonical preview).
+        anchor_dec = _extract_decision(anchor["log"])
+        disagree = False
+        for it in reruns:
+            dec = _extract_decision(it["log"])
+            if (dec["status"] != anchor_dec["status"]
+                    or dec["selected"] != anchor_dec["selected"]):
+                disagree = True
+                break
+        if not has_scheduled:
+            if reruns:
+                reason = ("no scheduled preview log for this date; "
+                          f"{len(items)} logs, showing the latest")
+            else:
+                reason = ("no scheduled preview log for this date; "
+                          "showing the only available log")
+            ambiguous = True
+        elif disagree:
+            reason = ("logs disagree: a rerun changed the status or "
+                      "selection; showing the scheduled preview")
+            ambiguous = True
+        else:
+            reason = None
+            ambiguous = False
+        groups.append({
+            "date": d,
+            "anchor": anchor,
+            "reruns": reruns,
+            "has_scheduled_preview": has_scheduled,
+            "ambiguous": ambiguous,
+            "ambiguity_reason": reason,
+        })
+    return groups, duplicates
 
 
 def _extract_decision(log: dict) -> dict:
@@ -273,7 +386,7 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
     report dict (also written to disk by main()).
     """
     fetch = fetch_bars or _rest_daily_bars
-    logs, duplicates = _read_decision_logs(log_dir)
+    groups, duplicates = _read_decision_logs(log_dir)
     today = datetime.now(timezone.utc).date()
     report = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -282,28 +395,42 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
         "benchmark": benchmark,
         "duplicate_logs_skipped": duplicates,
         "decisions": [],
+        # Selections and abstentions are the two LEARNING sets, kept
+        # apart: a selection's outcome is a proposed trade's outcome;
+        # an abstention's outcome is what the benchmark did on a day
+        # ATS sat out. The two must never be blended — an abstention
+        # is not a trade ATS proposed, so its benchmark return is
+        # reported as the market's outcome on a sat-out day, not as a
+        # selection return.
+        "selections": [],
+        "abstentions": [],
         "summary": {
-            "decisions": len(logs),
+            "decisions": len(groups),
             "with_selection": 0,
+            "abstentions": 0,
             "regime_blocked": 0,
+            "ambiguous_dates": 0,
             "mature": 0,
             "pending": 0,
             "price_unavailable": 0,
         },
     }
-    if not logs:
+    if not groups:
         report["summary"]["note"] = "no decision logs found"
         return report
 
-    earliest = logs[0]["date"]
+    earliest = groups[0]["date"]
     latest_needed = today + timedelta(days=horizon * 2)
     sessions = _trading_sessions(earliest, latest_needed)
     lookback_days = max((today - earliest).days + 45, horizon + 30)
 
-    # Fetch bars once per symbol (selected symbols + the benchmark).
+    # Fetch bars once per symbol (the ANCHOR log's selected symbols +
+    # the benchmark). A rerun's changed selection is never fetched or
+    # scored — only the scheduled decision is.
     symbols = {benchmark}
-    for item in logs:
-        symbols.update(_extract_decision(item["log"])["selected"])
+    for group in groups:
+        symbols.update(
+            _extract_decision(group["anchor"]["log"])["selected"])
     bars_by_symbol: dict[str, dict[date, dict]] = {}
     for symbol in sorted(symbols):
         try:
@@ -312,9 +439,10 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
             frame = None
         bars_by_symbol[symbol] = _bars_by_date(frame)
 
-    for item in logs:
-        decision = _extract_decision(item["log"])
-        d = item["date"]
+    for group in groups:
+        anchor = group["anchor"]
+        decision = _extract_decision(anchor["log"])
+        d = group["date"]
         entry = _entry_session(d, sessions)
         row = {
             "date": str(d),
@@ -327,11 +455,32 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
             "entry_session": str(entry) if entry else None,
             "selections": [],
             "benchmark": None,
+            # Anchor: the exact log this row is built from (the
+            # scheduled preview's log when one exists). This is the
+            # run ID / traceability the row hangs on.
+            "log_path": anchor["path"],
+            "log_timestamp": anchor["timestamp"],
+            "scheduled_preview": group["has_scheduled_preview"],
+            # Reruns, kept identifiable: every other log for this
+            # date, with its own path/timestamp/status/selection.
+            "reruns": [
+                {"log_path": it["path"],
+                 "log_timestamp": it["timestamp"],
+                 "status": _extract_decision(it["log"])["status"],
+                 "selected": _extract_decision(it["log"])["selected"]}
+                for it in group["reruns"]
+            ],
+            "ambiguous": group["ambiguous"],
+            "ambiguity_reason": group["ambiguity_reason"],
         }
         if decision["status"] == "regime_blocked":
             report["summary"]["regime_blocked"] += 1
+        if group["ambiguous"]:
+            report["summary"]["ambiguous_dates"] += 1
         if decision["selected"]:
             report["summary"]["with_selection"] += 1
+        else:
+            report["summary"]["abstentions"] += 1
         if entry is None:
             row["note"] = "no trading session after the decision date"
         else:
@@ -358,7 +507,46 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
         elif decision["selected"]:
             report["summary"]["price_unavailable"] += 1
         report["decisions"].append(row)
+        # Keep the two learning sets apart. A selection row goes to
+        # `selections` (a proposed trade's outcome). An abstention row
+        # goes to `abstentions` (a sat-out day, with the benchmark's
+        # later outcome as the market's result on that day) — never
+        # counted as a trade ATS proposed.
+        if decision["selected"]:
+            report["selections"].append(row)
+        else:
+            report["abstentions"].append(row)
     return report
+
+
+def _bench_line(row: dict, benchmark: str) -> str:
+    """The benchmark's 20d forward for a row (mature or pending)."""
+    bench = row.get("benchmark")
+    if not bench:
+        return ""
+    if bench["status"] == "mature":
+        return (f"Benchmark {benchmark} 20d forward: "
+                f"{bench['forward_return']:+.2%} "
+                f"(entry {bench['entry_session']} -> "
+                f"exit {bench['exit_session']}).")
+    return (f"Benchmark {benchmark} 20d forward: {bench['status']} "
+            f"({bench.get('reason', '')}).")
+
+
+def _anchor_lines(row: dict) -> list[str]:
+    """Traceability lines for a row: the anchor log, and any reruns."""
+    lines = []
+    anchor_kind = ("scheduled preview" if row.get("scheduled_preview")
+                   else "latest available (no scheduled preview)")
+    lines.append(f"- Anchor log ({anchor_kind}): {row.get('log_path', '')}")
+    if row.get("ambiguous"):
+        lines.append(f"- AMBIGUOUS: {row.get('ambiguity_reason', '')}")
+    for r in row.get("reruns", []):
+        lines.append(
+            f"- Rerun (not scored): {r['log_path']} — "
+            f"{r['status']}, selected "
+            f"{', '.join(r['selected']) if r['selected'] else 'none'}")
+    return lines
 
 
 def _markdown(report: dict) -> str:
@@ -371,30 +559,25 @@ def _markdown(report: dict) -> str:
         "",
         f"Decisions: {report['summary']['decisions']} "
         f"({report['summary']['with_selection']} with a selection, "
+        f"{report['summary']['abstentions']} abstentions, "
         f"{report['summary']['regime_blocked']} regime-blocked; "
+        f"{report['summary']['ambiguous_dates']} ambiguous; "
         f"{report['summary']['mature']} mature, "
         f"{report['summary']['pending']} pending, "
         f"{report['summary']['price_unavailable']} price-unavailable).",
         "",
+        "## Selections (proposed trades)",
+        "",
     ]
-    for row in report["decisions"]:
+    if not report["selections"]:
+        lines.append("None yet — no decision selected a symbol.")
+        lines.append("")
+    for row in report["selections"]:
         lines.append(
-            f"## {row['date']} — {row['status']}"
+            f"### {row['date']} — {row['status']}"
             + (f" (regime: {row['regime_reason']})"
                if row.get("regime_reason") else ""))
-        if not row["selected"]:
-            lines.append(f"- Selected: none (skipped {row['skipped_count']}).")
-            if row["benchmark"] and row["benchmark"]["status"] == "mature":
-                lines.append(
-                    f"- Benchmark {report['benchmark']} 20d forward: "
-                    f"{row['benchmark']['forward_return']:+.2%} "
-                    f"(entry {row['benchmark']['entry_session']} -> "
-                    f"exit {row['benchmark']['exit_session']}).")
-            elif row["benchmark"]:
-                lines.append(
-                    f"- Benchmark {report['benchmark']} 20d forward: "
-                    f"{row['benchmark']['status']} "
-                    f"({row['benchmark'].get('reason', '')}).")
+        lines.extend(_anchor_lines(row))
         for sel in row["selections"]:
             if sel["status"] == "mature":
                 excess = sel.get("excess_vs_benchmark")
@@ -410,6 +593,31 @@ def _markdown(report: dict) -> str:
                 lines.append(
                     f"- {sel['symbol']}: {sel['status']} "
                     f"({sel.get('reason', '')}).")
+        if row["skipped_count"] and row["skip_reasons"]:
+            top = sorted(row["skip_reasons"].items(),
+                         key=lambda kv: -kv[1])[:3]
+            lines.append("- Top skip reasons: " + "; ".join(
+                f"{reason} x{n}" for reason, n in top) + ".")
+        lines.append("")
+    lines.append("## Abstentions (days ATS sat out)")
+    lines.append("")
+    lines.append("What the benchmark did on days ATS proposed nothing — "
+                 "reported as the market's outcome on a sat-out day, "
+                 "not as a trade ATS proposed.")
+    lines.append("")
+    if not report["abstentions"]:
+        lines.append("None — every decision selected a symbol.")
+        lines.append("")
+    for row in report["abstentions"]:
+        lines.append(
+            f"### {row['date']} — {row['status']}"
+            + (f" (regime: {row['regime_reason']})"
+               if row.get("regime_reason") else ""))
+        lines.extend(_anchor_lines(row))
+        lines.append(f"- Selected: none (skipped {row['skipped_count']}).")
+        bench = _bench_line(row, report["benchmark"])
+        if bench:
+            lines.append(f"- {bench}")
         if row["skipped_count"] and row["skip_reasons"]:
             top = sorted(row["skip_reasons"].items(),
                          key=lambda kv: -kv[1])[:3]
