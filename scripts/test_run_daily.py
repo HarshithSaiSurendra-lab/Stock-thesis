@@ -239,3 +239,63 @@ def test_merge_worker_dirs_dedups(tmp_path: Path) -> None:
     assert len(failures) == 1
     stored = v1.load_all_records(data_dir=main_dir)
     assert sorted(r["accession"] for r in stored) == ["acc-1", "acc-2", "acc-3"]
+
+
+# ---------------------------------------------------------------- scheduled preview receipt
+
+def test_newest_fresh_log_returns_the_newest_fresh(tmp_path: Path) -> None:
+    since = datetime.now(timezone.utc) - timedelta(minutes=5)
+    _write_log(tmp_path, "2026-11-25_dry_run_20261125T200000Z.json",
+               mtime=since - timedelta(hours=1))
+    fresh = _write_log(tmp_path, "2026-11-25_dry_run_20261125T213000Z.json",
+                       mtime=datetime.now(timezone.utc))
+    assert run_daily._newest_fresh_log(tmp_path, "2026-11-25", since) == fresh
+
+
+def test_newest_fresh_log_none_when_all_stale(tmp_path: Path) -> None:
+    since = datetime.now(timezone.utc)
+    _write_log(tmp_path, "2026-11-25_dry_run_20261125T200000Z.json",
+               mtime=since - timedelta(hours=1))
+    assert run_daily._newest_fresh_log(tmp_path, "2026-11-25", since) is None
+
+
+def test_write_receipt_records_the_exact_log_path(tmp_path: Path) -> None:
+    log_path = _write_log(tmp_path, "2026-11-25_dry_run_20261125T213000Z.json",
+                          mtime=datetime.now(timezone.utc))
+    receipt = run_daily.write_scheduled_preview_receipt(
+        tmp_path, log_path, "20261125T211044Z", "2026-11-25")
+    assert receipt is not None
+    assert receipt == tmp_path / "scheduled_preview_receipts" / "2026-11-25.json"
+    rec = json.loads(receipt.read_text())
+    assert rec["date"] == "2026-11-25"
+    assert rec["decision_log_path"] == str(log_path)
+    assert rec["decision_log_name"] == log_path.name
+    assert rec["run_id"] == "20261125T211044Z"
+    assert rec["status"] == "dry_run"
+    assert rec["source"] == "scheduled_preview"
+    assert rec["recorded_at"]
+
+
+def test_write_receipt_never_raises(tmp_path: Path) -> None:
+    # The log dir is a FILE, so the receipt dir cannot be created —
+    # the writer must return None, not raise (a receipt failure must
+    # never fail the daily run; the report falls back to inference).
+    blocker = tmp_path / "blocked"
+    blocker.write_text("not a dir")
+    log_path = tmp_path / "2026-11-25_dry_run_20261125T213000Z.json"
+    log_path.write_text(json.dumps({"date": "2026-11-25", "status": "dry_run"}))
+    assert run_daily.write_scheduled_preview_receipt(
+        blocker, log_path, "run-1", "2026-11-25") is None
+
+
+def test_finish_prunes_old_receipts_with_the_logs(tmp_path: Path,
+                                                  monkeypatch: pytest.MonkeyPatch) -> None:
+    r = _runner(tmp_path, monkeypatch)
+    logs = tmp_path / "decision_logs"
+    receipts = logs / "scheduled_preview_receipts"
+    receipts.mkdir(parents=True, exist_ok=True)
+    _touch(receipts / "2026-08-01.json", 100)
+    _touch(receipts / "2026-11-25.json", 0)
+    assert r.finish("ok", "test") == run_daily.EXIT_OK
+    assert not (receipts / "2026-08-01.json").exists()
+    assert (receipts / "2026-11-25.json").exists()

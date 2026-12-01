@@ -31,6 +31,41 @@ def _cfg():
     return TradingConfig.from_env()
 
 
+def _now_before_preview():
+    """A fixed clock before 16:15 ET, so no pending-preview row
+    appears. The existing tests use fixture dates and must not gain a
+    spurious pending row for the real current date."""
+    from datetime import datetime, timezone
+    return datetime(2026, 11, 6, 12, 0, tzinfo=timezone.utc)
+
+
+def _now_after_preview(d: str = "2026-11-09"):
+    """A fixed clock at 16:30 ET on the given date — after the
+    scheduled preview's 16:15 start, so a missing record for that
+    date is a pending preview."""
+    from datetime import datetime, timezone
+    y, m, day = (int(x) for x in d.split("-"))
+    return datetime(y, m, day, 21, 30, tzinfo=timezone.utc)
+
+
+def _write_receipt(log_dir: Path, d: str, log_name: str,
+                   run_id: str = "20261106T211044Z") -> Path:
+    """A scheduled-preview receipt naming the exact log for a date."""
+    receipt_dir = log_dir / "scheduled_preview_receipts"
+    receipt_dir.mkdir(parents=True, exist_ok=True)
+    path = receipt_dir / f"{d}.json"
+    path.write_text(json.dumps({
+        "date": d,
+        "decision_log_path": str(log_dir / log_name),
+        "decision_log_name": log_name,
+        "recorded_at": "2026-11-06T21:16:00Z",
+        "run_id": run_id,
+        "status": "dry_run",
+        "source": "scheduled_preview",
+    }))
+    return path
+
+
 def _write_log(log_dir: Path, name: str, log: dict) -> Path:
     path = log_dir / name
     path.write_text(json.dumps(log))
@@ -115,7 +150,7 @@ def test_mature_selection_reports_first_eligible_price_and_excess(tmp_path):
     def fetch(symbol, lookback_days, cfg):
         return {"AAA": aaa, "SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     assert len(report["decisions"]) == 1
     row = report["decisions"][0]
     assert row["date"] == "2026-11-06"
@@ -148,7 +183,7 @@ def test_immature_window_reports_pending_not_a_return(tmp_path):
     def fetch(symbol, lookback_days, cfg):
         return {"AAA": aaa, "SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     row = report["decisions"][0]
     sel = row["selections"][0]
     assert sel["status"] == "pending"
@@ -174,7 +209,7 @@ def test_regime_blocked_row_has_no_selection_but_reports_benchmark(tmp_path):
     def fetch(symbol, lookback_days, cfg):
         return {"SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     row = report["decisions"][0]
     assert row["status"] == "regime_blocked"
     assert row["selected"] == []
@@ -200,7 +235,7 @@ def test_symbol_without_bars_reports_unavailable_never_invented(tmp_path):
             return None
         return {"SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     sel = report["decisions"][0]["selections"][0]
     assert sel["status"] == "unavailable"
     assert "forward_return" not in sel
@@ -227,7 +262,13 @@ def test_entry_session_not_yet_traded_reports_pending(tmp_path):
     def fetch(symbol, lookback_days, cfg):
         return {"SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    # The scenario is 01:30 EST Dec 1 (06:30 UTC): the Dec 1 session
+    # has not happened yet, and the report runs before 16:15 ET, so
+    # no pending-preview row appears for today.
+    from datetime import datetime, timezone
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=datetime(2026, 12, 1, 6, 30,
+                                       tzinfo=timezone.utc))
     row = report["decisions"][0]
     assert row["entry_session"] == "2026-12-01"
     assert row["benchmark"]["status"] == "pending"
@@ -253,13 +294,15 @@ def test_duplicate_logs_for_one_date_keep_the_latest(tmp_path):
     def fetch(symbol, lookback_days, cfg):
         return {"SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     assert len(report["decisions"]) == 1
     assert report["duplicate_logs_skipped"] == 1
     # The latest file is the dry_run, not the earlier regime_blocked.
     row = report["decisions"][0]
     assert row["status"] == "dry_run"
     assert row["scheduled_preview"] is False
+    assert row["anchor_source"] == "inferred"
+    assert report["summary"]["anchor_inferred"] == 1
     assert row["ambiguous"] is True
     assert "no scheduled preview" in (row["ambiguity_reason"] or "")
     assert row["log_path"].endswith("2026-11-17_dry_run_20261117T043237Z.json")
@@ -290,9 +333,12 @@ def test_scheduled_preview_in_window_is_the_anchor(tmp_path):
     def fetch(symbol, lookback_days, cfg):
         return {"SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     row = report["decisions"][0]
     assert row["scheduled_preview"] is True
+    assert row["anchor_source"] == "inferred"
+    assert report["summary"]["anchor_inferred"] == 1
+    assert report["summary"]["anchor_recorded"] == 0
     assert row["log_path"].endswith("2026-11-26_regime_blocked_20261126T211303Z.json")
     assert row["ambiguous"] is False
     assert len(row["reruns"]) == 1
@@ -326,11 +372,12 @@ def test_later_rerun_changing_selection_does_not_override_scheduled_decision(tmp
     def fetch(symbol, lookback_days, cfg):
         return {"AAA": aaa, "BBB": bbb, "SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     row = report["decisions"][0]
     # The row shows the ORIGINAL scheduled decision (AAA), not BBB.
     assert row["selected"] == ["AAA"]
     assert row["scheduled_preview"] is True
+    assert row["anchor_source"] == "inferred"
     assert row["log_path"].endswith("2026-11-06_dry_run_20261106T211500Z.json")
     assert len(row["selections"]) == 1
     assert row["selections"][0]["symbol"] == "AAA"
@@ -378,7 +425,7 @@ def test_abstentions_shown_separately_with_benchmark(tmp_path):
     def fetch(symbol, lookback_days, cfg):
         return {"AAA": aaa, "SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     assert len(report["selections"]) == 1
     assert report["selections"][0]["date"] == "2026-11-06"
     assert report["selections"][0]["selected"] == ["AAA"]
@@ -413,7 +460,7 @@ def test_skip_reasons_are_carried_from_the_log(tmp_path):
     def fetch(symbol, lookback_days, cfg):
         return {"SPY": spy}[symbol]
 
-    report = build_report(log_dir, _cfg(), fetch_bars=fetch)
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
     row = report["decisions"][0]
     assert row["selected"] == []
     assert row["skipped_count"] == 2
@@ -435,3 +482,148 @@ def test_forward_return_window_is_exactly_twenty_sessions():
     # One session short of the window -> pending, not a partial return.
     out2 = _forward_return(bars, sessions[0], sessions[:19], 20)
     assert out2["status"] == "pending"
+
+
+# ---------------------------------------------------------------- receipts + pending
+
+def test_receipt_anchors_a_log_outside_the_time_window(tmp_path):
+    """A receipt names the exact log the scheduled preview produced —
+    a FACT, not an inference. A log at 18:00 ET is outside the
+    16:00-17:00 window, so without a receipt it would be 'no scheduled
+    preview' and ambiguous. With a receipt it anchors, is labelled
+    recorded, and is NOT ambiguous (a single log, no disagreement)."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T230000Z.json",
+               _dry_run_log("2026-11-06", ["AAA"], [], {}))
+    _write_receipt(log_dir, "2026-11-06",
+                   "2026-11-06_dry_run_20261106T230000Z.json")
+    sessions = _trading_sessions(date(2026, 11, 9), date(2026, 12, 7))
+    aaa, spy = _fixture_bars(sessions, 100.0, 110.0, 500.0, 510.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    row = report["decisions"][0]
+    assert row["scheduled_preview"] is True
+    assert row["anchor_source"] == "recorded"
+    assert row["log_path"].endswith("2026-11-06_dry_run_20261106T230000Z.json")
+    assert row["ambiguous"] is False
+    assert row["selected"] == ["AAA"]
+    assert report["summary"]["anchor_recorded"] == 1
+    assert report["summary"]["anchor_inferred"] == 0
+
+
+def test_receipt_wins_over_a_disagreeing_rerun(tmp_path):
+    """A receipt names the scheduled preview's log, and a later rerun
+    that changes the selection does not override it. The row shows the
+    receipt's log (AAA), is labelled recorded, and is still ambiguous
+    — the rerun's disagreement stays visible."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T211500Z.json",
+               _dry_run_log("2026-11-06", ["AAA"], [], {}))
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T230000Z.json",
+               _dry_run_log("2026-11-06", ["BBB"], [], {}))
+    _write_receipt(log_dir, "2026-11-06",
+                   "2026-11-06_dry_run_20261106T211500Z.json")
+    sessions = _trading_sessions(date(2026, 11, 9), date(2026, 12, 7))
+    aaa, spy = _fixture_bars(sessions, 100.0, 110.0, 500.0, 510.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    row = report["decisions"][0]
+    assert row["selected"] == ["AAA"]
+    assert row["anchor_source"] == "recorded"
+    assert row["log_path"].endswith("2026-11-06_dry_run_20261106T211500Z.json")
+    assert row["ambiguous"] is True
+    assert "disagree" in (row["ambiguity_reason"] or "")
+    assert len(row["reruns"]) == 1
+    assert row["reruns"][0]["selected"] == ["BBB"]
+
+
+def test_receipt_pointing_to_a_missing_log_is_flagged(tmp_path):
+    """A receipt that names a log which is not on disk (pruned, or
+    never landed) does not silently fall back. The row shows the
+    latest log, is labelled inferred, and is flagged ambiguous with
+    the receipt named as the reason."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T230000Z.json",
+               _dry_run_log("2026-11-06", ["AAA"], [], {}))
+    _write_receipt(log_dir, "2026-11-06",
+                   "2026-11-06_dry_run_20261106T211500Z.json")
+    sessions = _trading_sessions(date(2026, 11, 9), date(2026, 12, 7))
+    aaa, spy = _fixture_bars(sessions, 100.0, 110.0, 500.0, 510.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    row = report["decisions"][0]
+    assert row["log_path"].endswith("2026-11-06_dry_run_20261106T230000Z.json")
+    assert row["anchor_source"] == "inferred"
+    assert row["scheduled_preview"] is False
+    assert row["ambiguous"] is True
+    assert "receipt" in (row["ambiguity_reason"] or "")
+
+
+def test_pending_preview_when_the_scheduled_run_has_no_record(tmp_path):
+    """At 16:30 ET, with a log for Nov 6 but no record at all for Nov 9,
+    the report adds a PENDING row for Nov 9 instead of silently
+    omitting the day. The pending row is neither a selection nor an
+    abstention — it is a decision with no record yet."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T211500Z.json",
+               _dry_run_log("2026-11-06", ["AAA"], [], {}))
+    sessions = _trading_sessions(date(2026, 11, 9), date(2026, 12, 7))
+    assert len(sessions) == 20
+    aaa, spy = _fixture_bars(sessions, 100.0, 110.0, 500.0, 510.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_after_preview("2026-11-09"))
+    assert len(report["decisions"]) == 2
+    assert report["summary"]["pending_preview"] == 1
+    assert report["summary"]["decisions"] == 2
+    pending = [r for r in report["decisions"] if r.get("pending_preview")]
+    assert len(pending) == 1
+    row = pending[0]
+    assert row["date"] == "2026-11-09"
+    assert row["status"] == "pending"
+    assert row["log_path"] is None
+    assert row["selected"] == []
+    # Neither a selection nor an abstention.
+    assert len(report["selections"]) == 1
+    assert report["selections"][0]["date"] == "2026-11-06"
+    assert len(report["abstentions"]) == 0
+
+
+def test_no_pending_preview_before_the_scheduled_time(tmp_path):
+    """At 07:00 ET the scheduled preview has not started, so a missing
+    record for today is NOT a pending preview — no pending row."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T211500Z.json",
+               _dry_run_log("2026-11-06", ["AAA"], [], {}))
+    sessions = _trading_sessions(date(2026, 11, 9), date(2026, 12, 7))
+    aaa, spy = _fixture_bars(sessions, 100.0, 110.0, 500.0, 510.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    from datetime import datetime, timezone
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=datetime(2026, 11, 9, 12, 0,
+                                       tzinfo=timezone.utc))
+    assert len(report["decisions"]) == 1
+    assert report["summary"]["pending_preview"] == 0

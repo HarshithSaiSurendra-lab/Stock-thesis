@@ -24,7 +24,14 @@ B1 + B4 + B9 (approved 2026-11-25). Runs, in order:
      exist in .cache/decision_logs/ with mtime after this run
      started; its status + skip summary are reported. A "valid quote
      unavailable" skip count > 0 is surfaced as a warning (quote
-     flakiness was seen on the Nov 17 dry run).
+     flakiness was seen on the Nov 17 dry run). When the check passes,
+     the run also writes a SCHEDULED PREVIEW RECEIPT
+     (.cache/decision_logs/scheduled_preview_receipts/<date>.json)
+     recording the EXACT decision-log path it produced, so the 4:30
+     decision report can anchor to that log as a fact instead of
+     inferring it from a time window. A manual main.py rerun does NOT
+     write a receipt, so it can never hijack the anchor. A receipt
+     failure never fails the run — the report falls back to inference.
 
 Exit codes: 0 = OK; 1 = a step failed; 2 = safety preflight failed.
 Every step has a timeout (deploy_check 60s, refresh 30 min, validate
@@ -215,9 +222,14 @@ class Runner:
         })
         # Log rotation (B13): prune run logs + decision logs older
         # than LOG_RETENTION_DAYS. Best-effort — a pruning failure
-        # must never change the run's outcome.
+        # must never change the run's outcome. Receipts are pruned
+        # with the same retention so a receipt never outlives the log
+        # it points to (an orphaned receipt would make the report flag
+        # a missing anchor).
         _prune_old_files(RUN_LOG_DIR, "daily_run_*.log", LOG_RETENTION_DAYS)
         _prune_old_files(DECISION_LOG_DIR, "*.json", LOG_RETENTION_DAYS)
+        _prune_old_files(DECISION_LOG_DIR / "scheduled_preview_receipts",
+                         "*.json", LOG_RETENTION_DAYS)
         return EXIT_OK if status == "ok" else (EXIT_SAFETY if status == "safety" else EXIT_STEP_FAILED)
 
 
@@ -240,6 +252,21 @@ def _count_score_errors(scores_path: Path) -> int:
     return sum(1 for v in scores.values() if isinstance(v, dict) and "error" in v)
 
 
+def _newest_fresh_log(log_dir: Path, today_utc: str, since: datetime) -> Path | None:
+    """The newest decision log for `today_utc` written after `since`.
+
+    Pure finder — the decision-log check and the receipt writer both
+    use it, so they agree on which log the run produced. Returns None
+    when the dir is missing or no log for today is fresh.
+    """
+    if not log_dir.exists():
+        return None
+    candidates = sorted(log_dir.glob(f"{today_utc}_*.json"))
+    fresh = [p for p in candidates
+             if datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc) >= since]
+    return fresh[-1] if fresh else None
+
+
 def check_decision_log(log_dir: Path, today_utc: str, since: datetime) -> tuple[bool, str]:
     """True iff a decision log for `today_utc` was written after `since`.
 
@@ -248,14 +275,11 @@ def check_decision_log(log_dir: Path, today_utc: str, since: datetime) -> tuple[
     """
     if not log_dir.exists():
         return False, f"decision log dir missing: {log_dir}"
-    candidates = sorted(log_dir.glob(f"{today_utc}_*.json"))
-    fresh = [p for p in candidates
-             if datetime.fromtimestamp(p.stat().st_mtime, tz=timezone.utc) >= since]
-    if not fresh:
-        n_today = len(candidates)
+    newest = _newest_fresh_log(log_dir, today_utc, since)
+    if newest is None:
+        n_today = len(list(log_dir.glob(f"{today_utc}_*.json")))
         return False, (f"no decision log for {today_utc} written after run start "
                        f"({n_today} log(s) for today, all stale or none)")
-    newest = fresh[-1]
     try:
         summary = json.loads(newest.read_text())
     except Exception as exc:  # noqa: BLE001 - a corrupt log is a failure
@@ -273,6 +297,45 @@ def check_decision_log(log_dir: Path, today_utc: str, since: datetime) -> tuple[
     if status not in KNOWN_STATUSES:
         detail += " (UNEXPECTED STATUS)"
     return True, detail
+
+
+def write_scheduled_preview_receipt(log_dir: Path, log_path: Path,
+                                    run_id: str, date_str: str) -> Path | None:
+    """Record the exact decision-log path the SCHEDULED preview produced.
+
+    Written by run_daily.py (the scheduled 16:15 job) when it
+    completes, so the 4:30 decision report can anchor to that log as a
+    FACT instead of inferring it from a 16:00-17:00 ET time window.
+    The receipt is one JSON per date in
+    <log_dir>/scheduled_preview_receipts/<date>.json, carrying the
+    exact log path, the run id, and when it was recorded. A manual
+    main.py rerun does NOT write a receipt, so it can never hijack the
+    anchor. Never raises and never fails the run: on any failure it
+    returns None (logged by the caller) and the report falls back to
+    time-window inference for that date.
+    """
+    receipt_dir = log_dir / "scheduled_preview_receipts"
+    try:
+        receipt_dir.mkdir(parents=True, exist_ok=True)
+        status = "unknown"
+        try:
+            status = str(json.loads(log_path.read_text()).get("status", "unknown"))
+        except Exception:
+            pass
+        receipt = {
+            "date": date_str,
+            "decision_log_path": str(log_path),
+            "decision_log_name": log_path.name,
+            "recorded_at": _utc_now(),
+            "run_id": run_id,
+            "status": status,
+            "source": "scheduled_preview",
+        }
+        receipt_path = receipt_dir / f"{date_str}.json"
+        receipt_path.write_text(json.dumps(receipt, indent=2))
+        return receipt_path
+    except Exception:
+        return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -340,6 +403,22 @@ def main(argv: list[str] | None = None) -> int:
         r.log(f"DECISION LOG CHECK FAILED: {detail}")
         return r.finish("failed", f"no decision log: {detail}")
     r.log(f"DECISION LOG OK: {detail}")
+    # Record the exact log the scheduled preview produced, so the 4:30
+    # decision report anchors to it as a fact instead of inferring
+    # from a time window. A receipt failure must not fail the run —
+    # the report falls back to inference for that date.
+    newest = _newest_fresh_log(log_dir, r.today_utc, r.started_at)
+    if newest is not None:
+        receipt = write_scheduled_preview_receipt(
+            log_dir, newest, r.run_id, r.today_utc)
+        if receipt is not None:
+            r.log(f"SCHEDULED PREVIEW RECEIPT: {receipt.name} -> {newest.name}")
+        else:
+            r.log("WARNING: could not write the scheduled preview receipt; "
+                  "the 4:30 report will infer the anchor for today")
+    else:
+        r.log("WARNING: decision log check passed but no fresh log found "
+              "for the receipt; the 4:30 report will infer the anchor")
     if "quote_unavailable_skips=0" not in detail:
         r.alert(f"WARNING quote_unavailable_skips date={r.today_utc} {detail}")
 

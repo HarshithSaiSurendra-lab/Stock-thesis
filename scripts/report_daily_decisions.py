@@ -19,15 +19,29 @@ For each decision log it records:
     each selection's excess vs SPY, once both are mature.
 
 ANCHOR: each row is anchored to ONE log — the SCHEDULED preview's
-log (the daily preview runs at ~16:15 ET; a log is the scheduled
-preview when its UTC timestamp converts to America/New_York on the
-decision date with a local time in [16:00, 17:00)). A later rerun
-that changes a selection does NOT override it — the row still shows
-the original scheduled decision, and the rerun is listed (path,
-timestamp, status, selection) so it stays identifiable. When no log
-is in the window, the row falls back to the latest log and is flagged.
-A date is marked AMBIGUOUS when its logs disagree (different status
-or different selection) or when there is no scheduled preview.
+log. The authoritative anchor is a SCHEDULED PREVIEW RECEIPT
+(.cache/decision_logs/scheduled_preview_receipts/<date>.json), written
+by run_daily.py when the scheduled 16:15 preview completes, recording
+the EXACT decision-log path it produced. A row anchored by a receipt
+is labelled "recorded" — a fact, not an inference. For older dates
+with no receipt, the row falls back to the time-window inference (a
+log whose UTC timestamp converts to America/New_York on the decision
+date with a local time in [16:00, 17:00)) and is labelled "inferred".
+A later rerun that changes a selection does NOT override the anchor —
+the row still shows the original scheduled decision, and the rerun is
+listed (path, timestamp, status, selection) so it stays identifiable.
+When no log is in the window and there is no receipt, the row falls
+back to the latest log and is flagged. A date is marked AMBIGUOUS
+when its logs disagree (different status or different selection), when
+there is no scheduled preview, or when a receipt points to a missing
+log. Ambiguous dates stay visible — they are never cleaned up.
+
+PENDING PREVIEW: when the report runs at or after 16:15 ET and
+today's scheduled preview has produced no receipt and no decision log
+yet, the report adds a PENDING row for today ("scheduled preview
+still running or did not complete") instead of silently omitting the
+day. Before 16:15 ET (the preview has not started) no pending row is
+added.
 
 ABSTENTIONS vs SELECTIONS: the report keeps two learning sets apart.
 A selection's outcome is a proposed trade's outcome. An abstention
@@ -243,28 +257,73 @@ def _is_scheduled_preview(ts: datetime | None, decision_date: date) -> bool:
             and local.hour == 16)
 
 
-def _read_decision_logs(log_dir: Path) -> tuple[list[dict], int]:
+def _read_receipts(log_dir: Path) -> dict[date, dict]:
+    """Scheduled-preview receipts: date -> receipt record.
+
+    A receipt is written by run_daily.py (the scheduled 16:15 job)
+    when it completes, recording the EXACT decision-log path it
+    produced. It is the authoritative anchor for that date — a fact,
+    not an inference. Receipts live in
+    <log_dir>/scheduled_preview_receipts/ (one JSON per date). A
+    receipt whose log path is missing is still returned here; the
+    grouping step flags it (the log may have been pruned).
+    """
+    receipts: dict[date, dict] = {}
+    receipt_dir = log_dir / "scheduled_preview_receipts"
+    if not receipt_dir.is_dir():
+        return receipts
+    for path in sorted(receipt_dir.glob("*.json")):
+        try:
+            rec = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        d = _parse_date(rec.get("date"))
+        if d is None:
+            continue
+        log_path = rec.get("decision_log_path")
+        if not log_path:
+            continue
+        receipts[d] = {"date": d,
+                       "decision_log_path": str(log_path),
+                       "recorded_at": rec.get("recorded_at"),
+                       "run_id": rec.get("run_id"),
+                       "status": rec.get("status")}
+    return receipts
+
+
+def _read_decision_logs(log_dir: Path,
+                        receipts: dict[date, dict] | None = None) -> tuple[list[dict], int]:
     """All decision logs in the dir, one group per decision date.
 
     The daily job writes one log per run, and a date can have more
     than one (re-runs, development runs). Each date's group has:
-      - anchor: the log the row is built from. This is the SCHEDULED
-        preview's log (the earliest log in the 16:00-17:00 ET window
-        for that date) when one exists. A later rerun that changes a
-        selection does NOT override it — the row still shows the
-        original scheduled decision. When no log is in the window,
+      - anchor: the log the row is built from. This is the log the
+        SCHEDULED PREVIEW RECEIPT names (anchor_source "recorded")
+        when a receipt exists for the date — the exact path the
+        scheduled preview recorded, a fact. Otherwise it is the
+        earliest log in the 16:00-17:00 ET window for that date
+        (anchor_source "inferred" — a time-window match, not a
+        record). A later rerun that changes a selection does NOT
+        override it — the row still shows the original scheduled
+        decision. When no receipt exists and no log is in the window,
         the anchor falls back to the latest log, and the date is
         flagged (no scheduled preview).
+      - anchor_source: "recorded" (a receipt named this log) or
+        "inferred" (the time-window heuristic; all dates before the
+        receipt mechanism are inferred).
       - reruns: the other logs for the date (path, timestamp, status,
         selected), kept identifiable — never silently dropped.
-      - has_scheduled_preview: whether an anchor in the window exists.
+      - has_scheduled_preview: whether an anchor in the window exists
+        (a receipt counts as one).
       - ambiguous: True when the date's logs disagree (different
-        status or different selection) OR when there is no scheduled
-        preview. ambiguity_reason explains which.
+        status or different selection), when there is no scheduled
+        preview, or when a receipt points to a missing log.
+        Ambiguity stays visible — it is never cleaned up.
     'Latest' / 'earliest' are by the UTC timestamp embedded in the
     filename, not by filename order (the status sorts before the
     timestamp, so filename order is not chronological).
     """
+    receipts = receipts or {}
     by_date: dict[date, list[dict]] = {}
     for path in sorted(log_dir.glob("*.json")):
         try:
@@ -285,21 +344,47 @@ def _read_decision_logs(log_dir: Path) -> tuple[list[dict], int]:
         items = sorted(by_date[d],
                        key=lambda it: (it["ts"] or datetime.min.replace(
                            tzinfo=timezone.utc), it["path"]))
-        scheduled = [it for it in items
-                     if _is_scheduled_preview(it["ts"], d)]
-        if scheduled:
-            anchor = scheduled[0]
-            reruns = [it for it in items if it is not anchor]
-            has_scheduled = True
+        receipt = receipts.get(d)
+        receipt_broken = False
+        if receipt is not None:
+            # The receipt names the exact log the scheduled preview
+            # produced. Match it by path (resolved, so a relative
+            # receipt path still matches).
+            target = str(Path(receipt["decision_log_path"]).resolve())
+            match = [it for it in items
+                     if str(Path(it["path"]).resolve()) == target]
+            if match:
+                anchor = match[0]
+                reruns = [it for it in items if it is not anchor]
+                has_scheduled = True
+                anchor_source = "recorded"
+            else:
+                # The receipt points to a log that is not on disk
+                # (pruned, or the receipt was written for a log that
+                # never landed). Do not silently fall back — flag it.
+                receipt_broken = True
+                anchor = items[-1]
+                reruns = [it for it in items if it is not anchor]
+                has_scheduled = False
+                anchor_source = "inferred"
         else:
-            anchor = items[-1]
-            reruns = [it for it in items if it is not anchor]
-            has_scheduled = False
+            scheduled = [it for it in items
+                         if _is_scheduled_preview(it["ts"], d)]
+            if scheduled:
+                anchor = scheduled[0]
+                reruns = [it for it in items if it is not anchor]
+                has_scheduled = True
+            else:
+                anchor = items[-1]
+                reruns = [it for it in items if it is not anchor]
+                has_scheduled = False
+            anchor_source = "inferred"
         duplicates += len(reruns)
-        # Ambiguous when the logs disagree, or when there is no
+        # Ambiguous when the logs disagree, when there is no
         # scheduled preview to anchor on (even a single non-scheduled
         # log is flagged — it may be a rerun, not the scheduled
-        # decision, so the row is not the canonical preview).
+        # decision, so the row is not the canonical preview), or
+        # when a receipt points to a missing log.
         anchor_dec = _extract_decision(anchor["log"])
         disagree = False
         for it in reruns:
@@ -308,7 +393,11 @@ def _read_decision_logs(log_dir: Path) -> tuple[list[dict], int]:
                     or dec["selected"] != anchor_dec["selected"]):
                 disagree = True
                 break
-        if not has_scheduled:
+        if receipt_broken:
+            reason = ("scheduled preview receipt points to a missing "
+                      "log; showing the latest")
+            ambiguous = True
+        elif not has_scheduled:
             if reruns:
                 reason = ("no scheduled preview log for this date; "
                           f"{len(items)} logs, showing the latest")
@@ -328,6 +417,7 @@ def _read_decision_logs(log_dir: Path) -> tuple[list[dict], int]:
             "anchor": anchor,
             "reruns": reruns,
             "has_scheduled_preview": has_scheduled,
+            "anchor_source": anchor_source,
             "ambiguous": ambiguous,
             "ambiguity_reason": reason,
         })
@@ -376,20 +466,84 @@ def _extract_decision(log: dict) -> dict:
     }
 
 
+def _pending_preview_date(moment: datetime, groups: list[dict]) -> date | None:
+    """The date for a PENDING PREVIEW row, or None.
+
+    When the report runs at or after 16:15 ET and today's scheduled
+    preview has produced no receipt and no decision log yet, the day
+    gets a pending row instead of being silently omitted. Before
+    16:15 ET the preview has not started, so nothing is pending. The
+    decision logs' `date` is the UTC date, and for a 16:15 ET preview
+    the UTC date and the ET date are the same calendar day, so the
+    ET date is compared to the groups' dates directly.
+    """
+    try:
+        from zoneinfo import ZoneInfo
+        today_et = moment.astimezone(ZoneInfo("America/New_York"))
+    except Exception:
+        return None
+    if (today_et.hour, today_et.minute) < (16, 15):
+        return None
+    today_et_date = today_et.date()
+    if any(g["date"] == today_et_date for g in groups):
+        return None
+    return today_et_date
+
+
+def _pending_preview_row(d: date) -> dict:
+    """A pending-preview row: today's preview has no record yet.
+
+    It is a decision with no record — neither a selection nor an
+    abstention, so it goes in `decisions` only. A preview that failed
+    before writing a log also shows as pending here; a failure is
+    surfaced by the daily run's own alert path (cron exit code,
+    alerts.log, heartbeat), not by this report.
+    """
+    return {
+        "date": str(d),
+        "status": "pending",
+        "regime_ok": None,
+        "regime_reason": None,
+        "selected": [],
+        "skipped_count": 0,
+        "skip_reasons": {},
+        "entry_session": None,
+        "selections": [],
+        "benchmark": None,
+        "log_path": None,
+        "log_timestamp": None,
+        "scheduled_preview": False,
+        "anchor_source": None,
+        "pending_preview": True,
+        "reruns": [],
+        "ambiguous": False,
+        "ambiguity_reason": None,
+        "note": ("scheduled preview still running or did not "
+                 "complete (no record yet)"),
+    }
+
+
 def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSIONS,
                  benchmark: str = BENCHMARK,
-                 fetch_bars=None) -> dict:
+                 fetch_bars=None, now: datetime | None = None) -> dict:
     """Build the decision-outcome report (read-only).
 
     `fetch_bars(symbol, lookback_days, cfg)` defaults to
-    universe._rest_daily_bars; tests inject fixture bars. Returns the
-    report dict (also written to disk by main()).
+    universe._rest_daily_bars; tests inject fixture bars. `now` is the
+    report's clock (aware datetime, defaults to the real current UTC
+    time); tests pass it explicitly so the pending-preview check is
+    deterministic. Returns the report dict (also written to disk by
+    main()).
     """
     fetch = fetch_bars or _rest_daily_bars
-    groups, duplicates = _read_decision_logs(log_dir)
-    today = datetime.now(timezone.utc).date()
+    receipts = _read_receipts(log_dir)
+    groups, duplicates = _read_decision_logs(log_dir, receipts)
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    today = moment.date()
     report = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": moment.isoformat(),
         "log_dir": str(log_dir),
         "horizon_sessions": horizon,
         "benchmark": benchmark,
@@ -405,7 +559,7 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
         "selections": [],
         "abstentions": [],
         "summary": {
-            "decisions": len(groups),
+            "decisions": 0,
             "with_selection": 0,
             "abstentions": 0,
             "regime_blocked": 0,
@@ -413,10 +567,26 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
             "mature": 0,
             "pending": 0,
             "price_unavailable": 0,
+            # The preview for today, when it has produced no record
+            # yet and the report runs at/after its scheduled time.
+            "pending_preview": 0,
+            # How each row's anchor was established: a receipt (a
+            # fact the preview recorded) or a time-window inference.
+            "anchor_recorded": 0,
+            "anchor_inferred": 0,
         },
     }
+    pending_date = _pending_preview_date(moment, groups)
     if not groups:
-        report["summary"]["note"] = "no decision logs found"
+        if pending_date is not None:
+            # No decision logs at all, but today's preview is due and
+            # has produced no record yet — report it as pending
+            # instead of erroring with "no decision logs found".
+            report["decisions"].append(_pending_preview_row(pending_date))
+            report["summary"]["pending_preview"] = 1
+            report["summary"]["decisions"] = 1
+        else:
+            report["summary"]["note"] = "no decision logs found"
         return report
 
     earliest = groups[0]["date"]
@@ -455,12 +625,16 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
             "entry_session": str(entry) if entry else None,
             "selections": [],
             "benchmark": None,
-            # Anchor: the exact log this row is built from (the
-            # scheduled preview's log when one exists). This is the
-            # run ID / traceability the row hangs on.
+            # Anchor: the exact log this row is built from. When a
+            # scheduled preview receipt names it, anchor_source is
+            # "recorded" (a fact the preview recorded when it
+            # completed). Otherwise it is "inferred" — the 16:00-17:00
+            # ET time-window match, which is all older dates have.
             "log_path": anchor["path"],
             "log_timestamp": anchor["timestamp"],
             "scheduled_preview": group["has_scheduled_preview"],
+            "anchor_source": group["anchor_source"],
+            "pending_preview": False,
             # Reruns, kept identifiable: every other log for this
             # date, with its own path/timestamp/status/selection.
             "reruns": [
@@ -477,6 +651,10 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
             report["summary"]["regime_blocked"] += 1
         if group["ambiguous"]:
             report["summary"]["ambiguous_dates"] += 1
+        if group["anchor_source"] == "recorded":
+            report["summary"]["anchor_recorded"] += 1
+        else:
+            report["summary"]["anchor_inferred"] += 1
         if decision["selected"]:
             report["summary"]["with_selection"] += 1
         else:
@@ -516,6 +694,14 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
             report["selections"].append(row)
         else:
             report["abstentions"].append(row)
+    # PENDING PREVIEW: when the report runs at or after 16:15 ET and
+    # today's scheduled preview has produced no receipt and no
+    # decision log yet, add a pending row for today instead of
+    # silently omitting the day.
+    if pending_date is not None:
+        report["decisions"].append(_pending_preview_row(pending_date))
+        report["summary"]["pending_preview"] += 1
+    report["summary"]["decisions"] = len(report["decisions"])
     return report
 
 
@@ -536,8 +722,17 @@ def _bench_line(row: dict, benchmark: str) -> str:
 def _anchor_lines(row: dict) -> list[str]:
     """Traceability lines for a row: the anchor log, and any reruns."""
     lines = []
-    anchor_kind = ("scheduled preview" if row.get("scheduled_preview")
-                   else "latest available (no scheduled preview)")
+    if row.get("pending_preview"):
+        lines.append("- No record yet — the scheduled preview has not "
+                     "completed; reported as pending, not as a decision.")
+        return lines
+    source = row.get("anchor_source")
+    if source == "recorded":
+        anchor_kind = "scheduled preview (recorded)"
+    elif row.get("scheduled_preview"):
+        anchor_kind = "scheduled preview (inferred — time-window match)"
+    else:
+        anchor_kind = "latest available (inferred — no scheduled preview)"
     lines.append(f"- Anchor log ({anchor_kind}): {row.get('log_path', '')}")
     if row.get("ambiguous"):
         lines.append(f"- AMBIGUOUS: {row.get('ambiguity_reason', '')}")
@@ -564,11 +759,25 @@ def _markdown(report: dict) -> str:
         f"{report['summary']['ambiguous_dates']} ambiguous; "
         f"{report['summary']['mature']} mature, "
         f"{report['summary']['pending']} pending, "
-        f"{report['summary']['price_unavailable']} price-unavailable).",
-        "",
-        "## Selections (proposed trades)",
+        f"{report['summary']['price_unavailable']} price-unavailable; "
+        f"{report['summary']['pending_preview']} pending preview; "
+        f"anchors {report['summary']['anchor_recorded']} recorded, "
+        f"{report['summary']['anchor_inferred']} inferred).",
         "",
     ]
+    pending = [r for r in report["decisions"] if r.get("pending_preview")]
+    if pending:
+        lines.append("## Pending preview")
+        lines.append("")
+        for row in pending:
+            lines.append(
+                f"### {row['date']} — scheduled preview still running")
+            lines.extend(_anchor_lines(row))
+            lines.append("")
+    lines.extend([
+        "## Selections (proposed trades)",
+        "",
+    ])
     if not report["selections"]:
         lines.append("None yet — no decision selected a symbol.")
         lines.append("")
