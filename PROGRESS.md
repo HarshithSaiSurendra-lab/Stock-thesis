@@ -3755,3 +3755,13 @@ Both Tuesday observation crons are set and enabled (verified via `cron.status`):
 **One-shot consumed.** Flag file `.cache/one_shot_execution_test.json` written (intent id, broker order id, status SUBMITTED, mode live). Intent store: intents 1 row (the test intent), fills 0, alerts 0. Run record: `.cache/one_shot_execution_test/2026-12-02_live_20261202T151929Z.json`. This approval ends with this scheduled run — no replacement order, no automatic sale. The separate 4:20 p.m. ET read-only check will independently report the broker order ID, status, filled quantity, and any F paper position; if still pending then, reported as pending, not assumed expired.
 
 **Logging:** Sheet row 249 (verified by read-back); registry entry `one-shot-execution-test-v2-submitted-dec02` (registry now 70 lines); daily log Dec 2.
+
+## Wednesday Dec 2 one-shot — 4:20 p.m. independent read-back: FILLED (Dec 2, 2026 16:20 EST)
+
+**The order filled at the limit before the close; it did not expire.** Independent Alpaca paper read-back (GETs only, queried by broker order ID and cross-checked against the full order list).
+
+**Broker record (source of truth).** Order ID `7b9b12b9-6888-475e-8b39-4c98bd53ab5e`; client order ID on the broker record matches `31c9a41f376655ed7db8830cfb8dfed2`. Status **FILLED**. Filled quantity 1 of 1; remaining 0. Filled avg price **$11.79** (exactly the $11.79 limit). Filled at 2026-12-02T16:38:15Z (11:38:15 a.m. ET). Time in force: day. Expired_at / canceled_at / failed_at: null. **F paper position: 1 share long**, avg entry $11.79, market value $11.50, current price $11.50, cost basis $11.79, unrealized P&L **-$0.29 (-2.46%)**. Open paper orders: 0; total orders in the paper account: 1 (only this test order); paper equity $99,999.71. **Receipt: CONFIRMED.** Verified from the broker's own record in the read-back file (`by_broker_id` + `all_orders` cross-check). The local intent store still reads SUBMITTED / filled_qty 0.0 — the read-back is lookup-only and does not reconcile the store; the broker record is the source of truth. Morning result re-verified first: cron run 82ae6afa succeeded; run record matches; intent store 1 persisted test intent, attempts 1. Read-back saved at `~/workspace/goals/agentic-stock-trading-system/hidden_files/one-shot-readback-2026-12-02-1620.json`.
+
+**The one-shot test is complete end to end:** submitted at 10:19 a.m., filled at 11:38 a.m. at exactly the $11.79 limit, independently confirmed at 4:20 p.m. This approval ends with this run — no replacement order, no automatic sale.
+
+**Logging:** Sheet row 250 (verified by read-back); registry entry `one-shot-execution-test-v2-readback-filled-dec02` (registry now 71 lines); daily log Dec 2.
