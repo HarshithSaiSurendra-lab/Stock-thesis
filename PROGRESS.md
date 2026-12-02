@@ -3719,4 +3719,4 @@ Both Tuesday observation crons are set and enabled (verified via `cron.status`):
 
 **Tests.** New test `test_headline_splits_pending_selected_outcomes_from_pending_abstention_benchmarks` (one pending selection + one pending abstention; asserts both counts and both headline phrases). Report tests 18 passed (was 17). Full agentic-p0 suite **476 passed, 0 failed** (was 475).
 
-**Logging:** Sheet row 247 (verified by read-back); registry entry `daily-decision-report-v4-headline-split` (registry now 68 lines); daily log Dec 1.
+**Logging:** Sheet row 247 (verified by read-back); registry entry `daily-decision-report-v4-headline-split` (registry now 68 lines); daily log Dec 1. Commit local `dd2eccd`, remote `8d8278d` (tree diff empty).
