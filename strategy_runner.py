@@ -24,7 +24,9 @@ from order_manager import OrderManager, build_intent, compute_inputs_hash
 from reconcile import _live_leg_enabled, _open_orders_for_leg, _open_orders_including_done_for_day, reconcile
 from sector_map import sector_benchmark_for, sector_benchmarks_for
 from trade_signal import composite_signal, composite_score, trend_quality_score
-from universe import StaleBarsError, fetch_symbol_frame, select_universe
+from universe import (StaleBarsError, ensure_universe_snapshot,
+                      fetch_symbol_frame, select_universe,
+                      universe_version)
 
 log = logging.getLogger("strategy")
 
@@ -2510,6 +2512,35 @@ def run_daily(
     # populated block.
     quote_feed = cfg.run.market_data_feed
     quote_entries: list[dict] = []
+    # Universe versioning (verifiable universe, Dec 1, 2026): the
+    # CONFIGURED candidate list (the seed symbols + source + screen
+    # thresholds) gets a content-addressed version, recorded in EVERY
+    # decision log, and its symbols are preserved in an immutable
+    # snapshot under that version (written once, never overwritten).
+    # The version is computed BEFORE the regime check, so even a
+    # regime-blocked day — which screens 0 stocks — records the
+    # configured list it would have used, distinguished from the
+    # stocks actually screened (none). The daily survivors are
+    # recorded in each summary's `screened_symbols`, not in the
+    # version. Historical results that used the 2026 seed list carry
+    # no version; they are labelled FIXED-UNIVERSE REPLAYS.
+    configured_symbols = sorted(cfg.universe.seed_symbols)
+    u_version = universe_version(cfg, configured_symbols)
+    u_snapshot = ensure_universe_snapshot(cfg, configured_symbols)
+
+    def _universe_block(screened, note):
+        """The decision log's `universe` block: the configured list
+        (by version + snapshot) vs the stocks actually screened."""
+        return {
+            "version": u_version,
+            "source": cfg.universe.universe_source,
+            "configured_count": len(configured_symbols),
+            "snapshot_path": str(u_snapshot),
+            "screened_count": len(screened),
+            "screened_symbols": list(screened),
+            "screened_note": note,
+        }
+
     safety_ok = guardian.can_trade()
     # A disabled live leg is never invoked: its floor cannot be
     # tripped (it never trades), so it reports False — the same
@@ -2524,6 +2555,8 @@ def run_daily(
             "quote_snapshot": _quote_snapshot(
                 quote_entries, status="quote_not_requested",
                 reason="guardian halted before any quote was requested"),
+            "universe": _universe_block(
+                [], "guardian halted before screening; 0 stocks screened"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2541,6 +2574,8 @@ def run_daily(
             "quote_snapshot": _quote_snapshot(
                 quote_entries, status="quote_not_requested",
                 reason="market closed; no quote was requested"),
+            "universe": _universe_block(
+                [], "market closed; 0 stocks screened"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2559,6 +2594,10 @@ def run_daily(
             "quote_snapshot": _quote_snapshot(
                 quote_entries, status="quote_not_requested",
                 reason="regime check stopped the run before any quote was requested"),
+            "universe": _universe_block(
+                [],
+                "regime check stopped the run before screening; "
+                "0 stocks screened (configured list recorded, none screened)"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2868,6 +2907,9 @@ def run_daily(
             "regime": regime.__dict__,
             "data_freshness": _freshness_report(cfg, regime=regime, guardian=guardian),
             "quote_snapshot": _quote_snapshot(quote_entries),
+            "universe": _universe_block(
+                universe,
+                "screened by dollar volume, price, and spread"),
             "breadth": breadth,
             "candidates": [_decision_report_item(item) for item in candidates],
             "decision_report": [_decision_report_item(item) for item in candidates],
@@ -3725,6 +3767,9 @@ def run_daily(
             "regime": regime.__dict__,
             "data_freshness": _freshness_report(cfg, regime=regime, guardian=guardian),
             "quote_snapshot": _quote_snapshot(quote_entries),
+            "universe": _universe_block(
+                universe,
+                "screened by dollar volume, price, and spread"),
             "breadth": breadth,
             "budget": {
                 "strategy_capital": cfg.sizing.strategy_capital,
@@ -3773,6 +3818,9 @@ def run_daily(
         "regime": regime.__dict__,
         "data_freshness": _freshness_report(cfg, regime=regime, guardian=guardian),
         "quote_snapshot": _quote_snapshot(quote_entries),
+        "universe": _universe_block(
+            universe,
+            "screened by dollar volume, price, and spread"),
         "breadth": breadth,
         "budget": {
             "strategy_capital": cfg.sizing.strategy_capital,

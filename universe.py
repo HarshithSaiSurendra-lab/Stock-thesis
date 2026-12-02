@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import os
@@ -587,6 +588,88 @@ def _screen_symbol(data_client, symbol: str, cfg: TradingConfig):
     except Exception as exc:
         log.debug("screen failed for %s: %s", symbol, exc)
         return None
+
+
+# ------------------------------------------------- universe versioning
+# A verifiable universe going forward (Dec 1, 2026): every decision log
+# records the version of the CONFIGURED candidate list it used, and the
+# list's symbols are preserved in an immutable snapshot under that
+# version. The version is content-addressed (a hash of the universe
+# definition), so a changed list always means a changed version, and the
+# same version always means the same list. Historical results that used
+# the 2026 seed list are labelled FIXED-UNIVERSE REPLAYS — they carry no
+# version, because the list was never versioned then.
+
+def universe_version(cfg: TradingConfig,
+                     symbols: Optional[Iterable[str]] = None) -> str:
+    """Content-addressed version of the CONFIGURED candidate list.
+
+    A 12-char SHA-256 of the canonical universe definition: the source,
+    the screen thresholds (min dollar volume, min price, max spread,
+    max candidates), and the sorted configured symbol list. The version
+    changes whenever the list changes (a symbol added or removed), the
+    source changes, or a screen threshold changes. It does NOT change
+    with market data — the daily survivors are recorded in the decision
+    log's `screened_symbols`, not in the version. `symbols` defaults to
+    cfg.universe.seed_symbols (the configured list).
+    """
+    syms = sorted(symbols if symbols is not None else cfg.universe.seed_symbols)
+    payload = "\n".join([
+        f"source={cfg.universe.universe_source}",
+        f"min_dollar_volume={cfg.universe.min_dollar_volume}",
+        f"min_price={cfg.universe.min_price}",
+        f"max_spread_pct={cfg.universe.max_spread_pct}",
+        f"max_candidates={cfg.universe.max_candidates}",
+        "symbols=" + ",".join(syms),
+    ])
+    return hashlib.sha256(payload.encode()).hexdigest()[:12]
+
+
+def universe_snapshot_dir(cfg: TradingConfig) -> Path:
+    """Directory holding the immutable universe snapshots.
+
+    Alongside the decision logs: <decision_log_dir>/../universe_snapshots
+    (i.e. .cache/universe_snapshots by default). Both live under .cache
+    and are gitignored.
+    """
+    return Path(cfg.run.decision_log_dir).parent / "universe_snapshots"
+
+
+def ensure_universe_snapshot(cfg: TradingConfig,
+                             symbols: Optional[Iterable[str]] = None,
+                             snapshot_dir: Optional[Path] = None) -> Path:
+    """Preserve the configured symbol list under its version.
+
+    Writes <snapshot_dir>/<version>.json if it does not exist, and NEVER
+    overwrites an existing snapshot — the version is content-addressed,
+    so the same version always means the same list. The snapshot carries
+    the version, the source, the screen thresholds, the full sorted
+    symbol list, and when it was written. Returns the snapshot path. A
+    write failure is logged (not raised): the version is still recorded
+    in the decision log even if the snapshot could not be written.
+    """
+    syms = sorted(symbols if symbols is not None else cfg.universe.seed_symbols)
+    version = universe_version(cfg, syms)
+    directory = Path(snapshot_dir) if snapshot_dir is not None else universe_snapshot_dir(cfg)
+    path = directory / f"{version}.json"
+    if not path.exists():
+        payload = {
+            "version": version,
+            "source": cfg.universe.universe_source,
+            "min_dollar_volume": cfg.universe.min_dollar_volume,
+            "min_price": cfg.universe.min_price,
+            "max_spread_pct": cfg.universe.max_spread_pct,
+            "max_candidates": cfg.universe.max_candidates,
+            "symbols": syms,
+            "count": len(syms),
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(payload, indent=2))
+        except Exception as exc:  # noqa: BLE001 - snapshot is best-effort
+            log.warning("universe snapshot write failed (%s): %s", path, exc)
+    return path
 
 
 def select_universe(broker, cfg: TradingConfig) -> list[str]:

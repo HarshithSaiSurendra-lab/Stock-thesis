@@ -308,18 +308,31 @@ def write_scheduled_preview_receipt(log_dir: Path, log_path: Path,
     FACT instead of inferring it from a 16:00-17:00 ET time window.
     The receipt is one JSON per date in
     <log_dir>/scheduled_preview_receipts/<date>.json, carrying the
-    exact log path, the run id, and when it was recorded. A manual
-    main.py rerun does NOT write a receipt, so it can never hijack the
-    anchor. Never raises and never fails the run: on any failure it
-    returns None (logged by the caller) and the report falls back to
-    time-window inference for that date.
+    exact log path, the run id, and when it was recorded — plus the
+    candidate-list `universe_version` (and snapshot path) read from the
+    log's `universe` block, so the receipt itself says which list the
+    decision used. A manual main.py rerun does NOT write a receipt, so
+    it can never hijack the anchor. Never raises and never fails the
+    run: on any failure it returns None (logged by the caller) and the
+    report falls back to time-window inference for that date.
     """
     receipt_dir = log_dir / "scheduled_preview_receipts"
     try:
         receipt_dir.mkdir(parents=True, exist_ok=True)
         status = "unknown"
+        universe_version = None
+        universe_snapshot_path = None
         try:
-            status = str(json.loads(log_path.read_text()).get("status", "unknown"))
+            log_data = json.loads(log_path.read_text())
+            status = str(log_data.get("status", "unknown"))
+            # The decision log carries the universe version (and the
+            # snapshot path) in its `universe` block; the receipt
+            # records them alongside the log path so the 4:30 report
+            # (and any later reader) knows exactly which candidate
+            # list the decision used, without re-reading the log.
+            uni = log_data.get("universe") or {}
+            universe_version = uni.get("version")
+            universe_snapshot_path = uni.get("snapshot_path")
         except Exception:
             pass
         receipt = {
@@ -329,6 +342,8 @@ def write_scheduled_preview_receipt(log_dir: Path, log_path: Path,
             "recorded_at": _utc_now(),
             "run_id": run_id,
             "status": status,
+            "universe_version": universe_version,
+            "universe_snapshot_path": universe_snapshot_path,
             "source": "scheduled_preview",
         }
         receipt_path = receipt_dir / f"{date_str}.json"

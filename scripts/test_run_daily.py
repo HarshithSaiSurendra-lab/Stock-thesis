@@ -276,6 +276,43 @@ def test_write_receipt_records_the_exact_log_path(tmp_path: Path) -> None:
     assert rec["recorded_at"]
 
 
+def test_write_receipt_records_the_universe_version(tmp_path: Path) -> None:
+    """The receipt carries the candidate-list version (and snapshot
+    path) read from the decision log's `universe` block, so the receipt
+    itself says which list the decision used. A log with no `universe`
+    block (pre-versioning) records None, not a fabricated version."""
+    log_path = tmp_path / "2026-11-25_dry_run_20261125T213000Z.json"
+    log_path.write_text(json.dumps({
+        "date": "2026-11-25", "status": "dry_run", "selected": ["AAPL"],
+        "orders": [],
+        "universe": {
+            "version": "abc123def456",
+            "source": "seed",
+            "configured_count": 133,
+            "snapshot_path": ".cache/universe_snapshots/abc123def456.json",
+            "screened_count": 0,
+            "screened_symbols": [],
+            "screened_note": "regime check stopped the run before screening; 0 stocks screened",
+        },
+    }))
+    receipt = run_daily.write_scheduled_preview_receipt(
+        tmp_path, log_path, "20261125T211044Z", "2026-11-25")
+    assert receipt is not None
+    rec = json.loads(receipt.read_text())
+    assert rec["universe_version"] == "abc123def456"
+    assert rec["universe_snapshot_path"] == ".cache/universe_snapshots/abc123def456.json"
+    # A log with no universe block (a pre-versioning log) records None.
+    old_path = tmp_path / "2026-11-24_dry_run_20261124T213000Z.json"
+    old_path.write_text(json.dumps(
+        {"date": "2026-11-24", "status": "dry_run", "orders": []}))
+    receipt2 = run_daily.write_scheduled_preview_receipt(
+        tmp_path, old_path, "20261124T211044Z", "2026-11-24")
+    assert receipt2 is not None
+    rec2 = json.loads(receipt2.read_text())
+    assert rec2["universe_version"] is None
+    assert rec2["universe_snapshot_path"] is None
+
+
 def test_write_receipt_never_raises(tmp_path: Path) -> None:
     # The log dir is a FILE, so the receipt dir cannot be created —
     # the writer must return None, not raise (a receipt failure must
