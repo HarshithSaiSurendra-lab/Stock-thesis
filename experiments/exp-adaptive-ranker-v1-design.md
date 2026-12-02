@@ -10,6 +10,12 @@ or the evaluation dates requires a SEPARATELY recorded experiment
 (new registry entry, new design-doc section) — never a silent edit
 here.
 
+**CLOSED Dec 1, 2026 (user decision, 22:55 EST) as completed
+exploratory — no promotion, no shadow run. See the Closure section
+at the end. The saved predictions and timing tests are kept; do not
+tune the model, reverse its scores, or try another retraining cadence
+on these dates in response to this result.**
+
 ## The question
 
 Does updating the ranker help? Three versions, scored on the same
@@ -98,6 +104,48 @@ results EXPLORATORY.
   **13 full 20-session cycles** in evaluation (262 sessions). The
   Tier 1 extension would not add evaluation cycles (it sits before
   the initial training window).
+
+## Universe selection and historical-membership limitation (recorded Dec 1, 2026)
+
+How the 133 issuers were selected: they are `config.DEFAULT_SEED_SYMBOLS`
+— a hardcoded tuple of 133 large-cap US tickers in `config.py`, spanning
+all 11 GICS sectors (AAPL, MSFT, NVDA, AMZN, GOOGL, META, TSLA, JPM, …
+through O, SPG, WELL, PSA, CCI). There is NO documented selection
+criterion in the repo — no "largest N by market cap as of [date]", no
+point-in-time index membership. It is a fixed seed list defined when
+the project was set up (2026), used as the seed universe for the EDGAR
+dataset and for every backtest. SPY is NOT in the list (it is the
+benchmark, fetched separately; the research cache holds 134 files —
+the 133 plus SPY).
+
+Whether historical membership was verified as of each date: NO. The
+replay treats all 133 as eligible on every usable date. Eligibility is
+determined purely by DATA AVAILABILITY — all five technical features
+non-NaN (bars/features exist for that date). There is no listing-date
+check, no point-in-time index-membership check, and no verification
+that each name met the (undocumented) selection criterion as of each
+historical date.
+
+Verified Dec 1, 2026: all 133 symbols have bars from 2023-01-03
+onward (no symbol's first bar is after 2023-01-10; no missing files),
+so price coverage is complete across the development window, and the
+coverage audit's "133 eligible on every usable date" is a true
+statement about data availability. But complete price coverage
+establishes PRICE COVERAGE ONLY — it does NOT establish that these
+133 names would have been selected at the time.
+
+Consequences (labelled wherever this experiment's results appear):
+(a) the list is fixed as of 2026, so it includes only names that
+survived to 2026 — any company that was a plausible candidate in
+2024 but later delisted, was acquired, or fell out is absent
+(survivorship bias); (b) the 2026 list is applied backward to 2024
+dates without checking that each name was in the intended universe
+then (selection bias). This limitation applies to the whole research
+program (ranker training, backtests, v3 train, the PIT fundamentals
+panel, and this adaptive replay), not only to this experiment. No
+rerun or dataset purchase is needed to record it — it is a limitation
+of the record, stated here, in the registry entry, and in the Sheet
+closure row.
 
 ## The learning dataset (built before preregistration; no returns read)
 
@@ -266,15 +314,18 @@ would void the comparison.
 ## Variants tried (record)
 
 - exp-adaptive-ranker-v1 (this experiment): Ridge lam=10, 8 features
-  above, expanding-window retraining every 20 sessions. RUNNING.
+  above, expanding-window retraining every 20 sessions. RUN Dec 1,
+  2026; **CLOSED Dec 1, 2026 as completed exploratory — no promotion,
+  no shadow run** (user decision, 22:55 EST). See the Closure section.
 - Deferred, NOT tried: Ridge+GBDT+Haiku rank-average ensemble;
   adding forward P/E / PEG (excluded — no dated estimates source,
   same as the fundamentals challenger); rolling-window retraining
   (drop old data) instead of expanding window; a different retraining
   cadence (10 or 40 sessions). Each needs a separately recorded
-  experiment if pursued.
-- Dropped: none yet (no design change has been made after seeing a
-  result; the design above is the first version).
+  experiment if pursued. **Per the closure decision, none of these is
+  to be tried on these dates in response to this result.**
+- Dropped: none (no design change was made after seeing a result;
+  the design above is the first version, and it stands as run).
 
 ## Files
 
@@ -290,3 +341,25 @@ would void the comparison.
 - Predictions (saved before scoring):
   `experiments/results/exp-adaptive-ranker-v1-predictions-b.csv`,
   `experiments/results/exp-adaptive-ranker-v1-predictions-c.csv`.
+
+## Closure (user decision, Dec 1, 2026 22:55 EST)
+
+CLOSED as **completed exploratory**. No promotion. No shadow run.
+
+- The result stands: on this replay, retraining does NOT beat
+  freezing (C−B = −1.12pp @0bps, −0.56pp @10bps, −0.10pp @20bps),
+  and the Ridge (frozen and retrained) is anti-predictive on this
+  window (mean Spearman IC B −0.0243, C −0.0280) and far worse than
+  the composite ranking (A beats B by +45.6pp @0bps, +29.8pp @10bps).
+  This does NOT prove ML can never work — one evaluation window (a
+  strong bull market, SPY +24%) and one model/feature set.
+- The saved predictions (B and C CSVs) and the timing tests are KEPT.
+- Constraints going forward (user, Dec 1, 2026): do NOT tune the
+  model, do NOT reverse its scores, and do NOT try another retraining
+  cadence on these dates in response to this result. Any follow-up on
+  a different model, feature set, or cadence is a SEPARATELY recorded
+  experiment (new registry entry, new design doc) — never a silent
+  edit to this one, and never a rerun of this comparison with a
+  changed setting.
+- The universe-selection limitation above stands as part of the
+  record. No rerun or dataset purchase was needed to record it.
