@@ -3736,4 +3736,4 @@ Both Tuesday observation crons are set and enabled (verified via `cron.status`):
 
 **Tests.** New file `test_universe_versioning.py` (10 tests: 8 unit + 2 e2e via main.py — regime-blocked and dry-run). New receipt test in `scripts/test_run_daily.py`. Affected files: 99 passed. Full suite running at log time.
 
-**Logging:** Sheet row 248 (verified by read-back); registry entry `universe-versioning-verifiable-candidate-list-v1` (registry now 69 lines); daily log Dec 1.
+**Logging:** Sheet row 248 (verified by read-back); registry entry `universe-versioning-verifiable-candidate-list-v1` (registry now 69 lines); daily log Dec 1. Commit local `aefaab1`, remote `6a54058` (tree diff empty). Full suite 487 passed, 0 failed (was 476; +11 new tests).
