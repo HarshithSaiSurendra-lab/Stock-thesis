@@ -3737,3 +3737,21 @@ Both Tuesday observation crons are set and enabled (verified via `cron.status`):
 **Tests.** New file `test_universe_versioning.py` (10 tests: 8 unit + 2 e2e via main.py — regime-blocked and dry-run). New receipt test in `scripts/test_run_daily.py`. Affected files: 99 passed. Full suite running at log time.
 
 **Logging:** Sheet row 248 (verified by read-back); registry entry `universe-versioning-verifiable-candidate-list-v1` (registry now 69 lines); daily log Dec 1. Commit local `aefaab1`, remote `6a54058` (tree diff empty). Full suite 487 passed, 0 failed (was 476; +11 new tests).
+
+## ATS one-shot paper execution test — ran Wed Dec 2, 2026, 10:19 a.m. ET (submitted)
+
+**Run.** `scripts/run_one_shot_execution_test.py` in LIVE mode (paper, ALLOW_LIVE=0). Outcome **submitted**; all checks passed (paper endpoint, fresh IEX quote age 0.0s, buying power, kill switch absent, Guardian validate_order ok).
+
+**Numbers.** IEX midpoint $12.0350 (bid $12.03 / ask $12.04); final limit $11.79 (0.98 × midpoint, floored to the cent). Guardian verdict PASS. Persisted test intents 1; intent attempts field (separate) 1. Client order ID 31c9a41f376655ed7db8830cfb8dfed2. Broker order ID 7b9b12b9-6888-475e-8b39-4c98bd53ab5e, status SUBMITTED ("new"), filled 0.0. Receipt confirmed (broker order ID + status independently observed from Alpaca).
+
+**Left afterward.** One open paper order (buy 1 F, limit $11.79, unfilled); no F paper position. Record: `.cache/one_shot_execution_test/2026-12-02_live_20261202T151929Z.json`. Reported to the ATS side chat. Approval ends with this run — no replacement order, no automatic sale, no reschedule. Separate 4:20 p.m. ET read-only check still to come.
+
+## Wednesday Dec 2 one-shot paper execution test — SUBMITTED (Dec 2, 2026 10:19 EST)
+
+**The first successful submission.** Monday's three runs were all blocked (twice at the fresh-quote check, once at the Guardian). The 0.98× rule worked as designed.
+
+**The run (scheduled cron `ats-one-shot-execution-test-dec02`, approved Dec 1, 2026 00:52 EST).** IEX midpoint **$12.0350** (bid $12.03 / ask $12.04, quote 15:19:28 UTC, age 0.0s, fresh). Final limit **$11.79** (0.98 × midpoint, floored to the cent); deviation **2.036%** vs the 5% Guardian cap — PASS. All four pre-checks passed: paper endpoint reachable (equity $100,000.00), fresh quote, buying power $400,000 vs $11.79 notional, kill switch absent. Guardian `validate_order` ok. **Persisted test intents: 1** (count_test_intents — the number of persisted intents, not a submission-attempt count). **Intent attempts field: 1** (reported separately). Client order ID `31c9a41f376655ed7db8830cfb8dfed2`. Broker order ID (independently observed from Alpaca) `7b9b12b9-6888-475e-8b39-4c98bd53ab5e`. Broker status **SUBMITTED** (order state "new"), filled qty 0.0. **Receipt: confirmed** (broker order ID + status observed from Alpaca). Left afterward: one open paper order (buy 1 F, limit $11.79, unfilled); no F paper position.
+
+**One-shot consumed.** Flag file `.cache/one_shot_execution_test.json` written (intent id, broker order id, status SUBMITTED, mode live). Intent store: intents 1 row (the test intent), fills 0, alerts 0. Run record: `.cache/one_shot_execution_test/2026-12-02_live_20261202T151929Z.json`. This approval ends with this scheduled run — no replacement order, no automatic sale. The separate 4:20 p.m. ET read-only check will independently report the broker order ID, status, filled quantity, and any F paper position; if still pending then, reported as pending, not assumed expired.
+
+**Logging:** Sheet row 249 (verified by read-back); registry entry `one-shot-execution-test-v2-submitted-dec02` (registry now 70 lines); daily log Dec 2.
