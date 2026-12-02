@@ -565,7 +565,15 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
             "regime_blocked": 0,
             "ambiguous_dates": 0,
             "mature": 0,
-            "pending": 0,
+            # Pending outcomes, split so the two learning sets are
+            # never blended: pending selected-trade outcomes are
+            # selections whose 20d forward return is not yet known;
+            # pending abstention benchmarks are sat-out days whose
+            # SPY benchmark 20d forward is not yet known. As the
+            # benchmarks mature, they show what the market did while
+            # ATS sat out — without counting hypothetical stock picks.
+            "pending_selected_outcomes": 0,
+            "pending_abstention_benchmarks": 0,
             "price_unavailable": 0,
             # The preview for today, when it has produced no record
             # yet and the report runs at/after its scheduled time.
@@ -673,7 +681,10 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
                     sel["excess_vs_benchmark"] = round(
                         outcome["forward_return"] - bench["forward_return"], 6)
                 row["selections"].append(sel)
-        # Roll up the row's outcome state.
+        # Roll up the row's outcome state. Selections and abstentions
+        # are rolled up separately: a selection's pending outcome is
+        # a proposed trade not yet matured; an abstention's pending
+        # benchmark is a sat-out day's market outcome not yet known.
         states = [s["status"] for s in row["selections"]]
         if states:
             if all(s == "mature" for s in states):
@@ -681,9 +692,12 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
             elif any(s == "unavailable" for s in states):
                 report["summary"]["price_unavailable"] += 1
             else:
-                report["summary"]["pending"] += 1
+                report["summary"]["pending_selected_outcomes"] += 1
         elif decision["selected"]:
             report["summary"]["price_unavailable"] += 1
+        elif (row["benchmark"] is not None
+              and row["benchmark"]["status"] == "pending"):
+            report["summary"]["pending_abstention_benchmarks"] += 1
         report["decisions"].append(row)
         # Keep the two learning sets apart. A selection row goes to
         # `selections` (a proposed trade's outcome). An abstention row
@@ -758,7 +772,10 @@ def _markdown(report: dict) -> str:
         f"{report['summary']['regime_blocked']} regime-blocked; "
         f"{report['summary']['ambiguous_dates']} ambiguous; "
         f"{report['summary']['mature']} mature, "
-        f"{report['summary']['pending']} pending, "
+        f"{report['summary']['pending_selected_outcomes']} pending "
+        f"selected-trade outcomes, "
+        f"{report['summary']['pending_abstention_benchmarks']} pending "
+        f"abstention benchmarks, "
         f"{report['summary']['price_unavailable']} price-unavailable; "
         f"{report['summary']['pending_preview']} pending preview; "
         f"anchors {report['summary']['anchor_recorded']} recorded, "

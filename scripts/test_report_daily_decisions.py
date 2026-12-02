@@ -22,6 +22,7 @@ from config import TradingConfig  # noqa: E402
 from report_daily_decisions import (  # noqa: E402
     _entry_session,
     _forward_return,
+    _markdown,
     _trading_sessions,
     build_report,
 )
@@ -189,7 +190,8 @@ def test_immature_window_reports_pending_not_a_return(tmp_path):
     assert sel["status"] == "pending"
     assert "forward_return" not in sel
     assert row["benchmark"]["status"] == "pending"
-    assert report["summary"]["pending"] == 1
+    assert report["summary"]["pending_selected_outcomes"] == 1
+    assert report["summary"]["pending_abstention_benchmarks"] == 0
     assert report["summary"]["mature"] == 0
 
 
@@ -273,6 +275,40 @@ def test_entry_session_not_yet_traded_reports_pending(tmp_path):
     assert row["entry_session"] == "2026-12-01"
     assert row["benchmark"]["status"] == "pending"
     assert "not occurred yet" in row["benchmark"]["reason"]
+    # An abstention with a pending benchmark counts as a pending
+    # abstention benchmark, not as a pending selected-trade outcome.
+    assert report["summary"]["pending_abstention_benchmarks"] == 1
+    assert report["summary"]["pending_selected_outcomes"] == 0
+
+
+def test_headline_splits_pending_selected_outcomes_from_pending_abstention_benchmarks(tmp_path):
+    """The headline splits the pending counts so the two learning
+    sets are never blended: a selection whose 20d forward is not yet
+    known is a pending selected-trade outcome; an abstention whose
+    SPY benchmark is not yet known is a pending abstention
+    benchmark. The Dec 1, 2026 real report has 0 and 6."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    # One selection (pending) and one abstention (benchmark pending).
+    _write_log(log_dir, "2026-11-06_dry_run_x.json", _dry_run_log(
+        "2026-11-06", ["AAA"], [], {}))
+    _write_log(log_dir, "2026-11-05_regime_blocked_x.json",
+               _regime_blocked_log("2026-11-05", "regime blocked"))
+    # Bars only through Nov 20 — both 20-session windows are open.
+    sessions = _trading_sessions(date(2026, 11, 6), date(2026, 11, 20))
+    aaa, spy = _fixture_bars(sessions, 100.0, 100.0, 500.0, 500.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch, now=_now_before_preview())
+    assert report["summary"]["pending_selected_outcomes"] == 1
+    assert report["summary"]["pending_abstention_benchmarks"] == 1
+    assert report["summary"]["mature"] == 0
+    assert report["summary"]["decisions"] == 2
+    headline = _markdown(report)
+    assert "1 pending selected-trade outcomes" in headline
+    assert "1 pending abstention benchmarks" in headline
 
 
 def test_duplicate_logs_for_one_date_keep_the_latest(tmp_path):

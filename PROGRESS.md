@@ -3710,3 +3710,13 @@ Both Tuesday observation crons are set and enabled (verified via `cron.status`):
 - Verified live: the real report (Dec 1 02:06 EST) shows 5 decisions, 0 selections, 5 abstentions, 2 ambiguous, anchors **0 recorded, 5 inferred** — Nov 26/27 "scheduled preview (inferred — time-window match)", Nov 17/25 "latest available (inferred — no scheduled preview)". A receipt for Nov 30 in a copy of the logs flips it to "scheduled preview (recorded)" (1 recorded / 4 inferred). No fake receipt was left in the real repo.
 
 **Logging:** Sheet rows 242 (submit-call closed) + 243 (report v3), both verified by read-back; registry entries added (agentic-p0 registry now 67 lines); daily log Dec 1.
+
+## Daily decision report v4: headline split — pending selected-trade outcomes vs pending abstention benchmarks (Dec 1, 2026 23:05 EST)
+
+**User instruction (Dec 1, 2026 22:55 EST).** The daily decision report's headline pending counts are split so the two learning sets are never blended: "pending selected-trade outcomes" = selections whose 20d forward return is not yet known; "pending abstention benchmarks" = sat-out days whose SPY benchmark 20d forward is not yet known. As the benchmarks mature, they show what the market did while ATS sat out — without counting hypothetical stock picks.
+
+**Change (agentic-p0, `scripts/report_daily_decisions.py`).** The summary gains `pending_selected_outcomes` and `pending_abstention_benchmarks`; the old `pending` key is renamed to `pending_selected_outcomes` (the one test asserting on it was updated). The roll-up counts an abstention row's benchmark only when it exists and is pending. The markdown headline now reads, for Dec 1: "Decisions: 6 (0 with a selection, 6 abstentions, 5 regime-blocked; 2 ambiguous; 0 mature, 0 pending selected-trade outcomes, 6 pending abstention benchmarks, 0 price-unavailable; 0 pending preview; anchors 1 recorded, 5 inferred)." Verified live on the real Dec 1 decision logs (0 and 6, matching the user's stated totals). The Dec 1 report file (old format, already delivered) is kept as the historical record; the new format applies from the Dec 2 16:30 report onward. A verification run's Dec 2 file (generated before Dec 2's preview) was removed to avoid confusion; the scheduled Dec 2 16:30 run regenerates it.
+
+**Tests.** New test `test_headline_splits_pending_selected_outcomes_from_pending_abstention_benchmarks` (one pending selection + one pending abstention; asserts both counts and both headline phrases). Report tests 18 passed (was 17). Full agentic-p0 suite **476 passed, 0 failed** (was 475).
+
+**Logging:** Sheet row 247 (verified by read-back); registry entry `daily-decision-report-v4-headline-split` (registry now 68 lines); daily log Dec 1.
