@@ -3879,3 +3879,23 @@ appended from the main chat when this is delivered.
 ## B12 Equibles December re-run — confirmed again (user, Dec 2, 2026 23:35 EST)
 
 Proceeds as scheduled: cron `equibles-december-rerun-dec2026`, runonce **Thu Dec 3, 2026 16:15:00 ET**, delivery to this chat. Report the **signed IC** (Pearson/Spearman vs raw and excess, with p) and apply the registered verdict (KEEP / DROP / REVIEW) **only if all 21 windows are complete**; otherwise report the exclusions plainly.
+
+## B12 Equibles December re-run — DROP (Dec 3, 2026 16:15 ET; scheduled cron)
+
+**Live n=21 read, as-of 2026-12-03. All 21 T+20 windows complete; 0 excluded.** The registered verdict applies (all 21 ready).
+
+**Headline Q&A-score ICs (frozen scores, T to T+20; signed):**
+- vs raw returns: Pearson **+0.14** (p=0.53); Spearman **+0.07** (p=0.77)
+- vs excess (SPY) returns: Pearson **+0.13** (p=0.58); Spearman **−0.06** (p=0.80)
+- Secondary: QoQ score delta (n=15) Pearson +0.14 raw / −0.07 excess; evasion Pearson −0.20 raw / −0.13 excess; analyst tone Pearson −0.17 raw / −0.11 excess. All p > 0.38.
+- Median-split spread: **+6.03pp raw / +6.38pp excess** (5 calls at the median excluded from the split per design).
+
+**Pre-registered bar (|IC| ≥ 0.3, p < 0.10): NOT cleared.**
+
+**Drop-rule outcome: DROP.** The bar was not cleared and every score IC is within one standard error of zero (SE ≈ 0.24 at n=21; max |IC| = 0.14) — the signal is still ~0.
+
+**What this means:** the earnings-call leg is dropped. No trading on the Equibles scores. A wider follow-up is not justified on this evidence. (November read the same way: n=16, IC +0.213, p=0.428 — no evidence. Two reads, same answer.)
+
+**Files:** `experiments/exp-equibles-pilot-returns-dec2026.md` and `.json`; 7 dated price files `prices-adjusted-2026-12-03-*.csv` in `experiments/equibles-pilot-raw/` (ABBV, ABT, AMD, AMGN, AMT, AMZN, SPY). Registry line `exp-equibles-pilot-returns-dec2026` (registry 79 lines); Sheet grew 257 → 279 rows (+22). $0 LLM spend, no orders, no live trading. Frozen holdout, signals, and January fresh-validation criteria untouched.
+
+**Note on the registry status:** the new registry line reads status "failed". That is the script's own label for "the bar was not cleared" — the November results line carries the identical status for the identical reason. The run itself succeeded (21 of 21, 0 excluded, files written, Sheet appended). The verdict is DROP, not a run error.
