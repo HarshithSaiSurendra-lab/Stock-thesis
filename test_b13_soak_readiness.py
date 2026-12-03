@@ -648,14 +648,21 @@ def test_alpaca_lookup_by_client_order_id_sdk(monkeypatch):
     monkeypatch.setenv("ALPACA_PAPER_SECRET", "dummy")
     leg = AlpacaLeg(AccountConfig("paper", 100_000.0, 0.10, True), 0.25, {})
     leg.client = SimpleNamespace(
-        get_order_by_client_order_id=lambda cid: SimpleNamespace(
+        get_order_by_client_id=lambda cid: SimpleNamespace(
             id="ord-1", symbol="NVDA", status="filled",
             filled_qty="3", qty="3", limit_price="167.18",
-            filled_avg_price="167.20"))
+            filled_avg_price="167.20",
+            filled_at="2026-12-02T16:38:15Z"))
     # B17.6: the lookup returns limit_price + filled_avg_price too.
+    # The SDK method is get_order_by_client_id (Dec 2, 2026 fix —
+    # the leg used to call the non-existent
+    # get_order_by_client_order_id, so the SDK path never worked).
+    # filled_at is returned too (the one-shot fill reconciliation
+    # reads the actual fill time through this lookup).
     assert leg.get_by_client_order_id("x") == {
         "id": "ord-1", "symbol": "NVDA", "status": "filled", "filled_qty": 3.0,
-        "limit_price": 167.18, "filled_avg_price": 167.20}
+        "limit_price": 167.18, "filled_avg_price": 167.20,
+        "filled_at": "2026-12-02T16:38:15Z"}
 
 
 def test_alpaca_lookup_by_client_order_id_404_returns_none(monkeypatch):
@@ -671,7 +678,7 @@ def test_alpaca_lookup_by_client_order_id_404_returns_none(monkeypatch):
         raise NotFound("404: order not found")
 
     leg = AlpacaLeg(AccountConfig("paper", 100_000.0, 0.10, True), 0.25, {})
-    leg.client = SimpleNamespace(get_order_by_client_order_id=boom)
+    leg.client = SimpleNamespace(get_order_by_client_id=boom)
     assert leg.get_by_client_order_id("missing") is None
 
 
@@ -684,13 +691,15 @@ def test_alpaca_lookup_by_client_order_id_rest_fallback(monkeypatch):
     leg.client = None
     leg._rest_json = lambda method, path: {
         "id": "ord-9", "symbol": "AAPL", "status": "new", "filled_qty": "0",
-        "limit_price": None, "filled_avg_price": None}
+        "limit_price": None, "filled_avg_price": None,
+        "filled_at": None}
     # B17.6: the lookup returns limit_price + filled_avg_price too
     # (None here — a market order has no limit, and an unfilled order
     # has no filled average; None means "no price", never 0.0).
+    # filled_at is None too (unfilled).
     assert leg.get_by_client_order_id("cid-9") == {
         "id": "ord-9", "symbol": "AAPL", "status": "new", "filled_qty": 0.0,
-        "limit_price": None, "filled_avg_price": None}
+        "limit_price": None, "filled_avg_price": None, "filled_at": None}
 
 
 def test_alpaca_lookup_rest_404_returns_none(monkeypatch):

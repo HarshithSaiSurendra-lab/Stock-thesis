@@ -291,9 +291,47 @@ def _read_receipts(log_dir: Path) -> dict[date, dict]:
     return receipts
 
 
+def _ny_decision_date(log: dict, ts: datetime | None) -> date | None:
+    """The New York decision date for one decision log.
+
+    The grouping date is the America/New_York date of the decision,
+    not the UTC date. The log's `date` field is the UTC date
+    (strategy_runner records it that way), so a run in the late
+    evening in New York lands on the NEXT UTC date — e.g. a manual
+    verification run at 23:27 EST Dec 1 (04:27 UTC Dec 2) carries
+    `date` 2026-12-02 but its New York decision date is Dec 1.
+    Grouping by the UTC date puts that run under Dec 2; grouping by
+    the New York date puts it under Dec 1, with the Dec 1 scheduled
+    preview — the decision it actually re-ran.
+
+    The date comes from the UTC timestamp embedded in the filename
+    (the same timestamp used for ordering within a group), converted
+    to America/New_York. When the filename has no parseable
+    timestamp, fall back to the log's `date` field (the UTC date).
+    DST is handled by the zone, not by a fixed UTC offset.
+    """
+    if ts is not None:
+        try:
+            from zoneinfo import ZoneInfo
+            return ts.astimezone(ZoneInfo("America/New_York")).date()
+        except Exception:
+            pass
+    return _parse_date(log.get("date"))
+
+
 def _read_decision_logs(log_dir: Path,
                         receipts: dict[date, dict] | None = None) -> tuple[list[dict], int]:
     """All decision logs in the dir, one group per decision date.
+
+    The decision date is the NEW YORK date (see _ny_decision_date),
+    not the UTC date in the log's `date` field. A late-evening New
+    York run therefore groups with the day it decided, not the next
+    UTC day. Receipts are keyed by the date their scheduled preview
+    recorded; a scheduled preview runs at 16:15 ET, so its UTC date
+    and its New York date are the same calendar day, and the receipt
+    keys already match the New York grouping dates. Historical
+    receipts are preserved as written — this change regroups the
+    logs, it does not rewrite any receipt.
 
     The daily job writes one log per run, and a date can have more
     than one (re-runs, development runs). Each date's group has:
@@ -321,7 +359,8 @@ def _read_decision_logs(log_dir: Path,
         Ambiguity stays visible — it is never cleaned up.
     'Latest' / 'earliest' are by the UTC timestamp embedded in the
     filename, not by filename order (the status sorts before the
-    timestamp, so filename order is not chronological).
+    timestamp, so filename order is not chronological). The UTC
+    timestamp is retained for event ordering within a group.
     """
     receipts = receipts or {}
     by_date: dict[date, list[dict]] = {}
@@ -330,11 +369,11 @@ def _read_decision_logs(log_dir: Path,
             log = json.loads(path.read_text())
         except (OSError, ValueError):
             continue
-        d = _parse_date(log.get("date"))
-        if d is None:
-            continue
         tail = _log_timestamp(path)
         ts = _parse_log_timestamp(tail)
+        d = _ny_decision_date(log, ts)
+        if d is None:
+            continue
         by_date.setdefault(d, []).append(
             {"date": d, "path": str(path), "log": log,
              "timestamp": tail, "ts": ts})
@@ -473,9 +512,9 @@ def _pending_preview_date(moment: datetime, groups: list[dict]) -> date | None:
     preview has produced no receipt and no decision log yet, the day
     gets a pending row instead of being silently omitted. Before
     16:15 ET the preview has not started, so nothing is pending. The
-    decision logs' `date` is the UTC date, and for a 16:15 ET preview
-    the UTC date and the ET date are the same calendar day, so the
-    ET date is compared to the groups' dates directly.
+    groups' dates are New York decision dates (see
+    _ny_decision_date), so today's ET date is compared to them
+    directly.
     """
     try:
         from zoneinfo import ZoneInfo

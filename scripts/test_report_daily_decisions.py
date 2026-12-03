@@ -350,14 +350,19 @@ def test_duplicate_logs_for_one_date_keep_the_latest(tmp_path):
 
 def test_scheduled_preview_in_window_is_the_anchor(tmp_path):
     """Two logs for one date — one inside the scheduled window
-    (16:13 ET) and one outside it (02:42 UTC = 21:42 EST the night
-    before). The row anchors to the 16:13 log (the scheduled
-    preview), and the 02:42 log is listed as a rerun. The two agree
+    (16:13 ET) and one outside it (18:00 ET the same New York
+    day). The row anchors to the 16:13 log (the scheduled
+    preview), and the 18:00 log is listed as a rerun. The two agree
     (both regime_blocked, no selection), so the date is NOT
-    ambiguous."""
+    ambiguous.
+
+    (A log at 02:42 UTC — 21:42 EST the night before — is NOT a
+    rerun of this date under New York grouping; it groups under
+    the previous New York date. See
+    test_late_evening_ny_run_groups_under_its_ny_date.)"""
     log_dir = tmp_path / "logs"
     log_dir.mkdir()
-    _write_log(log_dir, "2026-11-26_regime_blocked_20261126T024202Z.json",
+    _write_log(log_dir, "2026-11-26_regime_blocked_20261126T230000Z.json",
                _regime_blocked_log("2026-11-26", "old reason"))
     _write_log(log_dir, "2026-11-26_regime_blocked_20261126T211303Z.json",
                _regime_blocked_log(
@@ -379,7 +384,7 @@ def test_scheduled_preview_in_window_is_the_anchor(tmp_path):
     assert row["ambiguous"] is False
     assert len(row["reruns"]) == 1
     assert row["reruns"][0]["log_path"].endswith(
-        "2026-11-26_regime_blocked_20261126T024202Z.json")
+        "2026-11-26_regime_blocked_20261126T230000Z.json")
 
 
 def test_later_rerun_changing_selection_does_not_override_scheduled_decision(tmp_path):
@@ -663,3 +668,113 @@ def test_no_pending_preview_before_the_scheduled_time(tmp_path):
                                        tzinfo=timezone.utc))
     assert len(report["decisions"]) == 1
     assert report["summary"]["pending_preview"] == 0
+
+
+def test_late_evening_ny_run_groups_under_its_ny_date(tmp_path):
+    """A run in the late evening in New York groups under its New
+    York date, not the next UTC date.
+
+    The log carries `date` 2026-12-02 (UTC) but its filename
+    timestamp is 2026-12-02T04:27:54Z — 23:27 EST Dec 1. Its New
+    York decision date is Dec 1, so the row is Dec 1 and its entry
+    session is the first session after Dec 1 (Dec 2), not after
+    Dec 2.
+    """
+    from report_daily_decisions import _ny_decision_date
+
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-12-02_regime_blocked_20261202T042754Z.json",
+               _regime_blocked_log("2026-12-02", "test"))
+    sessions = _trading_sessions(date(2026, 12, 2), date(2026, 12, 30))
+    aaa, spy = _fixture_bars(sessions, 100.0, 100.0, 500.0, 500.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    assert len(report["decisions"]) == 1
+    row = report["decisions"][0]
+    assert row["date"] == "2026-12-01"
+    assert row["entry_session"] == "2026-12-02"
+    # The helper itself: UTC 2026-12-02T04:27:54Z is Dec 1 in New York.
+    from datetime import datetime, timezone
+    ts = datetime(2026, 12, 2, 4, 27, 54, tzinfo=timezone.utc)
+    assert _ny_decision_date({"date": "2026-12-02"}, ts) == date(2026, 12, 1)
+
+
+def test_receipt_still_matches_after_ny_regrouping(tmp_path):
+    """The Dec 1 receipt still anchors the Dec 1 row after New York
+    regrouping, and the late-evening manual runs are its reruns.
+
+    The Dec 1 scheduled preview (16:12 ET Dec 1) has a receipt
+    keyed Dec 1. Two manual verification runs at 23:27 and 23:28
+    EST Dec 1 carry UTC date Dec 2, but their New York date is
+    Dec 1, so they regroup under Dec 1 as reruns of the recorded
+    anchor. The row is not ambiguous (all three agree:
+    regime_blocked, no selection). The Dec 2 row keeps only its own
+    scheduled preview.
+    """
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-12-01_regime_blocked_20261201T211256Z.json",
+               _regime_blocked_log("2026-12-01", "test"))
+    _write_log(log_dir, "2026-12-02_regime_blocked_20261202T042754Z.json",
+               _regime_blocked_log("2026-12-02", "test"))
+    _write_log(log_dir, "2026-12-02_regime_blocked_20261202T042804Z.json",
+               _regime_blocked_log("2026-12-02", "test"))
+    _write_log(log_dir, "2026-12-02_regime_blocked_20261202T211240Z.json",
+               _regime_blocked_log("2026-12-02", "test"))
+    _write_receipt(log_dir, "2026-12-01",
+                   "2026-12-01_regime_blocked_20261201T211256Z.json")
+    _write_receipt(log_dir, "2026-12-02",
+                   "2026-12-02_regime_blocked_20261202T211240Z.json")
+    sessions = _trading_sessions(date(2026, 12, 2), date(2026, 12, 30))
+    aaa, spy = _fixture_bars(sessions, 100.0, 100.0, 500.0, 500.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    assert [r["date"] for r in report["decisions"]] == [
+        "2026-12-01", "2026-12-02"]
+    dec1 = report["decisions"][0]
+    assert dec1["anchor_source"] == "recorded"
+    assert dec1["log_path"].endswith(
+        "2026-12-01_regime_blocked_20261201T211256Z.json")
+    assert len(dec1["reruns"]) == 2
+    assert [r["log_path"].split("/")[-1] for r in dec1["reruns"]] == [
+        "2026-12-02_regime_blocked_20261202T042754Z.json",
+        "2026-12-02_regime_blocked_20261202T042804Z.json"]
+    assert dec1["ambiguous"] is False
+    dec2 = report["decisions"][1]
+    assert dec2["anchor_source"] == "recorded"
+    assert dec2["reruns"] == []
+    assert dec2["ambiguous"] is False
+    assert report["summary"]["anchor_recorded"] == 2
+    assert report["summary"]["anchor_inferred"] == 0
+
+
+def test_log_without_parseable_timestamp_falls_back_to_utc_date(tmp_path):
+    """A log whose filename has no parseable UTC timestamp groups
+    under its `date` field (the UTC date) — the old behaviour, kept
+    as the fallback so no log is dropped."""
+    from report_daily_decisions import _ny_decision_date
+
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-12-02_regime_blocked_x.json",
+               _regime_blocked_log("2026-12-02", "test"))
+    sessions = _trading_sessions(date(2026, 12, 3), date(2026, 12, 30))
+    aaa, spy = _fixture_bars(sessions, 100.0, 100.0, 500.0, 500.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    assert len(report["decisions"]) == 1
+    assert report["decisions"][0]["date"] == "2026-12-02"
+    assert _ny_decision_date({"date": "2026-12-02"}, None) == date(2026, 12, 2)

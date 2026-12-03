@@ -490,12 +490,12 @@ class AlpacaLeg:
         """Lookup one broker order by its client_order_id (B3 reconcile).
 
         Returns {"id", "symbol", "status", "filled_qty", "limit_price",
-        "filled_avg_price"} when the broker has the order, or None
-        when it does not (404). A 404 is INCONCLUSIVE for reconcile —
-        it is not proof the broker never accepted the first attempt —
-        so None is the correct return, not an exception. Non-404
-        errors propagate; OrderManager treats a raising lookup as
-        inconclusive too.
+        "filled_avg_price", "filled_at"} when the broker has the order,
+        or None when it does not (404). A 404 is INCONCLUSIVE for
+        reconcile — it is not proof the broker never accepted the first
+        attempt — so None is the correct return, not an exception.
+        Non-404 errors propagate; OrderManager treats a raising lookup
+        as inconclusive too.
 
         B17.6: the prices are part of the return on BOTH paths. The
         sizing reservation prices a DONE_FOR_DAY market buy from its
@@ -505,6 +505,11 @@ class AlpacaLeg:
         this same lookup. A market order has no limit_price (None);
         an unfilled order has no filled_avg_price (None) — callers
         treat None as "no price", never as 0.0.
+
+        filled_at is the broker's fill timestamp (ISO-8601 string,
+        None when unfilled). The one-shot fill reconciliation reads
+        it through this same lookup so the ledger records the actual
+        fill time, not the reconciliation time.
         """
         if not self.client:
             try:
@@ -524,9 +529,17 @@ class AlpacaLeg:
                 "filled_qty": float(result.get("filled_qty") or 0.0),
                 "limit_price": _opt_float(result.get("limit_price")),
                 "filled_avg_price": _opt_float(result.get("filled_avg_price")),
+                "filled_at": result.get("filled_at"),
             }
         try:
-            order = self.client.get_order_by_client_order_id(client_order_id)
+            # The SDK method is get_order_by_client_id (not
+            # get_order_by_client_order_id). The wrong name raised
+            # AttributeError on every SDK lookup, which callers
+            # treated as "inconclusive" — so the SDK lookup path
+            # never worked. Fixed Dec 2, 2026 during the one-shot
+            # fill reconciliation (the lookup is the broker read the
+            # reconciliation depends on).
+            order = self.client.get_order_by_client_id(client_order_id)
         except Exception as exc:  # noqa: BLE001 - 404 vs everything else
             if "404" in str(exc):
                 return None
@@ -540,6 +553,7 @@ class AlpacaLeg:
             "filled_qty": float(getattr(order, "filled_qty", 0.0) or 0.0),
             "limit_price": _opt_float(getattr(order, "limit_price", None)),
             "filled_avg_price": _opt_float(getattr(order, "filled_avg_price", None)),
+            "filled_at": getattr(order, "filled_at", None),
         }
 
     def list_orders(self, status: str = "all", limit: int = 500) -> list[dict]:
