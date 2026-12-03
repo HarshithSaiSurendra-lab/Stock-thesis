@@ -1,5 +1,11 @@
 # Extended-hours session comparison v1 — RESULTS
 
+**Status: CLOSED Dec 2, 2026 — read-only.** The comparison is complete
+and closed. No further observation runs are planned; extended hours
+stays disabled. The 0.98× correction (Dec 2, 2026) and the reporting
+corrections below (Dec 2, 2026, relayed from GPT Astra) are recorded
+here, in the durable record, so the result reads the same later.
+
 All three observations are recorded. This is the comparison the user
 asked for on Dec 1, 2026 (00:47 EST): Tuesday's read-only
 observations with the actual capture times, raw signed quote ages,
@@ -15,11 +21,41 @@ Same signal — the Monday 4:15 p.m. decision — observed at three
 entry times. All three are read-only (`read_only: true`,
 `submitted: false`). No order was submitted at any session.
 
-| Session | Captured (ET) | Bid | Ask | Quote timestamp (ET) | Quote age | Verdict |
-|---|---|---|---|---|---|---|
-| `1615` | Mon Nov 30, 16:10:29 | $11.64 | $0.00 | Mon Nov 30, 16:00:01.574 | **+627.561s** | INVALID (`non_positive_bid_ask`) |
-| `premarket` | Tue Dec 1, 07:59:52 | $11.64 | $0.00 | Mon Nov 30, 16:00:01.574 | **+57,590.494s** (~16h) | INVALID (`non_positive_bid_ask`) |
-| `open` | Tue Dec 1, 09:35:39 | $12.18 | $12.19 | Tue Dec 1, 09:35:42.001 | **0.0s** | fresh |
+**Effective limit factor, recorded per observation.** The factor is
+the runner's `LIMIT_FACTOR` in force when that observation ran —
+the factor `compute_limit_price` actually used (the observe script
+imports it from the one-shot runner). It is preserved alongside
+each observation so a later change to the shared pricing function
+can't change how an old result is interpreted. The runner's factor
+was 0.95× until commit `8b12efc` (Dec 1, 2026 01:06 EST), then
+0.98×. The Nov 30 observation ran under 0.95×; both Dec 1
+observations ran under 0.98×. No limit was computed at the two
+outside-hours sessions (invalid quote), so their factor is the
+factor in force, recorded for the record.
+
+| Session | Captured (ET) | Bid | Ask | Quote timestamp (ET) | Quote age | Effective factor | Verdict |
+|---|---|---|---|---|---|---|---|
+| `1615` — **pre-decision** | Mon Nov 30, 16:10:29 | $11.64 | $0.00 | Mon Nov 30, 16:00:01.574 | **+627.561s** | 0.95× (in force; no limit computed) | INVALID (`non_positive_bid_ask`) |
+| `premarket` | Tue Dec 1, 07:59:52 | $11.64 | $0.00 | Mon Nov 30, 16:00:01.574 | **+57,590.494s** (~16h) | 0.98× (in force; no limit computed) | INVALID (`non_positive_bid_ask`) |
+| `open` | Tue Dec 1, 09:35:39 | $12.18 | $12.19 | Tue Dec 1, 09:35:42.001 | **raw −2.058s, clamped 0.0s** | 0.98× (limit $11.94) | fresh |
+
+**Monday's 16:10 capture is a pre-decision observation.** It ran at
+16:10:29 EST, five minutes *before* the scheduled 16:15 decision,
+so it is labelled pre-decision, not a 16:15 observation. (The
+session identifier in the observation file is still `1615` — that
+is what the script recorded; the label here is the correction.)
+
+**Tuesday's 09:35 quote age: raw signed vs clamped.** The quote
+timestamp (09:35:42.001) is **2.058 seconds ahead of the capture
+time** (09:35:39.944), so the raw signed age is **−2.058s**. The
+safeguard (`check_fresh_quote`, `run_one_shot_execution_test.py`)
+treats a future offset within the 5s tolerance as feed clock skew
+and clamps it to age **0.0s**, which is what the observation file
+records (`age_seconds: 0.0`) and what the safeguard used. The
+tolerance was widened Nov 30 from 1.0s to 5.0s for the measured
+~3s IEX feed skew; −2.058s is inside it, so the quote was accepted
+as fresh. The two numbers are different things: −2.058s is what the
+timestamps say; 0.0s is what the safeguard used.
 
 Files: `.cache/extended_hours_observations/2026-11-30_1615_20261130T211030Z.json`,
 `2026-12-01_premarket_20261201T125954Z.json`,
@@ -27,16 +63,17 @@ Files: `.cache/extended_hours_observations/2026-11-30_1615_20261130T211030Z.json
 
 ## The headline finding: there is no displayed price outside regular session
 
-The 16:15 and pre-market observations show the **same stale quote**
-— bid $11.64, ask $0.00, timestamped Mon Nov 30 16:00:01.574 EST.
-The IEX latest-quote feed does not update after the close: at
-07:59 on Tuesday it is still serving Monday's 16:00 close quote,
-and the ask side is empty ($0.00), so there is no midpoint at all.
+The pre-decision (16:10) and pre-market observations show the
+**same stale quote** — bid $11.64, ask $0.00, timestamped Mon Nov 30
+16:00:01.574 EST. The IEX latest-quote feed does not update after
+the close: at 07:59 on Tuesday it is still serving Monday's 16:00
+close quote, and the ask side is empty ($0.00), so there is no
+midpoint at all.
 
 That means the price comparison the comparison was designed to
 make **cannot be computed for this signal**:
 
-- There is no valid 16:15 midpoint and no valid pre-market
+- There is no valid pre-decision midpoint and no valid pre-market
   midpoint. Nothing to compare the open's $12.185 midpoint against.
 - The open's midpoint was **$12.185** (bid $12.18 / ask $12.19,
   spread **8.21 bps** — tight). But "better or worse than 4:15"
@@ -57,9 +94,9 @@ at 16:11 EST, and nothing more).
 
 | Session | Paper endpoint | Fresh quote | Guardian | Buying power | Kill switch | Overall |
 |---|---|---|---|---|---|---|
-| `1615` | PASS | FAIL (`non_positive_bid_ask`) | FAIL (cannot evaluate) | FAIL (cannot evaluate) | PASS | **would_block** |
+| `1615` — pre-decision | PASS | FAIL (`non_positive_bid_ask`) | FAIL (cannot evaluate) | FAIL (cannot evaluate) | PASS | **would_block** |
 | `premarket` | PASS | FAIL (`non_positive_bid_ask`) | FAIL (cannot evaluate) | FAIL (cannot evaluate) | PASS | **would_block** |
-| `open` | PASS | PASS (age 0.0s) | PASS (2.01% ≤ 5%) | PASS ($11.94 ≤ $400,000) | PASS | **would_allow** |
+| `open` | PASS | PASS (raw −2.058s, clamped 0.0s) | PASS (2.01% ≤ 5%) | PASS ($11.94 ≤ $400,000) | PASS | **would_allow** |
 
 The safeguards correctly blocked both outside-hours sessions —
 there was no valid quote to trade on. The open is the only session
@@ -88,7 +125,7 @@ open (09:30 ET), from the NYSE calendar:
 
 | Session | Gap | Meaning |
 |---|---|---|
-| `1615` (Mon 16:10) | **1,040 min** (17h 20m) | Overnight — a position would have no trailing-stop protection until Tue 09:30 |
+| `1615` — pre-decision (Mon 16:10) | **1,040 min** (17h 20m) | Overnight — a position would have no trailing-stop protection until Tue 09:30 |
 | `premarket` (Tue 07:59) | **90 min** | The ~90 minutes before the open |
 | `open` (Tue 09:35) | **0 min** | Inside regular session |
 
@@ -129,11 +166,23 @@ session. (Full detail in the design doc.)
 
 ## What this means
 
+**Scoped to Ford at these three times only.** The comparison
+establishes: **two unusable outside-hours quotes** (the pre-decision
+16:10 capture and the pre-market 07:59 capture — both the same stale
+16:00 close quote with an empty ask side), **one usable
+regular-session quote** (the 09:35 open — F $12.18/$12.19, fresh,
+spread 8.21 bps, all safeguards passing, would-be limit $11.94 at
+0.98×, deviation 2.01%), and **no earlier-price comparison
+possible** (there is no valid outside-hours midpoint to compare the
+open's $12.185 against). Nothing here generalises beyond F at these
+times.
+
 1. **Extended-hours entry is not viable with the current IEX
    latest-quote source — not because of price or protection gap,
-   but because there is no valid quote to trade on.** At 16:15 and
-   at pre-market, the feed serves the previous 16:00 close quote
-   with an empty ask side. The safeguards block, correctly.
+   but because there is no valid quote to trade on.** At the
+   pre-decision capture and at pre-market, the feed serves the
+   previous 16:00 close quote with an empty ask side. The
+   safeguards block, correctly. Extended hours stays disabled.
 2. **The regular open is the only session where the frozen signal
    could have been acted on.** F $12.18/$12.19, fresh, spread
    8.21 bps, all safeguards passing, would-be limit $11.94 at
@@ -148,6 +197,9 @@ session. (Full detail in the design doc.)
    time inside regular session. The 120s freshness cap and the
    Guardian 5% cap are not the binding constraint here — the
    missing quote is.
+
+**Closed as read-only, Dec 2, 2026.** No extra run or order is
+needed. The comparison is the record; it is not re-run.
 
 ## What this work does NOT do
 

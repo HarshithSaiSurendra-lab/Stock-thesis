@@ -24,6 +24,11 @@ for the SAME frozen signal (the Monday 4:15 p.m. decision). That is
 what makes the three displayed prices comparable: same signal, three
 different entry times.
 
+**Note (Dec 2, 2026):** the `1615` observation actually ran at
+16:10:29 EST — five minutes before the scheduled 16:15 decision —
+so the results doc labels it a **pre-decision** observation. The
+session identifier in the observation file is still `1615`.
+
 ## Reference symbol
 
 **F (Ford).** Liquid, cheap (~$12/share), in the 133-issuer

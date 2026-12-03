@@ -3863,3 +3863,19 @@ carry.
 Sheet row 256 PENDING — the Sheet append is blocked in the
 background-preparation session (egress restriction); it must be
 appended from the main chat when this is delivered.
+
+## Extended-hours comparison — CLOSED as read-only (user, Dec 2, 2026 23:35 EST, relaying GPT Astra)
+
+**CLOSURE:** the 0.98× correction is accepted and the comparison is closed as read-only. No extra run or order is needed. Extended hours stays disabled.
+
+**Effective factor preserved per observation** (in the results doc, so a later change to the shared pricing function can't change how an old result is interpreted): Nov 30 16:10 ran under **0.95×** (the runner's factor until commit `8b12efc`, Dec 1 01:06 EST); Dec 1 pre-market and open ran under **0.98×**. No limit was computed at the two outside-hours sessions (invalid quote), so their factor is the factor in force, recorded for the record; the open's $11.94 limit was computed at 0.98×.
+
+**Two reporting corrections:** (1) Monday's 16:10 capture is labelled a **pre-decision** observation (it ran at 16:10:29 EST, five minutes before the scheduled 16:15 decision); the session identifier in the observation file is still `1615`. (2) Tuesday's 09:35 quote: raw signed age **−2.058s** (the quote timestamp 09:35:42.001 is 2.058s ahead of the 09:35:39.944 capture) vs the **clamped 0.0s** the safeguard used (`check_fresh_quote` clamps a future offset within the 5s tolerance to age 0; the tolerance was widened Nov 30 from 1.0s to 5.0s for the measured ~3s IEX feed skew; −2.058s is inside it, so the quote was accepted as fresh). The two numbers are different things: −2.058s is what the timestamps say; 0.0s is what the safeguard used.
+
+**Conclusion, scoped to Ford at these three times only:** two unusable outside-hours quotes, one usable regular-session quote, and no earlier-price comparison possible. Nothing generalises beyond F at these times.
+
+**Logging:** Sheet row 257 (verified by read-back); registry entry `extended-hours-session-comparison-v1-closed-readonly-dec02` (registry 78 lines); results doc + design doc updated.
+
+## B12 Equibles December re-run — confirmed again (user, Dec 2, 2026 23:35 EST)
+
+Proceeds as scheduled: cron `equibles-december-rerun-dec2026`, runonce **Thu Dec 3, 2026 16:15:00 ET**, delivery to this chat. Report the **signed IC** (Pearson/Spearman vs raw and excess, with p) and apply the registered verdict (KEEP / DROP / REVIEW) **only if all 21 windows are complete**; otherwise report the exclusions plainly.
