@@ -48,9 +48,17 @@ For F, each observation records (in
   - (c) buying-power limits for 1 share at the would-be limit price;
   - (d) kill switch NOT engaged;
   - (e) the price-deviation check on the would-be limit price (5% cap).
-- **would-be limit price** — 0.95 x the midpoint, rounded DOWN to
-  the nearest cent (the same rule as the one-shot test, computed for
-  reference only, never submitted). Computed whenever the quote is
+- **would-be limit price** — the runner's current limit factor x the
+  midpoint, rounded DOWN to the nearest cent (the same rule as the
+  one-shot test, computed for reference only, never submitted).
+  As of Dec 1, 2026 the factor is **0.98** (`LIMIT_FACTOR` in
+  `scripts/run_one_shot_execution_test.py`; the observe script
+  imports `compute_limit_price` from the runner, so it uses the
+  runner's factor — the observe script's own `LIMIT_FACTOR =
+  "0.95"` is dead code, never passed to the function). The Nov 29
+  Sunday test used 0.95×, the rule then in force; the Dec 1 open
+  observation used 0.98× (limit $11.94, deviation 2.01%, PASS —
+  under 0.95× it would have been $11.57, 5.05%, BLOCK).
   structurally valid (positive bid/ask, not crossed), even when it
   is stale — the price is still informative; the overall verdict
   stays blocked on the stale quote.

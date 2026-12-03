@@ -3811,3 +3811,55 @@ The user asked to close the stale tracker item for the adaptive Ridge review (al
 ## B12 Equibles December re-run — proceeds as scheduled (user, Dec 2, 2026 23:02 EST)
 
 The user confirmed the already-scheduled rerun proceeds. Cron `equibles-december-rerun-dec2026` is enabled, runonce **Thu Dec 3, 2026 16:15:00 ET**, delivery to this chat. The Dec 3 date is the first day all 21 return windows can be tested (the 5 excluded November calls' T+20 windows complete ~Dec 2). The rerun runs `scripts/run_equibles_rerun.py --as-of 2026-12-03` (frozen scores, $0 LLM spend, no orders, no live trading) and reports: n tested of 21, n excluded with tickers and reasons, headline Q&A-score ICs (Pearson/Spearman vs raw and excess, with p), whether the pre-registered bar cleared (|IC| >= 0.3, p < 0.10), and the drop-rule outcome (KEEP / DROP / REVIEW). **The registered verdict is applied only if all 21 are ready; if n < 21, the rerun reports the exclusions plainly** — no invented window, no re-scoring, no touching the frozen holdout/signals/January criteria. The drop rule: KEEP = bar cleared (a wider follow-up is justified, still no trading on the scores); DROP = bar not cleared AND every score IC within one SE of zero (the earnings-call leg is dropped); REVIEW = bar not cleared but some score IC exceeds one SE (a human decides; default DROP).
+
+## Extended-hours session comparison — RESULTS (all three observations recorded)
+
+**HEADLINE: there is no displayed price outside regular session.**
+The 16:15 observation (Mon Nov 30 16:10:29 EST: F bid $11.64 / ask
+$0.00, quote timestamp 16:00:01.574 EST, age +627.561s, INVALID
+`non_positive_bid_ask`) and the pre-market observation (Tue Dec 1
+07:59:52 EST: same bid $11.64 / ask $0.00, same quote timestamp,
+age +57,590.494s, INVALID) show the SAME stale quote — the IEX
+latest-quote feed serves the 16:00 close quote with an empty ask
+side and does not update overnight. **The price comparison cannot
+be computed:** no valid 16:15 or pre-market midpoint exists to
+compare against the open's $12.185 midpoint (bid $12.18 / ask
+$12.19, spread 8.21 bps, age 0.0s, fresh).
+
+**Safeguards:** would_block at 16:15 and pre-market (correctly —
+no valid quote), would_allow at the open (all checks pass,
+would-be limit $11.94, deviation 2.01%).
+
+**CORRECTION:** the open's $11.94 limit was computed at **0.98×**
+(the runner's current `LIMIT_FACTOR`), not 0.95× as the design doc
+says — the observe script's own `LIMIT_FACTOR = "0.95"` (line 92)
+is dead code (`compute_limit_price` is imported from the runner).
+Under the retired 0.95× rule the open limit would have been $11.57,
+deviation 5.05%, Guardian BLOCK — the open's `would_allow` is
+specific to the 0.98× rule.
+
+**Protection gaps:** 16:15 = 1,040 min (to Tue 09:30 open),
+pre-market = 90 min, open = 0 min.
+
+**Context (kept specific):** the Nov 30 16:11 EST freshness check
+found SPY bid $709.79 / ask $753.77 (age +674.135s, spread 6.01%)
+and NVDA bid $142.94 / ask $160.93 (age +673.641s, spread 11.84%),
+both stale, runner would skip both — the same after-hours pattern,
+for those symbols at that time only.
+
+**CONCLUSION:** extended-hours entry is not viable with the current
+IEX latest-quote source — not because of price or protection gap,
+but because there is no valid quote to trade on. The regular open
+is the only session where the frozen signal could have been acted
+on. Enabling extended-hours submissions needs a quote source with
+real extended-hours quotes, or a decision time inside regular
+session. The protection gap (1,040 min overnight, 90 min
+pre-market) is a separate real cost any extended-hours design must
+carry.
+
+**Logging:** registry entry `extended-hours-session-comparison-v1-results`
+(registry 77 lines). Results doc:
+`experiments/extended-hours-session-comparison-v1-results.md`.
+Sheet row 256 PENDING — the Sheet append is blocked in the
+background-preparation session (egress restriction); it must be
+appended from the main chat when this is delivered.
