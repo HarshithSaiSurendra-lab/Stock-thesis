@@ -218,5 +218,25 @@
     "tokens_out": 452,
     "cost_usd": 0.00357,
     "cached": false
+  },
+  "0001640147-26-000051": {
+    "symbol": "SNOW",
+    "as_of": "2026-12-04",
+    "role": "screen",
+    "model_id": "claude-haiku-5-5",
+    "score": 0.45,
+    "confidence": 0.8,
+    "rationale": "Product revenue grew 45% YoY with NRR rising to 129%, customers above $1M up to 906, and RPO and free cash flow improving, though offset by rising cloud/AI cost pressures, margin compression, persistent GAAP losses, and convertible-note dilution risk.",
+    "sources": [
+      {
+        "doc": "10-Q",
+        "section": "MD&A + Risk Factors",
+        "date": "2026-12-04"
+      }
+    ],
+    "tokens_in": 45384,
+    "tokens_out": 121,
+    "cost_usd": 0.004599,
+    "cached": false
   }
 }

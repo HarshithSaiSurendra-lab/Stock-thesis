@@ -3932,3 +3932,10 @@ Proceeds as scheduled: cron `equibles-december-rerun-dec2026`, runonce **Thu Dec
 - The earnings-call score is out of the ranking and stays out (see the B12 acceptance above).
 
 **Full suite after this work: 499 passed, 0 failed** (was 496; +3 new report tests).
+
+## 2026-12-04 — Daily preview (16:15 ET): SNOW 10-Q scored, regime blocked
+
+- New filing: **SNOW 10-Q** (filed Dec 4, accession 0001640147-26-000051) — Haiku score **0.45**, confidence 0.80. Rationale: product revenue +45% YoY, NRR 129%, 906 customers above $1M, RPO and FCF improving, offset by rising cloud/AI cost pressures, margin compression, persistent GAAP losses, and convertible-note dilution risk. Cost $0.0046. **Fresh-validation filings now 12/40** (APD, CRM, CRWD, CSCO, DIS, HD, LOW, MDT, PANW, SNOW, TJX, WMT).
+- Decision: **regime_blocked** — SPY below its 50- and 200-day averages, short trend below medium trend, 20-day realized volatility 27.7% above the 25% cap. 0 stocks screened, 0 orders. Universe version 904841e3ffef (133 configured, 0 screened). Receipt recorded.
+- December Haiku spend so far: $0.037 total, within the $1/run and $15/month caps. Validation passed: 12 v2 filings scored, 0 failures, 0 overlap with v1.
+- Log: `.cache/decision_logs/2026-12-04_regime_blocked_20261204T211238Z.json`. Receipt: `.cache/decision_logs/scheduled_preview_receipts/2026-12-04.json`.

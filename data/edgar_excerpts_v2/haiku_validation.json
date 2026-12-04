@@ -4,8 +4,8 @@
     "dataset_errors": [],
     "dataset_validate_ok": true,
     "filings_without_score": [],
-    "n_scored": 11,
-    "n_v2_filings": 11,
+    "n_scored": 12,
+    "n_v2_filings": 12,
     "scores_before_filing_date": [],
     "union_diff_cells": 0,
     "union_equals_v1_pre_nov13": true
@@ -152,6 +152,20 @@
       "ticker": "MDT"
     },
     {
+      "accession": "0001640147-26-000051",
+      "cached": false,
+      "confidence": 0.8,
+      "cost_usd": 0.004599,
+      "excerpt_chars": 151018,
+      "filing_date": "2026-12-04",
+      "form": "10-Q",
+      "input_tokens": 45384,
+      "output_tokens": 121,
+      "rationale": "Product revenue grew 45% YoY with NRR rising to 129%, customers above $1M up to 906, and RPO and free cash flow improving, though offset by rising cloud/AI cost pressures, margin compression, persistent GAAP losses, and convertible-note dilution risk.",
+      "score": 0.45,
+      "ticker": "SNOW"
+    },
+    {
       "accession": "0001744489-26-000066",
       "cached": false,
       "confidence": 0.6,
@@ -166,5 +180,5 @@
       "ticker": "DIS"
     }
   ],
-  "total_cost_usd": 0.032714
+  "total_cost_usd": 0.037313
 }
