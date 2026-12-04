@@ -2405,3 +2405,17 @@ filings. NOT RUN — awaiting the user's go-ahead. $0 spend; no LLM calls.
 **Next (user's call):** bring the colleague's annotated example and skipped example. If the rule is close-based, build the opportunity ledger first, then test. If it is intraday-order/fill-based, obtain minute bars or quote/trade history first. Do NOT run a variant before the ledger exists.
 
 **Logging:** Sheet row 282 (verified by read-back); research registry entry `attribution-composite-replay-v1` (48 lines); report `experiments/attribution-composite-replay-v1.md` + scratch scripts/series in `experiments/attribution-composite-replay-v1/` (committed + pushed, research local `30d13c4` / remote `21c5e80`).
+
+## Backtest engine checks (Astra relay, Dec 4, 2026 14:14 EST) — BOTH REPRODUCED, no fix implemented
+
+The user clarified the relayed message is FULLY ChatGPT/Astra, not his instruction. Both fixtures were reproduced by running the actual engine (`backtest.run_backtest`).
+
+**Fixture 1 (entry timing) — REPRODUCED.** Signal Mon close $100; Tue closes $120, then flat; zero fees. Engine returns **0.00%**; a next-open buyer earns **+20.00%**. The 20% Mon→Tue move sits in `fwd_ret[Mon]` = +20%, multiplied by `held_w[Mon]` = NaN (no prior signal), so it is lost. The signal's weights (held Tue) are multiplied by `fwd_ret[Tue]` = 0% (Tue→Wed, flat). **The engine credits [Tue close, Wed close], NOT [Mon close, Tue close] and NOT [Tue open, Tue close].** Mechanism: `_lag_weights` shifts target_w by 1 and `gross_ret = held_w * fwd_ret`, so weights decided at t earn the return from t+1 to t+2, skipping the t to t+1 move. The `_lag_weights` comment says "returns earned on day t+1 are multiplied by weights decided at t" — the code does not do that.
+
+**Fixture 2 (capital limits) — REPRODUCED.** $100 fully invested in A; while A is locked (min_hold_days=5) the target switches to B. Before: A=$100, B=$0, holdings=$100, cash=$0, exposure 100%. After (3 switch days): **A=$100 AND B=$100, holdings=$200, cash=−$100, exposure 200%.** On lock expiry exposure returns to 100% (B only). Mechanism: `_enforce_min_hold` restores a locked symbol to its previous day's weight without reducing the new symbol — no normalization / no capital constraint.
+
+**Impact (preliminary, from the code):** the timing path is in the core engine — EVERY backtest via `run_backtest` uses it (v2, v3, H3, H7, adaptive ranker, filing-delta, Form 4, fundamentals challenger); how much each result would change under a corrected lag is UNKNOWN until the corrected engine is run. The min-hold path: only the v2/v3 train REGISTERED execution (rebalance 5 / min-hold 5) uses min_hold_days > 1. Construction (a), the adaptive ranker, and the January fresh-validation base all use min_hold_days=1 (no-op) — verified on the A arm weights: max row-sum exactly 1.0, zero days over 100%. Whether the min-hold restore actually fires in the rebalance-5/min-hold-5 runs is UNVERIFIED.
+
+**No fix implemented.** The regression tests + versioned correction + impact quantification need the user's explicit decision, because a timing correction would change every backtest result and the January base. Original results and frozen windows preserved as-is. Evidence: `experiments/backtest-engine-checks-v1/` (committed + pushed, local `7a977f4` / remote `3b043ab`).
+
+**Logging:** Sheet row 283 (verified by read-back); research registry entry `backtest-engine-checks-v1-astra-reproduction` (49 lines).
