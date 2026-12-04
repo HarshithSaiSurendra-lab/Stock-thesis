@@ -3899,3 +3899,11 @@ Proceeds as scheduled: cron `equibles-december-rerun-dec2026`, runonce **Thu Dec
 **Files:** `experiments/exp-equibles-pilot-returns-dec2026.md` and `.json`; 7 dated price files `prices-adjusted-2026-12-03-*.csv` in `experiments/equibles-pilot-raw/` (ABBV, ABT, AMD, AMGN, AMT, AMZN, SPY). Registry line `exp-equibles-pilot-returns-dec2026` (registry 79 lines); Sheet grew 257 → 279 rows (+22). $0 LLM spend, no orders, no live trading. Frozen holdout, signals, and January fresh-validation criteria untouched.
 
 **Note on the registry status:** the new registry line reads status "failed". That is the script's own label for "the bar was not cleared" — the November results line carries the identical status for the identical reason. The run itself succeeded (21 of 21, 0 excluded, files written, Sheet appended). The verdict is DROP, not a run error.
+
+## Push for version control (user, Dec 4, 2026 13:49 EST)
+
+**"Push what you think we could to GitHub for control."** Committed and pushed everything in the working tree that belongs under version control:
+- **EDGAR data (Dec 3 daily run):** `data/edgar_excerpts_v2/excerpts_2026_Q4.jsonl` (+4 lines — the CRM + MDT filing excerpts) and `haiku_validation.json` (validation data for the new filings). Both tracked, both small (1.9M and 8K — well under the ~15 MB blob limit).
+- **Fresh-validation scores:** `experiments/results/exp-fresh-validation-v1-scores-haiku.json` (+80 lines — the CRM and MDT Haiku scores; filings now 11/40).
+- **Research/learning notes (previously uncommitted working-tree files, now preserved):** `experiments/candidate-features-fundamentals-v1.md`, `experiments/hypothesis-oracle-ai-infrastructure-v1.md`, `experiments/hypothesis-situational-awareness-rotation-v1.md`, `experiments/learning-harness-engineering-v1.md` — all small markdown (4–12K), all part of the research record.
+- **NOT committed:** `data/edgar_excerpts_v2/manifest.json` (standing rule — excluded from every commit; daily runs regenerate it). Nothing on `research-historical` was pending (only the untracked `.venv` symlink, which is never committed); that branch is already fully pushed (local `422325d` / remote `6c6b05d`).

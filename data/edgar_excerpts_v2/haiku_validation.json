@@ -4,8 +4,8 @@
     "dataset_errors": [],
     "dataset_validate_ok": true,
     "filings_without_score": [],
-    "n_scored": 7,
-    "n_v2_filings": 7,
+    "n_scored": 11,
+    "n_v2_filings": 11,
     "scores_before_filing_date": [],
     "union_diff_cells": 0,
     "union_equals_v1_pre_nov13": true
@@ -40,6 +40,34 @@
       "ticker": "LOW"
     },
     {
+      "accession": "0000104169-26-000174",
+      "cached": false,
+      "confidence": 0.6,
+      "cost_usd": 0.001821,
+      "excerpt_chars": 48902,
+      "filing_date": "2026-11-30",
+      "form": "10-Q",
+      "input_tokens": 16685,
+      "output_tokens": 305,
+      "rationale": "Quarterly operating income rose 16% on 5.1% net sales growth, comparable sales were strong in both U.S. segments, ROI improved to 15.4%, and the dividend and buybacks continued. Offsets include diluted EPS down $0.15, free cash flow down $2.0B on higher capex, tariff refunds larg",
+      "score": 0.4,
+      "ticker": "WMT"
+    },
+    {
+      "accession": "0000109198-26-000062",
+      "cached": false,
+      "confidence": 0.7,
+      "cost_usd": 0.001705,
+      "excerpt_chars": 45294,
+      "filing_date": "2026-12-01",
+      "form": "10-Q",
+      "input_tokens": 15698,
+      "output_tokens": 270,
+      "rationale": "Net sales rose 6% with comps up 4%, EPS grew to $1.39 from $1.28, and margins improved, though part of the earnings gain is a one-time tariff refund benefit ($0.05 in the quarter) and Marmaxx comps slowed to 2% with margin compression.",
+      "score": 0.5,
+      "ticker": "TJX"
+    },
+    {
       "accession": "0000858877-26-000185",
       "cached": false,
       "confidence": 0.7,
@@ -52,6 +80,20 @@
       "rationale": "Revenue grew 24% with Networking up 43% on AI infrastructure demand and operating margin rose 7.6 points, but product gross margin fell 2.7 points, inventory and purchase commitments rose 24% against hyperscaler concentration risk, and RPO declined 1%.",
       "score": 0.45,
       "ticker": "CSCO"
+    },
+    {
+      "accession": "0001108524-26-000260",
+      "cached": false,
+      "confidence": 0.5,
+      "cost_usd": 0.00357,
+      "excerpt_chars": 111734,
+      "filing_date": "2026-12-03",
+      "form": "10-Q",
+      "input_tokens": 33439,
+      "output_tokens": 452,
+      "rationale": "Revenue grew 12% and current RPO accelerated to 14%, with attrition steady at about 8%, which are constructive signals. These are offset by debt rising from $14.5B to $39.5B, higher interest expense, flat operating margins, rising AI-related costs, and large pending acquisitions,",
+      "score": 0.2,
+      "ticker": "CRM"
     },
     {
       "accession": "0001327567-26-000033",
@@ -96,6 +138,20 @@
       "ticker": "HD"
     },
     {
+      "accession": "0001628280-26-076741",
+      "cached": false,
+      "confidence": 0.5,
+      "cost_usd": 0.003228,
+      "excerpt_chars": 85742,
+      "filing_date": "2026-12-02",
+      "form": "10-Q",
+      "input_tokens": 29393,
+      "output_tokens": 577,
+      "rationale": "Core segments show solid growth (reportable segment sales +7% in Q2, Cardiovascular +10%, EPT +18%) and strong free cash flow ($2.6B vs $1.0B), but Q2 non-GAAP EPS slipped to $1.34 from $1.36, cost of products sold rose as a share of sales, the six-month growth is inflated by a r",
+      "score": 0.25,
+      "ticker": "MDT"
+    },
+    {
       "accession": "0001744489-26-000066",
       "cached": false,
       "confidence": 0.6,
@@ -110,5 +166,5 @@
       "ticker": "DIS"
     }
   ],
-  "total_cost_usd": 0.02239
+  "total_cost_usd": 0.032714
 }
