@@ -1,0 +1,507 @@
+{
+  "experiment_id": "exp-r2-h3-h7-train-v2engine",
+  "run_date": "2026-12-04",
+  "note": "TRAIN ONLY, corrected engine (v2). The frozen holdout is NOT run and its numbers are NOT re-reported as corrected. Original results files are NOT overwritten.",
+  "driver_traced": "r2_calibrate.py::eval_panel -> research_runner.evaluate_variants (rebalance_every=5, min_hold_days=10, long_only, n_splits=4, initial_capital=1000). r2_confirm.py only copies train from sprint-r2-calibration.json.",
+  "window": {
+    "train_start": "2024-01-02",
+    "train_end": "2026-08-17",
+    "train_trading_days": 658
+  },
+  "designs": {
+    "h3-lazy-veto-v3": {
+      "max_positions": 60,
+      "rebalance_every": 5,
+      "min_hold_days": 10,
+      "long_only": true,
+      "registered_train": {
+        "cost_0bps": {
+          "total_return": 1.1488,
+          "sharpe": 1.561,
+          "trades": 483,
+          "avg_daily_turnover": 0.1911,
+          "max_drawdown": -0.2997,
+          "wf_median_sharpe": 1.103,
+          "wf_positive_folds": 4,
+          "wf_folds": 4
+        },
+        "cost_10bps": {
+          "total_return": 0.8952,
+          "sharpe": 1.272,
+          "trades": 483,
+          "avg_daily_turnover": 0.1911,
+          "max_drawdown": -0.3065,
+          "wf_median_sharpe": 0.866,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        },
+        "cost_20bps": {
+          "total_return": 0.6712,
+          "sharpe": 0.996,
+          "trades": 483,
+          "avg_daily_turnover": 0.1911,
+          "max_drawdown": -0.3134,
+          "wf_median_sharpe": 0.641,
+          "wf_positive_folds": 2,
+          "wf_folds": 4
+        }
+      },
+      "legacy": {
+        "cost_0bps": {
+          "total_return": 1.1488,
+          "sharpe": 1.561,
+          "trades": 483,
+          "avg_daily_turnover": 0.1911,
+          "max_drawdown": -0.2997,
+          "wf_median_sharpe": 1.103,
+          "wf_positive_folds": 4,
+          "wf_folds": 4,
+          "days_over_budget": {
+            "n_days_over_budget": 457,
+            "max_row_sum": 2.0,
+            "over_budget_dates": [
+              "2024-01-10",
+              "2024-01-11",
+              "2024-01-12",
+              "2024-01-16",
+              "2024-01-17",
+              "2024-01-18",
+              "2024-01-19",
+              "2024-01-22",
+              "2024-01-23",
+              "2024-01-24"
+            ]
+          }
+        },
+        "cost_10bps": {
+          "total_return": 0.8952,
+          "sharpe": 1.272,
+          "trades": 483,
+          "avg_daily_turnover": 0.1911,
+          "max_drawdown": -0.3065,
+          "wf_median_sharpe": 0.866,
+          "wf_positive_folds": 3,
+          "wf_folds": 4,
+          "days_over_budget": {
+            "n_days_over_budget": 457,
+            "max_row_sum": 2.0,
+            "over_budget_dates": [
+              "2024-01-10",
+              "2024-01-11",
+              "2024-01-12",
+              "2024-01-16",
+              "2024-01-17",
+              "2024-01-18",
+              "2024-01-19",
+              "2024-01-22",
+              "2024-01-23",
+              "2024-01-24"
+            ]
+          }
+        },
+        "cost_20bps": {
+          "total_return": 0.6712,
+          "sharpe": 0.996,
+          "trades": 483,
+          "avg_daily_turnover": 0.1911,
+          "max_drawdown": -0.3134,
+          "wf_median_sharpe": 0.641,
+          "wf_positive_folds": 2,
+          "wf_folds": 4,
+          "days_over_budget": {
+            "n_days_over_budget": 457,
+            "max_row_sum": 2.0,
+            "over_budget_dates": [
+              "2024-01-10",
+              "2024-01-11",
+              "2024-01-12",
+              "2024-01-16",
+              "2024-01-17",
+              "2024-01-18",
+              "2024-01-19",
+              "2024-01-22",
+              "2024-01-23",
+              "2024-01-24"
+            ]
+          }
+        }
+      },
+      "corrected": {
+        "cost_0bps": {
+          "total_return": 0.6967,
+          "sharpe": 1.281,
+          "trades": 483,
+          "avg_daily_turnover": 0.1622,
+          "max_drawdown": -0.2361,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0,
+          "wf_median_sharpe": 1.032,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        },
+        "cost_10bps": {
+          "total_return": 0.5252,
+          "sharpe": 1.002,
+          "trades": 483,
+          "avg_daily_turnover": 0.1622,
+          "max_drawdown": -0.2412,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0,
+          "wf_median_sharpe": 0.785,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        },
+        "cost_20bps": {
+          "total_return": 0.3708,
+          "sharpe": 0.732,
+          "trades": 483,
+          "avg_daily_turnover": 0.1622,
+          "max_drawdown": -0.2462,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0,
+          "wf_median_sharpe": 0.547,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        }
+      },
+      "legacy_reproduction": {
+        "cost_0bps": {
+          "total_return": true,
+          "sharpe": true,
+          "trades": true,
+          "avg_daily_turnover": true,
+          "max_drawdown": true,
+          "wf_median_sharpe": true,
+          "wf_positive_folds": true
+        },
+        "cost_10bps": {
+          "total_return": true,
+          "sharpe": true,
+          "trades": true,
+          "avg_daily_turnover": true,
+          "max_drawdown": true,
+          "wf_median_sharpe": true,
+          "wf_positive_folds": true
+        },
+        "cost_20bps": {
+          "total_return": true,
+          "sharpe": true,
+          "trades": true,
+          "avg_daily_turnover": true,
+          "max_drawdown": true,
+          "wf_median_sharpe": true,
+          "wf_positive_folds": true
+        }
+      },
+      "corrected_minus_legacy_pp": {
+        "cost_0bps": -45.21,
+        "cost_10bps": -37.0,
+        "cost_20bps": -30.04
+      }
+    },
+    "h7-c1c-reversion-rsi": {
+      "max_positions": 5,
+      "rebalance_every": 5,
+      "min_hold_days": 10,
+      "long_only": true,
+      "registered_train": {
+        "cost_0bps": {
+          "total_return": 0.7722,
+          "sharpe": 0.696,
+          "trades": 198,
+          "avg_daily_turnover": 0.1173,
+          "max_drawdown": -0.2775,
+          "wf_median_sharpe": 1.292,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        },
+        "cost_10bps": {
+          "total_return": 0.6406,
+          "sharpe": 0.593,
+          "trades": 198,
+          "avg_daily_turnover": 0.1173,
+          "max_drawdown": -0.2846,
+          "wf_median_sharpe": 1.178,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        },
+        "cost_20bps": {
+          "total_return": 0.5187,
+          "sharpe": 0.493,
+          "trades": 198,
+          "avg_daily_turnover": 0.1173,
+          "max_drawdown": -0.2915,
+          "wf_median_sharpe": 1.067,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        }
+      },
+      "legacy": {
+        "cost_0bps": {
+          "total_return": 0.7722,
+          "sharpe": 0.696,
+          "trades": 198,
+          "avg_daily_turnover": 0.1173,
+          "max_drawdown": -0.2775,
+          "wf_median_sharpe": 1.292,
+          "wf_positive_folds": 3,
+          "wf_folds": 4,
+          "days_over_budget": {
+            "n_days_over_budget": 395,
+            "max_row_sum": 1.6,
+            "over_budget_dates": [
+              "2024-01-10",
+              "2024-01-11",
+              "2024-01-12",
+              "2024-01-16",
+              "2024-01-17",
+              "2024-01-25",
+              "2024-01-26",
+              "2024-01-29",
+              "2024-01-30",
+              "2024-01-31"
+            ]
+          }
+        },
+        "cost_10bps": {
+          "total_return": 0.6406,
+          "sharpe": 0.593,
+          "trades": 198,
+          "avg_daily_turnover": 0.1173,
+          "max_drawdown": -0.2846,
+          "wf_median_sharpe": 1.178,
+          "wf_positive_folds": 3,
+          "wf_folds": 4,
+          "days_over_budget": {
+            "n_days_over_budget": 395,
+            "max_row_sum": 1.6,
+            "over_budget_dates": [
+              "2024-01-10",
+              "2024-01-11",
+              "2024-01-12",
+              "2024-01-16",
+              "2024-01-17",
+              "2024-01-25",
+              "2024-01-26",
+              "2024-01-29",
+              "2024-01-30",
+              "2024-01-31"
+            ]
+          }
+        },
+        "cost_20bps": {
+          "total_return": 0.5187,
+          "sharpe": 0.493,
+          "trades": 198,
+          "avg_daily_turnover": 0.1173,
+          "max_drawdown": -0.2915,
+          "wf_median_sharpe": 1.067,
+          "wf_positive_folds": 3,
+          "wf_folds": 4,
+          "days_over_budget": {
+            "n_days_over_budget": 395,
+            "max_row_sum": 1.6,
+            "over_budget_dates": [
+              "2024-01-10",
+              "2024-01-11",
+              "2024-01-12",
+              "2024-01-16",
+              "2024-01-17",
+              "2024-01-25",
+              "2024-01-26",
+              "2024-01-29",
+              "2024-01-30",
+              "2024-01-31"
+            ]
+          }
+        }
+      },
+      "corrected": {
+        "cost_0bps": {
+          "total_return": 0.7874,
+          "sharpe": 0.863,
+          "trades": 198,
+          "avg_daily_turnover": 0.1181,
+          "max_drawdown": -0.2234,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0,
+          "wf_median_sharpe": 1.37,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        },
+        "cost_10bps": {
+          "total_return": 0.6537,
+          "sharpe": 0.736,
+          "trades": 198,
+          "avg_daily_turnover": 0.1181,
+          "max_drawdown": -0.2269,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0,
+          "wf_median_sharpe": 1.238,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        },
+        "cost_20bps": {
+          "total_return": 0.5299,
+          "sharpe": 0.612,
+          "trades": 198,
+          "avg_daily_turnover": 0.1181,
+          "max_drawdown": -0.2308,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0,
+          "wf_median_sharpe": 1.109,
+          "wf_positive_folds": 3,
+          "wf_folds": 4
+        }
+      },
+      "legacy_reproduction": {
+        "cost_0bps": {
+          "total_return": true,
+          "sharpe": true,
+          "trades": true,
+          "avg_daily_turnover": true,
+          "max_drawdown": true,
+          "wf_median_sharpe": true,
+          "wf_positive_folds": true
+        },
+        "cost_10bps": {
+          "total_return": true,
+          "sharpe": true,
+          "trades": true,
+          "avg_daily_turnover": true,
+          "max_drawdown": true,
+          "wf_median_sharpe": true,
+          "wf_positive_folds": true
+        },
+        "cost_20bps": {
+          "total_return": true,
+          "sharpe": true,
+          "trades": true,
+          "avg_daily_turnover": true,
+          "max_drawdown": true,
+          "wf_median_sharpe": true,
+          "wf_positive_folds": true
+        }
+      },
+      "corrected_minus_legacy_pp": {
+        "cost_0bps": 1.52,
+        "cost_10bps": 1.31,
+        "cost_20bps": 1.12
+      }
+    }
+  },
+  "legacy_reproduction_all": true,
+  "conclusion_change": {
+    "h3-lazy-veto-v3": "CHANGED: corrected train no longer clears the H3 bar (net10 +52.52%, WF 3/4). Apples-to-apples vs the CORRECTED anchor v3 base (+57.93%): H3 is -5.41pp BELOW the base, where the bar requires beating it by >= 2pp (i.e. >= +59.93%). Legacy it beat the base by +4.04pp. The train-side justification for its holdout confirmation no longer holds.",
+    "h7-c1c-reversion-rsi": "UNCHANGED (pick stands): corrected train net10 +65.37% still clears +40% (bar: net10 > +40%) and WF 3/4 (bar: >= 3/4).",
+    "holdout_note": "Holdout numbers (+4.25% H3, +42.54% H7 @10bps) were NOT rerun: the holdout window is frozen and was not read. No holdout conclusion is restated as corrected."
+  },
+  "anchor_v3_corrected": {
+    "note": "The H3 train bar is relative (beats the anchor v3 base by >= 2pp), so the base was rerun under the corrected engine for an apples-to-apples comparison. The anchor v3 is r2.v3_selection(score, composite) at max_positions=60, rebalance 5, min-hold 10 (r2_calibrate.py::eval_panel). Legacy reproduction was exact (anchor v3 @10bps +85.48%, trades 444, matching sprint-r2-calibration.json).",
+    "legacy": {
+      "cost_0bps": {
+        "total_return": 1.102,
+        "trades": 444
+      },
+      "cost_10bps": {
+        "total_return": 0.8548,
+        "trades": 444
+      },
+      "cost_20bps": {
+        "total_return": 0.6364,
+        "trades": 444
+      },
+      "days_over_budget_10bps": 472,
+      "max_row_sum_10bps": 2.0
+    },
+    "corrected": {
+      "cost_0bps": {
+        "total_return": 0.7516,
+        "trades": 444
+      },
+      "cost_10bps": {
+        "total_return": 0.5793,
+        "trades": 444
+      },
+      "cost_20bps": {
+        "total_return": 0.4238,
+        "trades": 444
+      },
+      "days_over_budget_10bps": 0,
+      "max_row_sum_10bps": 1.0
+    },
+    "corrected_minus_legacy_pp": {
+      "cost_0bps": -35.04,
+      "cost_10bps": -27.55,
+      "cost_20bps": -21.26
+    },
+    "h3_train_bar_apples_to_apples_10bps": {
+      "corrected_h3_net10": 0.5252,
+      "corrected_anchor_v3_net10": 0.5793,
+      "h3_minus_base_pp": -5.41,
+      "bar_required_pp": 2.0,
+      "passes": false,
+      "note": "Legacy: H3 +89.52% vs base +85.48% = +4.04pp (PASSES). Corrected: H3 +52.52% vs base +57.93% = -5.41pp (FAILS by 7.41pp). The H3 train edge is gone on an apples-to-apples basis."
+    }
+  }
+}

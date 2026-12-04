@@ -1,0 +1,453 @@
+{
+  "experiment_id": "exp-adaptive-ranker-v1-v2engine",
+  "run_date": "2026-12-04",
+  "note": "Same preregistered evaluation window (2025-08-01..2026-08-17, 262 sessions), same signals (A from panels, B/C from SAVED predictions \u2014 nothing refit), same costs; only the execution engine changes (legacy v1 -> corrected v2). The frozen holdout, fresh window, and Feb-Mar 2027 challenger window are NOT run. Original results (exp-adaptive-ranker-v1.json) are NOT overwritten.",
+  "evaluation_window": [
+    "2025-08-01",
+    "2026-08-17"
+  ],
+  "evaluation_sessions": 262,
+  "label_caveat": "The Ridge models were trained on the label '20-session excess return from close[d+1] to close[d+21]' (engine-aligned to the LEGACY timing). The corrected engine credits a different return window (entry at the open on day t+1, intraday move on the entry day). The predictions are therefore optimised for the old label; this rerun measures the ENGINE change holding the predictions fixed. No retraining on a new label was done (that would be a design change).",
+  "baselines_no_cost": {
+    "spy_buy_and_hold": {
+      "total_return": 0.2428
+    },
+    "equal_weight_universe": {
+      "total_return": 0.2625
+    }
+  },
+  "top5": {
+    "regime_allowed_eval_dates": 189,
+    "dates_where_C_top5_differs_from_B": 127,
+    "top5_change_frequency": 0.672,
+    "mean_names_changed_when_different": 3.01,
+    "mean_names_changed_all_dates": 2.02
+  },
+  "legacy_reproduction": {
+    "reproduced_exactly": true,
+    "mismatches": []
+  },
+  "legacy_days_over_budget": {
+    "A_composite_v2": {
+      "cost_0bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      },
+      "cost_10bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      },
+      "cost_20bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      }
+    },
+    "B_frozen_ridge": {
+      "cost_0bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      },
+      "cost_10bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      },
+      "cost_20bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      }
+    },
+    "C_retrained_ridge": {
+      "cost_0bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      },
+      "cost_10bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      },
+      "cost_20bps": {
+        "n_days_over_budget": 0,
+        "max_row_sum": 1.0,
+        "over_budget_dates": []
+      }
+    }
+  },
+  "corrected": {
+    "cost_0bps": {
+      "A_composite_v2": {
+        "total_return": 0.0484,
+        "ending_equity_1000": 1048.45,
+        "annual_return": 0.0466,
+        "annual_vol": 0.1562,
+        "sharpe": 0.298,
+        "sortino": 0.509,
+        "max_drawdown": -0.1437,
+        "hit_rate": 0.4962,
+        "avg_daily_turnover": 0.8458,
+        "n_days": 262,
+        "trades": 559,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      },
+      "B_frozen_ridge": {
+        "total_return": -0.2277,
+        "ending_equity_1000": 772.33,
+        "annual_return": -0.22,
+        "annual_vol": 0.282,
+        "sharpe": -0.78,
+        "sortino": -0.77,
+        "max_drawdown": -0.3564,
+        "hit_rate": 0.4885,
+        "avg_daily_turnover": 0.3756,
+        "n_days": 262,
+        "trades": 251,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      },
+      "C_retrained_ridge": {
+        "total_return": -0.2551,
+        "ending_equity_1000": 744.88,
+        "annual_return": -0.2467,
+        "annual_vol": 0.294,
+        "sharpe": -0.839,
+        "sortino": -0.85,
+        "max_drawdown": -0.3701,
+        "hit_rate": 0.4771,
+        "avg_daily_turnover": 0.345,
+        "n_days": 262,
+        "trades": 231,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      }
+    },
+    "cost_10bps": {
+      "A_composite_v2": {
+        "total_return": -0.1599,
+        "ending_equity_1000": 840.06,
+        "annual_return": -0.1543,
+        "annual_vol": 0.1558,
+        "sharpe": -0.99,
+        "sortino": -1.663,
+        "max_drawdown": -0.2063,
+        "hit_rate": 0.4618,
+        "avg_daily_turnover": 0.8458,
+        "n_days": 262,
+        "trades": 559,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      },
+      "B_frozen_ridge": {
+        "total_return": -0.3001,
+        "ending_equity_1000": 699.9,
+        "annual_return": -0.2905,
+        "annual_vol": 0.2818,
+        "sharpe": -1.031,
+        "sortino": -1.028,
+        "max_drawdown": -0.3885,
+        "hit_rate": 0.4695,
+        "avg_daily_turnover": 0.3756,
+        "n_days": 262,
+        "trades": 251,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      },
+      "C_retrained_ridge": {
+        "total_return": -0.3195,
+        "ending_equity_1000": 680.52,
+        "annual_return": -0.3094,
+        "annual_vol": 0.2935,
+        "sharpe": -1.054,
+        "sortino": -1.073,
+        "max_drawdown": -0.4049,
+        "hit_rate": 0.4695,
+        "avg_daily_turnover": 0.345,
+        "n_days": 262,
+        "trades": 231,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      }
+    },
+    "cost_20bps": {
+      "A_composite_v2": {
+        "total_return": -0.3271,
+        "ending_equity_1000": 672.89,
+        "annual_return": -0.3169,
+        "annual_vol": 0.1561,
+        "sharpe": -2.03,
+        "sortino": -3.353,
+        "max_drawdown": -0.3507,
+        "hit_rate": 0.4351,
+        "avg_daily_turnover": 0.8458,
+        "n_days": 262,
+        "trades": 559,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      },
+      "B_frozen_ridge": {
+        "total_return": -0.3658,
+        "ending_equity_1000": 634.2,
+        "annual_return": -0.3547,
+        "annual_vol": 0.2819,
+        "sharpe": -1.258,
+        "sortino": -1.265,
+        "max_drawdown": -0.423,
+        "hit_rate": 0.458,
+        "avg_daily_turnover": 0.3756,
+        "n_days": 262,
+        "trades": 251,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      },
+      "C_retrained_ridge": {
+        "total_return": -0.3783,
+        "ending_equity_1000": 621.66,
+        "annual_return": -0.367,
+        "annual_vol": 0.2933,
+        "sharpe": -1.251,
+        "sortino": -1.285,
+        "max_drawdown": -0.4403,
+        "hit_rate": 0.458,
+        "avg_daily_turnover": 0.345,
+        "n_days": 262,
+        "trades": 231,
+        "days_over_budget": {
+          "n_days_over_budget": 0,
+          "max_row_sum": 1.0,
+          "over_budget_dates": []
+        },
+        "capital_check": {
+          "max_row_sum": 1.0,
+          "gross_leverage": 1.0,
+          "n_days_over_budget": 0,
+          "over_budget_dates": []
+        },
+        "open_fallback_count": 0
+      }
+    }
+  },
+  "corrected_minus_legacy_pp": {
+    "cost_0bps": {
+      "A_composite_v2": {
+        "total_return_pp": -5.34,
+        "sharpe_delta": -0.225,
+        "max_drawdown_delta": -0.0258,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      },
+      "B_frozen_ridge": {
+        "total_return_pp": 12.64,
+        "sharpe_delta": 0.296,
+        "max_drawdown_delta": 0.0713,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      },
+      "C_retrained_ridge": {
+        "total_return_pp": 11.02,
+        "sharpe_delta": 0.253,
+        "max_drawdown_delta": 0.103,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      }
+    },
+    "cost_10bps": {
+      "A_composite_v2": {
+        "total_return_pp": -4.27,
+        "sharpe_delta": -0.384,
+        "max_drawdown_delta": -0.0663,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      },
+      "B_frozen_ridge": {
+        "total_return_pp": 11.46,
+        "sharpe_delta": 0.233,
+        "max_drawdown_delta": 0.072,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      },
+      "C_retrained_ridge": {
+        "total_return_pp": 10.08,
+        "sharpe_delta": 0.203,
+        "max_drawdown_delta": 0.0963,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      }
+    },
+    "cost_20bps": {
+      "A_composite_v2": {
+        "total_return_pp": -3.43,
+        "sharpe_delta": -0.512,
+        "max_drawdown_delta": -0.0579,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      },
+      "B_frozen_ridge": {
+        "total_return_pp": 10.38,
+        "sharpe_delta": 0.176,
+        "max_drawdown_delta": 0.0694,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      },
+      "C_retrained_ridge": {
+        "total_return_pp": 9.23,
+        "sharpe_delta": 0.157,
+        "max_drawdown_delta": 0.0875,
+        "trades_delta": 0,
+        "turnover_delta": 0.0
+      }
+    }
+  },
+  "attribution_C_minus_B_corrected": {
+    "cost_0bps": {
+      "C_minus_B_total_return": -0.0274,
+      "C_minus_B_total_return_legacy": -0.0112
+    },
+    "cost_10bps": {
+      "C_minus_B_total_return": -0.0194,
+      "C_minus_B_total_return_legacy": -0.0056
+    },
+    "cost_20bps": {
+      "C_minus_B_total_return": -0.0125,
+      "C_minus_B_total_return_legacy": -0.001
+    }
+  },
+  "attribution_C_minus_B_corrected_daily": {
+    "cost_0bps": {
+      "C_minus_B_total_return": -0.0274,
+      "sum_daily_diff": -0.0326,
+      "attributed_to_top5_differed_days": -0.0373,
+      "attributed_to_top5_same_days": 0.0047,
+      "n_scored_days": 262
+    },
+    "cost_10bps": {
+      "C_minus_B_total_return": -0.0194,
+      "sum_daily_diff": -0.0246,
+      "attributed_to_top5_differed_days": -0.0317,
+      "attributed_to_top5_same_days": 0.0071,
+      "n_scored_days": 262
+    },
+    "cost_20bps": {
+      "C_minus_B_total_return": -0.0125,
+      "sum_daily_diff": -0.0166,
+      "attributed_to_top5_differed_days": -0.0261,
+      "attributed_to_top5_same_days": 0.0095,
+      "n_scored_days": 262
+    }
+  },
+  "ranking_quality_recomputed": {
+    "mean_per_date_spearman_IC_B": -0.0243,
+    "mean_per_date_spearman_IC_C": -0.028,
+    "n_dates_scored": 262,
+    "saved_IC_B": -0.0243,
+    "saved_IC_C": -0.028,
+    "unchanged": true
+  },
+  "conclusion_change": {
+    "a_retraining_does_not_beat_freezing": {
+      "legacy_C_minus_B_pp": {
+        "@0bps": -1.12,
+        "@10bps": -0.56,
+        "@20bps": -0.1
+      },
+      "corrected_C_minus_B": {
+        "@0bps": -0.0274,
+        "@10bps": -0.0194,
+        "@20bps": -0.0125
+      },
+      "note": "Under the corrected engine C still loses to B at every cost level: C-B = -2.74pp @0bps, -1.94pp @10bps, -1.25pp @20bps (legacy: -1.12pp / -0.56pp / -0.10pp). Conclusion UNCHANGED: retraining does not beat freezing."
+    },
+    "b_composite_A_far_better_than_ridge_arms": {
+      "note": "Under the corrected engine A still beats both Ridge arms by a wide margin at every cost: A-B = +27.61pp / +14.02pp / +3.87pp @0/10/20bps; A-C = +30.35pp / +15.96pp / +5.12pp. Conclusion UNCHANGED: the composite is far better than both Ridge arms."
+    },
+    "c_ridge_arms_anti_predictive": {
+      "note": "IC is computed from the predictions, not the engine, and the predictions are unchanged (saved CSVs reused). Recomputed mean per-date Spearman IC: B -0.0243 (saved -0.0243), C -0.0280 (saved -0.0280) \u2014 identical. Conclusion UNCHANGED: both Ridge arms remain anti-predictive."
+    }
+  }
+}

@@ -1,0 +1,1059 @@
+{
+  "experiment_id": "event-studies-v2engine",
+  "run_date": "2026-12-04",
+  "note": "TRAIN ONLY, corrected engine (v2), portfolio component only. The frozen holdout, fresh window and Feb-Mar 2027 challenger window are NOT run. Original results files are NOT overwritten. Event studies are reported separately from portfolio-design results; they are not merged.",
+  "window": {
+    "train_start": "2024-01-02",
+    "train_end": "2026-08-17",
+    "n_train_days": 658
+  },
+  "engine_settings": {
+    "cohort_horizon": 5,
+    "rebalance_every": 1,
+    "min_hold_days": 10,
+    "max_positions": 60,
+    "costs_bps": [
+      0,
+      10,
+      20
+    ],
+    "tilt": 0.25,
+    "ic_horizon": 20
+  },
+  "studies": {
+    "exp-filing-delta-v1": {
+      "experiment_id": "exp-filing-delta-v1",
+      "uses_engine": true,
+      "panel_rebuild": {
+        "delta_table_file": "exp-filing-delta-v1-delta-table.json",
+        "selection_differs_days": 658,
+        "saved_selection_differs_days": 658,
+        "selection_differs_matches_saved": true
+      },
+      "ic_confirmation": {
+        "method": "rd.daily_ics on rebuilt panels vs 20d sector-relative forward returns (analyze_sprint_patterns.fwd_returns); no engine call",
+        "haiku_mean_ic": 0.034978799203547274,
+        "score_adj_mean_ic": 0.022350811166995624,
+        "ic_change_recomputed": -0.01262798803655165,
+        "ic_change_saved": -0.01262798803655165,
+        "matches_saved": true,
+        "primary_verdict_uses_engine": false
+      },
+      "legacy_reproduction": {
+        "all_match": true,
+        "detail": {
+          "baseline_cost_0bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "baseline_cost_10bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "baseline_cost_20bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "experiment_cost_0bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "experiment_cost_10bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "experiment_cost_20bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          }
+        }
+      },
+      "legacy_days_over_budget": {
+        "baseline": {
+          "cost_0bps": {
+            "total_days_over_budget": 70,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 10,
+                "max_row_sum": 1.05,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 19,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 16,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          },
+          "cost_10bps": {
+            "total_days_over_budget": 70,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 10,
+                "max_row_sum": 1.05,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 19,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 16,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          },
+          "cost_20bps": {
+            "total_days_over_budget": 70,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 10,
+                "max_row_sum": 1.05,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 19,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 16,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          }
+        },
+        "experiment": {
+          "cost_0bps": {
+            "total_days_over_budget": 50,
+            "max_row_sum_any_cohort": 1.8833,
+            "blended_max_row_sum": 1.7067,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 5,
+                "max_row_sum": 1.2,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 14,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 6,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          },
+          "cost_10bps": {
+            "total_days_over_budget": 50,
+            "max_row_sum_any_cohort": 1.8833,
+            "blended_max_row_sum": 1.7067,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 5,
+                "max_row_sum": 1.2,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 14,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 6,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          },
+          "cost_20bps": {
+            "total_days_over_budget": 50,
+            "max_row_sum_any_cohort": 1.8833,
+            "blended_max_row_sum": 1.7067,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 5,
+                "max_row_sum": 1.2,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 14,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 6,
+                "max_row_sum": 1.8833,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          }
+        }
+      },
+      "portfolio_corrected": {
+        "baseline": {
+          "cost_0bps": {
+            "total_return": 0.49720795003210405,
+            "sharpe": 0.8637392940232835,
+            "wf_median_sharpe": 0.7773934097780107,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.02028,
+            "trades": 798,
+            "max_drawdown": -0.22973608074753604,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          },
+          "cost_10bps": {
+            "total_return": 0.47740857597068653,
+            "sharpe": 0.8387922551746366,
+            "wf_median_sharpe": 0.7607041038166227,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.02028,
+            "trades": 798,
+            "max_drawdown": -0.23101318904215107,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          },
+          "cost_20bps": {
+            "total_return": 0.4578649559864343,
+            "sharpe": 0.8138098993868926,
+            "wf_median_sharpe": 0.7440101846559083,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.02028,
+            "trades": 798,
+            "max_drawdown": -0.23228854293678747,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          }
+        },
+        "experiment": {
+          "cost_0bps": {
+            "total_return": 0.46615568791193973,
+            "sharpe": 0.9394684569703732,
+            "wf_median_sharpe": 0.8443089402107262,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.032119999999999996,
+            "trades": 664,
+            "max_drawdown": -0.17956682952322434,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          },
+          "cost_10bps": {
+            "total_return": 0.43553733083761537,
+            "sharpe": 0.8926216849600265,
+            "wf_median_sharpe": 0.8148697841064609,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.032119999999999996,
+            "trades": 664,
+            "max_drawdown": -0.1806656874104806,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          },
+          "cost_20bps": {
+            "total_return": 0.40555159162128884,
+            "sharpe": 0.8456969315613984,
+            "wf_median_sharpe": 0.7854219213744877,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.032119999999999996,
+            "trades": 664,
+            "max_drawdown": -0.18176315132946175,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          }
+        }
+      },
+      "portfolio_legacy": {
+        "baseline": {
+          "cost_0bps": {
+            "total_return": 0.5573275816456884,
+            "sharpe": 0.9319580352240308,
+            "wf_median_sharpe": 0.8011310100810765,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.01844,
+            "trades": 798,
+            "max_drawdown": -0.23548539939997237
+          },
+          "cost_10bps": {
+            "total_return": 0.5385846892756541,
+            "sharpe": 0.9094656241339992,
+            "wf_median_sharpe": 0.7786304193300997,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.01844,
+            "trades": 798,
+            "max_drawdown": -0.23650453006609096
+          },
+          "cost_20bps": {
+            "total_return": 0.5200644912536401,
+            "sharpe": 0.8869540824753142,
+            "wf_median_sharpe": 0.7561488768722127,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.01844,
+            "trades": 798,
+            "max_drawdown": -0.23752258368293566
+          }
+        },
+        "experiment": {
+          "cost_0bps": {
+            "total_return": 0.5058593137664882,
+            "sharpe": 0.9961151056393599,
+            "wf_median_sharpe": 0.9302798910938095,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.030060000000000003,
+            "trades": 664,
+            "max_drawdown": -0.17930106980704186
+          },
+          "cost_10bps": {
+            "total_return": 0.47640477265334025,
+            "sharpe": 0.952469506581709,
+            "wf_median_sharpe": 0.9009490448175683,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.030060000000000003,
+            "trades": 664,
+            "max_drawdown": -0.18046242959608527
+          },
+          "cost_20bps": {
+            "total_return": 0.4475228256840973,
+            "sharpe": 0.9087714428215415,
+            "wf_median_sharpe": 0.8716060361478799,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.030060000000000003,
+            "trades": 664,
+            "max_drawdown": -0.18162223596995608
+          }
+        }
+      },
+      "net_return_diff_pp": {
+        "legacy": {
+          "cost_0bps": -5.1468267879200225,
+          "cost_10bps": -6.217991662231381,
+          "cost_20bps": -7.254166556954278
+        },
+        "corrected": {
+          "cost_0bps": -3.1052,
+          "cost_10bps": -4.1871,
+          "cost_20bps": -5.2313
+        }
+      },
+      "sensitivities_v2engine": {
+        "baseline": {
+          "legacy_net10": 0.569548957618119,
+          "corrected_net10": 0.5037942398388848
+        },
+        "experiment": {
+          "legacy_net10": 0.7006013697849285,
+          "corrected_net10": 0.6514394009406044
+        },
+        "removed_issuer": "CMG",
+        "net10_diff_pp": {
+          "legacy": 13.1052,
+          "corrected": 14.7645,
+          "saved_legacy": 13.105241216680952,
+          "legacy_unrounded": 13.105241216680952
+        },
+        "legacy_reproduces_saved": true,
+        "delay_entry_1d": {
+          "cost_0bps": {
+            "legacy_total_return": 0.4854075128691502,
+            "corrected_total_return": 0.44882548556491786,
+            "saved_legacy_total_return": 0.4854075128691502,
+            "legacy_reproduces_saved": true
+          },
+          "cost_10bps": {
+            "legacy_total_return": 0.45583080471162885,
+            "corrected_total_return": 0.41802542170692947,
+            "saved_legacy_total_return": 0.45583080471162885,
+            "legacy_reproduces_saved": true
+          },
+          "cost_20bps": {
+            "legacy_total_return": 0.42683908461650577,
+            "corrected_total_return": 0.3878718658097975,
+            "saved_legacy_total_return": 0.42683908461650577,
+            "legacy_reproduces_saved": true
+          }
+        }
+      },
+      "status": "complete"
+    },
+    "exp-filing-delta-10k-only-v1": {
+      "experiment_id": "exp-filing-delta-10k-only-v1",
+      "uses_engine": true,
+      "panel_rebuild": {
+        "delta_table_file": "exp-filing-delta-10k-only-v1-delta-table.json",
+        "selection_differs_days": 648,
+        "saved_selection_differs_days": 648,
+        "selection_differs_matches_saved": true
+      },
+      "ic_confirmation": {
+        "method": "rd.daily_ics on rebuilt panels vs 20d sector-relative forward returns (analyze_sprint_patterns.fwd_returns); no engine call",
+        "haiku_mean_ic": 0.034978799203547274,
+        "score_adj_mean_ic": 0.0433612557294668,
+        "ic_change_recomputed": 0.008382456525919527,
+        "ic_change_saved": 0.008382456525919527,
+        "matches_saved": true,
+        "primary_verdict_uses_engine": false
+      },
+      "legacy_reproduction": {
+        "all_match": true,
+        "detail": {
+          "baseline_cost_0bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "baseline_cost_10bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "baseline_cost_20bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "experiment_cost_0bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "experiment_cost_10bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          },
+          "experiment_cost_20bps": {
+            "max_abs_diff_vs_saved": 0.0,
+            "trades_match": true,
+            "reproduces": true
+          }
+        }
+      },
+      "legacy_days_over_budget": {
+        "baseline": {
+          "cost_0bps": {
+            "total_days_over_budget": 70,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 10,
+                "max_row_sum": 1.05,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 19,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 16,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          },
+          "cost_10bps": {
+            "total_days_over_budget": 70,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 10,
+                "max_row_sum": 1.05,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 19,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 16,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          },
+          "cost_20bps": {
+            "total_days_over_budget": 70,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 10,
+                "max_row_sum": 1.05,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 19,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 13,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 12,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 16,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          }
+        },
+        "experiment": {
+          "cost_0bps": {
+            "total_days_over_budget": 210,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 35,
+                "max_row_sum": 1.2,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 49,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 38,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 42,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 46,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          },
+          "cost_10bps": {
+            "total_days_over_budget": 210,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 35,
+                "max_row_sum": 1.2,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 49,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 38,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 42,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 46,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          },
+          "cost_20bps": {
+            "total_days_over_budget": 210,
+            "max_row_sum_any_cohort": 1.85,
+            "blended_max_row_sum": 1.68,
+            "per_cohort": [
+              {
+                "cohort": 0,
+                "n_days_over_budget": 35,
+                "max_row_sum": 1.2,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 1,
+                "n_days_over_budget": 49,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 2,
+                "n_days_over_budget": 38,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 3,
+                "n_days_over_budget": 42,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              },
+              {
+                "cohort": 4,
+                "n_days_over_budget": 46,
+                "max_row_sum": 1.85,
+                "open_fallback_count": null,
+                "capital_check": null
+              }
+            ]
+          }
+        }
+      },
+      "portfolio_corrected": {
+        "baseline": {
+          "cost_0bps": {
+            "total_return": 0.49720795003210405,
+            "sharpe": 0.8637392940232835,
+            "wf_median_sharpe": 0.7773934097780107,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.02028,
+            "trades": 798,
+            "max_drawdown": -0.22973608074753604,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          },
+          "cost_10bps": {
+            "total_return": 0.47740857597068653,
+            "sharpe": 0.8387922551746366,
+            "wf_median_sharpe": 0.7607041038166227,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.02028,
+            "trades": 798,
+            "max_drawdown": -0.23101318904215107,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          },
+          "cost_20bps": {
+            "total_return": 0.4578649559864343,
+            "sharpe": 0.8138098993868926,
+            "wf_median_sharpe": 0.7440101846559083,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.02028,
+            "trades": 798,
+            "max_drawdown": -0.23228854293678747,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          }
+        },
+        "experiment": {
+          "cost_0bps": {
+            "total_return": 0.25913620604791565,
+            "sharpe": 0.5008581856456025,
+            "wf_median_sharpe": 0.2448789317382756,
+            "wf_positive_folds": 2,
+            "avg_daily_turnover": 0.030440000000000002,
+            "trades": 522,
+            "max_drawdown": -0.24453848784310417,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          },
+          "cost_10bps": {
+            "total_return": 0.2341848042876904,
+            "sharpe": 0.46784646375017414,
+            "wf_median_sharpe": 0.2133426855606362,
+            "wf_positive_folds": 2,
+            "avg_daily_turnover": 0.030440000000000002,
+            "trades": 522,
+            "max_drawdown": -0.2455650760970436,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          },
+          "cost_20bps": {
+            "total_return": 0.20972161960862468,
+            "sharpe": 0.43481537674591364,
+            "wf_median_sharpe": 0.18179148874414344,
+            "wf_positive_folds": 2,
+            "avg_daily_turnover": 0.030440000000000002,
+            "trades": 522,
+            "max_drawdown": -0.24659041302062468,
+            "days_over_budget_corrected": 0,
+            "max_row_sum_any_cohort_corrected": 1.0,
+            "open_fallback_count_total": 0,
+            "capital_check_all_pass": true
+          }
+        }
+      },
+      "portfolio_legacy": {
+        "baseline": {
+          "cost_0bps": {
+            "total_return": 0.5573275816456884,
+            "sharpe": 0.9319580352240308,
+            "wf_median_sharpe": 0.8011310100810765,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.01844,
+            "trades": 798,
+            "max_drawdown": -0.23548539939997237
+          },
+          "cost_10bps": {
+            "total_return": 0.5385846892756541,
+            "sharpe": 0.9094656241339992,
+            "wf_median_sharpe": 0.7786304193300997,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.01844,
+            "trades": 798,
+            "max_drawdown": -0.23650453006609096
+          },
+          "cost_20bps": {
+            "total_return": 0.5200644912536401,
+            "sharpe": 0.8869540824753142,
+            "wf_median_sharpe": 0.7561488768722127,
+            "wf_positive_folds": 4,
+            "avg_daily_turnover": 0.01844,
+            "trades": 798,
+            "max_drawdown": -0.23752258368293566
+          }
+        },
+        "experiment": {
+          "cost_0bps": {
+            "total_return": 0.2780122578818316,
+            "sharpe": 0.521734957526514,
+            "wf_median_sharpe": 0.35011740775720074,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.027280000000000006,
+            "trades": 522,
+            "max_drawdown": -0.2500798729850916
+          },
+          "cost_10bps": {
+            "total_return": 0.25532381106585955,
+            "sharpe": 0.49258631167474026,
+            "wf_median_sharpe": 0.32223468101347175,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.027280000000000006,
+            "trades": 522,
+            "max_drawdown": -0.2512865448417445
+          },
+          "cost_20bps": {
+            "total_return": 0.23303476082157704,
+            "sharpe": 0.46342185119781615,
+            "wf_median_sharpe": 0.294326907435326,
+            "wf_positive_folds": 3,
+            "avg_daily_turnover": 0.027280000000000006,
+            "trades": 522,
+            "max_drawdown": -0.25249138893961265
+          }
+        }
+      },
+      "net_return_diff_pp": {
+        "legacy": {
+          "cost_0bps": -27.931532376385682,
+          "cost_10bps": -28.326087820979453,
+          "cost_20bps": -28.702973043206303
+        },
+        "corrected": {
+          "cost_0bps": -23.8072,
+          "cost_10bps": -24.3224,
+          "cost_20bps": -24.8143
+        }
+      },
+      "sensitivities_v2engine": {
+        "baseline": {
+          "legacy_net10": 0.7635781056007225,
+          "corrected_net10": 0.7002543451316008
+        },
+        "experiment": {
+          "legacy_net10": 0.2385350883902846,
+          "corrected_net10": 0.221538116097028
+        },
+        "removed_issuer": "NVDA",
+        "net10_diff_pp": {
+          "legacy": -52.5043,
+          "corrected": -47.8716,
+          "saved_legacy": -52.50430172104379,
+          "legacy_unrounded": -52.50430172104379
+        },
+        "legacy_reproduces_saved": true,
+        "delay_entry_1d": {
+          "cost_0bps": {
+            "legacy_total_return": 0.25437790194914967,
+            "corrected_total_return": 0.2226927670763934,
+            "saved_legacy_total_return": 0.25437790194914967,
+            "legacy_reproduces_saved": true
+          },
+          "cost_10bps": {
+            "legacy_total_return": 0.23177119528961754,
+            "corrected_total_return": 0.19810928725902954,
+            "saved_legacy_total_return": 0.23177119528961754,
+            "legacy_reproduces_saved": true
+          },
+          "cost_20bps": {
+            "legacy_total_return": 0.20956824983038835,
+            "corrected_total_return": 0.17401283557963754,
+            "saved_legacy_total_return": 0.20956824983038835,
+            "legacy_reproduces_saved": true
+          }
+        }
+      },
+      "status": "complete"
+    }
+  },
+  "unaffected": {
+    "exp-form4-insider-exit-v1": {
+      "uses_engine": false,
+      "evidence": "scripts/run_form4_exit.py calls sma.simulate (baseline) and form4_exit.simulate_form4 (variant); neither file calls run_backtest (grep: no run_backtest in sma_timing.py, form4_exit.py or run_form4_exit.py). Both simulators are own open-fill, cash-constrained position replays: entries execute at the open and _enter() sizes to available cash, so both corrected-engine behaviours (next-open entry, capital limit) are already embodied. The primary verdict (DROP) rests on the trigger IC (-0.0423, NW t -0.57), computed by form4_exit.trigger_daily_ics from 20d sector-relative forward returns \u2014 no engine call. Portfolio figures (+3.25pp @10bps) come from the same simulators. NOT rerun.",
+      "verdict": "DROP (unchanged \u2014 nothing to rerun)",
+      "verdict_changes": false
+    },
+    "exp-sma50-timing-v1": {
+      "uses_engine": false,
+      "evidence": "sma_timing.run_experiment calls sma.simulate (baseline + exit_timing variants); no run_backtest call anywhere in sma_timing.py (it imports only signal_to_weights, _lag_weights, _enforce_min_hold from backtest \u2014 the weight-trajectory helpers, used by engine_weights() to build the held trajectory that simulate() then replays with open fills and cash-constrained sizing). The entry-timing and capital-limit bugs live in run_backtest's return computation, not in those helpers, and simulate() already enters at the open and caps entries at available cash. The verdict (NEITHER: net timing effect +1.71pp but net price effect -$5.12 on the $1,000 book and the exposure-matched SPY benchmark beats both arms) is a comparison of two simulate() runs. NOT rerun.",
+      "verdict": "NEITHER (unchanged \u2014 nothing to rerun)",
+      "verdict_changes": false
+    }
+  },
+  "fundamentals_challenger": {
+    "experiment_id": "exp-ml-ranker-fundamentals-v1",
+    "status": "design doc only \u2014 NOT yet run; no results to rerun",
+    "evidence": "experiments/exp-ml-ranker-fundamentals-v1-design.md exists; no exp-ml-ranker-fundamentals-v1.json in experiments/results/. Evaluation window Feb 1\u2013Mar 31, 2027 (reserved, not run here). Design: challenger vs frozen ranker on the same window, same execution, same costs (0/10/20bps, per-leg). When it is run, the portfolio comparison must use the CORRECTED engine (run_backtest_v2), not the legacy engine, so the after-costs comparison is not distorted by the entry-timing and min-hold capital bugs.",
+    "verdict_changes": null
+  }
+}

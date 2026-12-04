@@ -1,0 +1,464 @@
+{
+  "experiment_id": "exp-technical-v3-train-v2engine",
+  "run_date": "2026-12-04",
+  "note": "TRAIN ONLY, corrected engine (v2). The frozen holdout is NOT run. Original results (exp-technical-v3-train.json) are NOT overwritten.",
+  "panel": "v2 (build_v2_signal: strong_up only, trend-quality >= 4.0, regime mask same as v2_regime)",
+  "window": {
+    "train_start": "2024-01-02",
+    "train_end": "2026-08-17",
+    "train_trading_days": 658
+  },
+  "registered_v2_train": {
+    "total_return_0bps": -0.0061,
+    "total_return_10bps": -0.1401,
+    "total_return_20bps": -0.2562,
+    "trades": 364
+  },
+  "executions": {
+    "registered_v2": {
+      "execution": "v3 train, registered execution (rebalance 5 / min-hold 5)",
+      "rebalance_every": 5,
+      "min_hold_days": 5,
+      "legacy_cost_0bps": {
+        "v2": {
+          "total_return": -0.0061,
+          "trades": 364,
+          "max_drawdown": -0.4503,
+          "sharpe": -0.007,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        },
+        "v3": {
+          "total_return": -0.0045,
+          "trades": 324,
+          "max_drawdown": -0.4456,
+          "sharpe": -0.005,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        }
+      },
+      "corrected_cost_0bps": {
+        "v2": {
+          "total_return": 0.1267,
+          "trades": 364,
+          "max_drawdown": -0.3851,
+          "sharpe": 0.144,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        },
+        "v3": {
+          "total_return": 0.1001,
+          "trades": 324,
+          "max_drawdown": -0.3926,
+          "sharpe": 0.121,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        }
+      },
+      "v3_minus_v2_pp_legacy_cost_0bps": 0.16,
+      "v3_minus_v2_pp_corrected_cost_0bps": -2.66,
+      "v2_corrected_minus_legacy_pp_cost_0bps": 13.28,
+      "v3_corrected_minus_legacy_pp_cost_0bps": 10.46,
+      "legacy_cost_10bps": {
+        "v2": {
+          "total_return": -0.1401,
+          "trades": 364,
+          "max_drawdown": -0.4979,
+          "sharpe": -0.161,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        },
+        "v3": {
+          "total_return": -0.1248,
+          "trades": 324,
+          "max_drawdown": -0.487,
+          "sharpe": -0.15,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        }
+      },
+      "corrected_cost_10bps": {
+        "v2": {
+          "total_return": -0.0262,
+          "trades": 364,
+          "max_drawdown": -0.4506,
+          "sharpe": -0.031,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        },
+        "v3": {
+          "total_return": -0.034,
+          "trades": 324,
+          "max_drawdown": -0.4462,
+          "sharpe": -0.043,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        }
+      },
+      "v3_minus_v2_pp_legacy_cost_10bps": 1.53,
+      "v3_minus_v2_pp_corrected_cost_10bps": -0.78,
+      "v2_corrected_minus_legacy_pp_cost_10bps": 11.39,
+      "v3_corrected_minus_legacy_pp_cost_10bps": 9.08,
+      "legacy_cost_20bps": {
+        "v2": {
+          "total_return": -0.2562,
+          "trades": 364,
+          "max_drawdown": -0.5521,
+          "sharpe": -0.308,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        },
+        "v3": {
+          "total_return": -0.2308,
+          "trades": 324,
+          "max_drawdown": -0.536,
+          "sharpe": -0.288,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        }
+      },
+      "corrected_cost_20bps": {
+        "v2": {
+          "total_return": -0.1586,
+          "trades": 364,
+          "max_drawdown": -0.5114,
+          "sharpe": -0.197,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        },
+        "v3": {
+          "total_return": -0.1518,
+          "trades": 324,
+          "max_drawdown": -0.5005,
+          "sharpe": -0.199,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        }
+      },
+      "v3_minus_v2_pp_legacy_cost_20bps": 2.54,
+      "v3_minus_v2_pp_corrected_cost_20bps": 0.68,
+      "v2_corrected_minus_legacy_pp_cost_20bps": 9.76,
+      "v3_corrected_minus_legacy_pp_cost_20bps": 7.9,
+      "no_position_days_corrected": {
+        "v3_flat_days": 251,
+        "v3_flat_while_v2_invested_days": 250
+      }
+    },
+    "construction_a": {
+      "execution": "v3 train, construction (a) sensitivity (rebalance 1 / min-hold 1)",
+      "rebalance_every": 1,
+      "min_hold_days": 1,
+      "legacy_cost_0bps": {
+        "v2": {
+          "total_return": 0.2204,
+          "trades": 1202,
+          "max_drawdown": -0.236,
+          "sharpe": 0.445,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        },
+        "v3": {
+          "total_return": 0.2445,
+          "trades": 1112,
+          "max_drawdown": -0.2121,
+          "sharpe": 0.617,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        }
+      },
+      "corrected_cost_0bps": {
+        "v2": {
+          "total_return": 0.1363,
+          "trades": 1202,
+          "max_drawdown": -0.1956,
+          "sharpe": 0.315,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        },
+        "v3": {
+          "total_return": 0.1112,
+          "trades": 1112,
+          "max_drawdown": -0.1855,
+          "sharpe": 0.351,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        }
+      },
+      "v3_minus_v2_pp_legacy_cost_0bps": 2.41,
+      "v3_minus_v2_pp_corrected_cost_0bps": -2.51,
+      "v2_corrected_minus_legacy_pp_cost_0bps": -8.41,
+      "v3_corrected_minus_legacy_pp_cost_0bps": -13.33,
+      "legacy_cost_10bps": {
+        "v2": {
+          "total_return": -0.2468,
+          "trades": 1202,
+          "max_drawdown": -0.3678,
+          "sharpe": -0.577,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        },
+        "v3": {
+          "total_return": -0.2037,
+          "trades": 1112,
+          "max_drawdown": -0.3798,
+          "sharpe": -0.589,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        }
+      },
+      "corrected_cost_10bps": {
+        "v2": {
+          "total_return": -0.2987,
+          "trades": 1202,
+          "max_drawdown": -0.4079,
+          "sharpe": -0.799,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        },
+        "v3": {
+          "total_return": -0.289,
+          "trades": 1112,
+          "max_drawdown": -0.393,
+          "sharpe": -1.043,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        }
+      },
+      "v3_minus_v2_pp_legacy_cost_10bps": 4.31,
+      "v3_minus_v2_pp_corrected_cost_10bps": 0.97,
+      "v2_corrected_minus_legacy_pp_cost_10bps": -5.19,
+      "v3_corrected_minus_legacy_pp_cost_10bps": -8.53,
+      "legacy_cost_20bps": {
+        "v2": {
+          "total_return": -0.5354,
+          "trades": 1202,
+          "max_drawdown": -0.5867,
+          "sharpe": -1.421,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        },
+        "v3": {
+          "total_return": -0.4907,
+          "trades": 1112,
+          "max_drawdown": -0.547,
+          "sharpe": -1.599,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": null,
+          "open_fallback_count": null
+        }
+      },
+      "corrected_cost_20bps": {
+        "v2": {
+          "total_return": -0.5674,
+          "trades": 1202,
+          "max_drawdown": -0.6095,
+          "sharpe": -1.718,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        },
+        "v3": {
+          "total_return": -0.5453,
+          "trades": 1112,
+          "max_drawdown": -0.5868,
+          "sharpe": -2.204,
+          "days_over_budget": {
+            "n_days_over_budget": 0,
+            "max_row_sum": 1.0,
+            "over_budget_dates": []
+          },
+          "capital_check": {
+            "max_row_sum": 1.0,
+            "gross_leverage": 1.0,
+            "n_days_over_budget": 0,
+            "over_budget_dates": []
+          },
+          "open_fallback_count": 0
+        }
+      },
+      "v3_minus_v2_pp_legacy_cost_20bps": 4.47,
+      "v3_minus_v2_pp_corrected_cost_20bps": 2.21,
+      "v2_corrected_minus_legacy_pp_cost_20bps": -3.2,
+      "v3_corrected_minus_legacy_pp_cost_20bps": -5.46,
+      "no_position_days_corrected": {
+        "v3_flat_days": 248,
+        "v3_flat_while_v2_invested_days": 247
+      }
+    }
+  },
+  "legacy_reproduction": {
+    "v2_0bps": true,
+    "v2_10bps": true,
+    "v2_20bps": true,
+    "v2_trades": true,
+    "all": true
+  }
+}
