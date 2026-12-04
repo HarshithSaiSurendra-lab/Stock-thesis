@@ -758,6 +758,37 @@ def build_report(log_dir: Path, cfg: TradingConfig, horizon: int = HORIZON_SESSI
     return report
 
 
+def _decision_reason(row: dict) -> str:
+    """Why ATS sat out on this decision, as one plain sentence.
+
+    A regime-blocked decision's reason is the regime reason. A
+    decision whose regime was fine (e.g. a dry_run) sat out because
+    the screen rejected every candidate — its reason is the skip
+    summary. This is the reason shown alongside a matured
+    abstention benchmark, so the original decision and the market's
+    later outcome read as one piece of evidence.
+    """
+    if row.get("regime_ok") is False and row.get("regime_reason"):
+        reason = str(row["regime_reason"])
+    else:
+        parts = []
+        if row.get("regime_reason"):
+            parts.append(f"regime {row['regime_reason']}")
+        skipped = int(row.get("skipped_count") or 0)
+        if skipped:
+            top = sorted((row.get("skip_reasons") or {}).items(),
+                         key=lambda kv: -kv[1])[:3]
+            detail = (" — top: " + "; ".join(
+                f"{reason} x{n}" for reason, n in top) + "."
+                      ) if top else "."
+            parts.append(f"all {skipped} candidates skipped{detail}")
+        if not parts:
+            return "no reason recorded."
+        reason = "; ".join(parts)
+    # One sentence: end with a period exactly once.
+    return reason if reason.endswith(".") else reason + "."
+
+
 def _bench_line(row: dict, benchmark: str) -> str:
     """The benchmark's 20d forward for a row (mature or pending)."""
     bench = row.get("benchmark")
@@ -881,6 +912,15 @@ def _markdown(report: dict) -> str:
         lines.extend(_anchor_lines(row))
         lines.append(f"- Selected: none (skipped {row['skipped_count']}).")
         bench = _bench_line(row, report["benchmark"])
+        # Matured abstention: show the original dated decision and
+        # its reason directly alongside the subsequent SPY return,
+        # so the decision and the market's later outcome read as one
+        # piece of evidence (user, Dec 4, 2026). Pending rows keep
+        # the current rendering — there is no return to pair yet.
+        if bench and row.get("benchmark", {}).get("status") == "mature":
+            lines.append(
+                f"- Decision {row['date']} ({row['status']}): "
+                f"{_decision_reason(row)}")
         if bench:
             lines.append(f"- {bench}")
         if row["skipped_count"] and row["skip_reasons"]:

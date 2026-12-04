@@ -3907,3 +3907,28 @@ Proceeds as scheduled: cron `equibles-december-rerun-dec2026`, runonce **Thu Dec
 - **Fresh-validation scores:** `experiments/results/exp-fresh-validation-v1-scores-haiku.json` (+80 lines — the CRM and MDT Haiku scores; filings now 11/40).
 - **Research/learning notes (previously uncommitted working-tree files, now preserved):** `experiments/candidate-features-fundamentals-v1.md`, `experiments/hypothesis-oracle-ai-infrastructure-v1.md`, `experiments/hypothesis-situational-awareness-rotation-v1.md`, `experiments/learning-harness-engineering-v1.md` — all small markdown (4–12K), all part of the research record.
 - **NOT committed:** `data/edgar_excerpts_v2/manifest.json` (standing rule — excluded from every commit; daily runs regenerate it). Nothing on `research-historical` was pending (only the untracked `.venv` symlink, which is never committed); that branch is already fully pushed (local `422325d` / remote `6c6b05d`).
+
+## B12 accepted as COMPLETE with the registered DROP verdict (user, Dec 4, 2026 13:52 EST)
+
+**December is the completed 21-call sample:** the 16 calls tested in November PLUS the 5 calls excluded in November whose T+20 windows completed ~Dec 2 (ABBV 2026-10-30, AMD 2026-11-03, AMGN 2026-11-03, AMT 2026-10-27, AMZN 2026-10-29 — all five verified present in the December per-call list; December n_included 21, n_excluded 0). November (n=16, IC +0.213, p=0.428) and December (n=21, IC +0.144, p=0.532) agree: no evidence.
+
+**Why the positive median split (+6.03pp raw / +6.38pp excess) does NOT justify using the score** — verified Dec 4 from the per-call rows (recomputed, matches the JSON exactly): the May 5, 2026 AMD call (score 0.45, above the 0.20 median) returned **+52.71% raw / +48.50% excess** over its 20-day window — the largest 20d return in the whole sample by far (next largest: AMGN +17.3%). It contributes **+5.27pp** of the above-median group's +6.61% raw average. **Without that one call**, the above-median mean falls to +1.49% raw / +0.89% excess and the spread collapses to **+0.91pp raw / +1.62pp excess** (from +6.03pp / +6.38pp). The split is a one-call story. Combined with the small correlations (max |IC| = 0.14, every IC within one SE of zero, SE ≈ 0.24, all p > 0.38), there is no basis to use the score.
+
+**The earnings-call score stays OUT of ATS's ranking** (verified: it appears nowhere in the ranking path — the only Equibles references in code are the pilot's own scripts; the ranker uses Haiku filing scores + technical features). The leg is dropped; no trading on the scores; no wider follow-up.
+
+**Logging:** Sheet row 280 (verified by read-back); registry entry `equibles-pilot-b12-accepted-complete-drop-dec04` (registry 80 lines).
+
+## Daily decision report v6: matured abstentions show the decision + reason alongside the SPY return (user, Dec 4, 2026 13:52 EST)
+
+**Change:** when an abstention benchmark matures, the markdown now shows the original dated decision and its reason directly alongside the subsequent SPY return, so the decision and the market's later outcome read as one piece of evidence. New helper `_decision_reason(row)`: a regime-blocked decision's reason is the regime reason; a decision whose regime was fine (dry_run) sat out because the screen rejected every candidate, so its reason is the skip summary ("regime ok; all N candidates skipped — top: ..."). For rows whose benchmark is MATURE, a `- Decision {date} ({status}): {reason}.` line is inserted immediately before the benchmark line. Pending rows keep the current rendering (no return to pair yet). No JSON schema change — the Decision line presents fields the row already carries.
+
+**Tests:** `scripts/test_report_daily_decisions.py` (24 passed, incl. 3 new: matured regime_blocked Decision line adjacent to the SPY return; matured dry_run reason is the skip summary; pending abstention has no Decision line). **Verified live on the real logs** (temp out-dir, no artifact left): exit 0, same 8 decisions and totals; pending rows unchanged. No real abstention is mature yet — the first (Nov 16) has exit session Dec 15, so it matures once bars through Dec 15 exist, expected in the Dec 15 16:30 report (or Dec 16 if that bar is not available in time). That report will be the first to show the Decision line live.
+
+**Logging:** Sheet row 281 (verified by read-back); registry entry `daily-decision-report-v6-matured-abstention-decision-reason` (registry 81 lines).
+
+## Standing items (unchanged, user-confirmed Dec 4, 2026 13:52 EST)
+
+- The scheduled daily previews and fresh-filing collection continue under the existing January rules (crons `ats-daily-run` 16:15 ET, `ats-daily-decision-report` 16:30 ET, `ats-heartbeat-monitor` 17:30 ET). Nothing about the schedule, the ranker, the gates, or the January criteria changes.
+- The earnings-call score is out of the ranking and stays out (see the B12 acceptance above).
+
+**Full suite after this work: 499 passed, 0 failed** (was 496; +3 new report tests).

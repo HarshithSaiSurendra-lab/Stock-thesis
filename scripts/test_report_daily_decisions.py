@@ -778,3 +778,86 @@ def test_log_without_parseable_timestamp_falls_back_to_utc_date(tmp_path):
     assert len(report["decisions"]) == 1
     assert report["decisions"][0]["date"] == "2026-12-02"
     assert _ny_decision_date({"date": "2026-12-02"}, None) == date(2026, 12, 2)
+
+
+def test_matured_abstention_shows_decision_and_reason_with_spy_return(tmp_path):
+    """When an abstention benchmark matures, the markdown shows the
+    original dated decision and its reason directly alongside the
+    subsequent SPY return — one piece of evidence (user, Dec 4,
+    2026). A regime-blocked row's reason is the regime reason."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-09_regime_blocked_20261109T211500Z.json",
+               _regime_blocked_log("2026-11-09",
+                                   "benchmark below 50-day average"))
+    sessions = _trading_sessions(date(2026, 11, 10), date(2026, 12, 8))
+    aaa, spy = _fixture_bars(sessions, 100.0, 100.0, 500.0, 510.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    abst = report["abstentions"][0]
+    assert abst["benchmark"]["status"] == "mature"
+    assert abst["benchmark"]["forward_return"] == pytest.approx(0.02)
+    md = _markdown(report)
+    # The Decision line carries the original date, status, and reason.
+    assert ("- Decision 2026-11-09 (regime_blocked): "
+            "benchmark below 50-day average." in md)
+    # It sits directly above the SPY return line.
+    decision_idx = md.index("- Decision 2026-11-09")
+    bench_idx = md.index("Benchmark SPY 20d forward: +2.00%")
+    assert decision_idx < bench_idx
+    assert md[decision_idx:bench_idx].count("\n") == 1
+
+
+def test_matured_dry_run_abstention_reason_is_the_skip_summary(tmp_path):
+    """A matured abstention whose regime was fine (dry_run) sat out
+    because the screen rejected every candidate — its Decision line
+    says so, with the top skip reasons, not just 'regime: ok'."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    skipped = [{"symbol": "AAA", "stage": "signal",
+                "reason": "momentum below minimum"},
+               {"symbol": "BBB", "stage": "signal",
+                "reason": "momentum below minimum"}]
+    _write_log(log_dir, "2026-11-06_dry_run_20261106T211500Z.json",
+               _dry_run_log("2026-11-06", [], skipped,
+                            {"signal: momentum below minimum": 2}))
+    sessions = _trading_sessions(date(2026, 11, 9), date(2026, 12, 7))
+    aaa, spy = _fixture_bars(sessions, 100.0, 100.0, 500.0, 510.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    abst = report["abstentions"][0]
+    assert abst["benchmark"]["status"] == "mature"
+    md = _markdown(report)
+    assert ("- Decision 2026-11-06 (dry_run): regime ok; "
+            "all 2 candidates skipped — top: "
+            "signal: momentum below minimum x2." in md)
+    assert "Benchmark SPY 20d forward: +2.00%" in md
+
+
+def test_pending_abstention_has_no_decision_line(tmp_path):
+    """A pending abstention keeps the current rendering — there is
+    no SPY return to pair yet, so no Decision line is added."""
+    log_dir = tmp_path / "logs"
+    log_dir.mkdir()
+    _write_log(log_dir, "2026-11-09_regime_blocked_20261109T211500Z.json",
+               _regime_blocked_log("2026-11-09",
+                                   "benchmark below 50-day average"))
+    # Bars end before the exit session, so the window is pending.
+    sessions = _trading_sessions(date(2026, 11, 10), date(2026, 12, 1))
+    aaa, spy = _fixture_bars(sessions, 100.0, 100.0, 500.0, 500.0)
+
+    def fetch(symbol, lookback_days, cfg):
+        return {"AAA": aaa, "SPY": spy}[symbol]
+
+    report = build_report(log_dir, _cfg(), fetch_bars=fetch,
+                          now=_now_before_preview())
+    assert report["abstentions"][0]["benchmark"]["status"] == "pending"
+    assert "- Decision 2026-11-09" not in _markdown(report)
