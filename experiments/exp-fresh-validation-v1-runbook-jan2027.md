@@ -239,7 +239,21 @@ SG1–SG3 only):
   3 per design confirmed on the fresh window (one per cost level,
   the round-2 convention).
 - Diagnostics (reported, not gated): Sharpe, max drawdown, Deflated
-  Sharpe, alpha/beta vs SPY, hit rate, trades, turnover.
+  Sharpe, alpha/beta vs SPY, hit rate, trades, turnover, and the
+  selection attribution (Brinson decomposition, including the
+  genuine-pick selection net of costs). The selection attribution is
+  a DESCRIPTIVE output, not a formal gate criterion — it does NOT
+  promote or veto a candidate. A candidate passes or fails on
+  SG1–SG3 (SG4 for H3) regardless of its selection attribution.
+  Calculate the selection decomposition on v3's actual holding
+  intervals (forward alignment, including next-open entries and
+  exits) — verified by the synthetic check in
+  `experiments/january-v3-selection-check-v1/` (research branch) —
+  or, if a close-to-close approximation is used instead, explicitly
+  label it as such. When the registered read is due and minimums are
+  met, report the number of distinct H7 rebalance decisions
+  alongside the filing count and the uncertainty. It is fine if the
+  fresh result is still inconclusive.
 
 Write the results to
 `experiments/results/exp-fresh-validation-v1.json` (one file, all
