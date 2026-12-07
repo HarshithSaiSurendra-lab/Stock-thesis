@@ -1,0 +1,385 @@
+{
+  "check": "research-to-preview-comparison-v1",
+  "synthetic": true,
+  "trace_day": "2030-01-03",
+  "path_a": {
+    "input_timestamp": {
+      "decision_time": "2030-01-03 16:15 ET",
+      "bars_through": "2030-01-03 close (latest completed session)",
+      "note": "Real-time decision at 16:15 ET; features use bars through the trace day's close."
+    },
+    "regime_gate": {
+      "ok": true,
+      "reason": "ok",
+      "checks": {
+        "above_sma_50": true,
+        "above_sma_200": true,
+        "sma_20_above_sma_50": true,
+        "positive_momentum": true,
+        "drawdown_ok": true,
+        "volatility_ok": true
+      }
+    },
+    "universe_screen": {
+      "configured": 8,
+      "screened": [
+        "F",
+        "A",
+        "G",
+        "E",
+        "D",
+        "C",
+        "H",
+        "B"
+      ],
+      "order": [
+        "F",
+        "A",
+        "G",
+        "E",
+        "D",
+        "C",
+        "H",
+        "B"
+      ]
+    },
+    "per_symbol": {
+      "F": {
+        "direction": "strong_up",
+        "composite_score": 5.5,
+        "trend_quality": 5.0,
+        "decision_score": 14.0177,
+        "decision_components": {
+          "signal": 5.5,
+          "trend": 4.0,
+          "momentum": 0.8,
+          "relative_strength": 0.75,
+          "sector_relative_strength": 0.6,
+          "volatility": 0.75,
+          "spread": 0.8,
+          "liquidity": 0.8177
+        },
+        "relative_strength_63": 0.05,
+        "sector_relative_strength_63": 0.06,
+        "skip": null
+      },
+      "A": {
+        "direction": "strong_up",
+        "composite_score": 5.5,
+        "trend_quality": 5.0,
+        "decision_score": 14.3882,
+        "decision_components": {
+          "signal": 5.5,
+          "trend": 4.0,
+          "momentum": 1.0,
+          "relative_strength": 0.825,
+          "sector_relative_strength": 0.6667,
+          "volatility": 0.7955,
+          "spread": 0.8,
+          "liquidity": 0.801
+        },
+        "relative_strength_63": 0.06,
+        "sector_relative_strength_63": 0.07,
+        "skip": null
+      },
+      "G": {
+        "direction": "strong_up",
+        "composite_score": 5.5,
+        "trend_quality": 5.0,
+        "decision_score": 13.6759,
+        "decision_components": {
+          "signal": 5.5,
+          "trend": 4.0,
+          "momentum": 0.7333,
+          "relative_strength": 0.675,
+          "sector_relative_strength": 0.5333,
+          "volatility": 0.7045,
+          "spread": 0.8,
+          "liquidity": 0.7297
+        },
+        "relative_strength_63": 0.04,
+        "sector_relative_strength_63": 0.05,
+        "skip": null
+      },
+      "E": {
+        "direction": "strong_up",
+        "composite_score": 5.5,
+        "trend_quality": 5.0,
+        "decision_score": 13.8461,
+        "decision_components": {
+          "signal": 5.5,
+          "trend": 4.0,
+          "momentum": 0.8,
+          "relative_strength": 0.75,
+          "sector_relative_strength": 0.6,
+          "volatility": 0.75,
+          "spread": 0.8,
+          "liquidity": 0.6461
+        },
+        "relative_strength_63": 0.05,
+        "sector_relative_strength_63": 0.06,
+        "skip": null
+      },
+      "D": {
+        "direction": "strong_up",
+        "composite_score": 5.5,
+        "trend_quality": 5.0,
+        "decision_score": 12.6932,
+        "decision_components": {
+          "signal": 5.5,
+          "trend": 4.0,
+          "momentum": 0.4,
+          "relative_strength": 0.45,
+          "sector_relative_strength": 0.3333,
+          "volatility": 0.5682,
+          "spread": 0.8,
+          "liquidity": 0.6417
+        },
+        "relative_strength_63": 0.01,
+        "sector_relative_strength_63": 0.02,
+        "skip": null
+      },
+      "C": {
+        "direction": "strong_up",
+        "composite_score": 5.5,
+        "trend_quality": 5.0,
+        "decision_score": 12.6932,
+        "decision_components": {
+          "signal": 5.5,
+          "trend": 4.0,
+          "momentum": 0.4,
+          "relative_strength": 0.45,
+          "sector_relative_strength": 0.3333,
+          "volatility": 0.5682,
+          "spread": 0.8,
+          "liquidity": 0.6417
+        },
+        "relative_strength_63": 0.01,
+        "sector_relative_strength_63": 0.02,
+        "skip": null
+      },
+      "H": {
+        "direction": "no_trade",
+        "composite_score": 1.0,
+        "trend_quality": 1.0,
+        "decision_score": null,
+        "decision_components": null,
+        "relative_strength_63": -0.14,
+        "sector_relative_strength_63": -0.13,
+        "skip": [
+          "signal",
+          "momentum below minimum"
+        ]
+      },
+      "B": {
+        "direction": "mild_up",
+        "composite_score": 4.5,
+        "trend_quality": 4.5,
+        "decision_score": 11.4282,
+        "decision_components": {
+          "signal": 4.5,
+          "trend": 3.6,
+          "momentum": 0.3333,
+          "relative_strength": 0.525,
+          "sector_relative_strength": 0.4,
+          "volatility": 0.6818,
+          "spread": 0.8,
+          "liquidity": 0.588
+        },
+        "relative_strength_63": 0.02,
+        "sector_relative_strength_63": 0.03,
+        "skip": null
+      }
+    },
+    "ranking": [
+      {
+        "symbol": "A",
+        "decision_score": 14.3882,
+        "composite_score": 5.5,
+        "trend_quality": 5.0
+      },
+      {
+        "symbol": "F",
+        "decision_score": 14.0177,
+        "composite_score": 5.5,
+        "trend_quality": 5.0
+      },
+      {
+        "symbol": "E",
+        "decision_score": 13.8461,
+        "composite_score": 5.5,
+        "trend_quality": 5.0
+      },
+      {
+        "symbol": "G",
+        "decision_score": 13.6759,
+        "composite_score": 5.5,
+        "trend_quality": 5.0
+      },
+      {
+        "symbol": "D",
+        "decision_score": 12.6932,
+        "composite_score": 5.5,
+        "trend_quality": 5.0
+      },
+      {
+        "symbol": "C",
+        "decision_score": 12.6932,
+        "composite_score": 5.5,
+        "trend_quality": 5.0
+      },
+      {
+        "symbol": "B",
+        "decision_score": 11.4282,
+        "composite_score": 4.5,
+        "trend_quality": 4.5
+      }
+    ],
+    "selected_top5": [
+      "A",
+      "F",
+      "E",
+      "G",
+      "D"
+    ],
+    "sizing": [
+      {
+        "symbol": "E",
+        "stage": "sizing",
+        "reason": "already open"
+      }
+    ],
+    "new_orders": [
+      "A",
+      "F",
+      "G",
+      "D"
+    ],
+    "held_unchanged": [
+      "E"
+    ]
+  },
+  "path_b": {
+    "input_timestamp": {
+      "signal_date": "2030-01-03",
+      "bars_through": "2030-01-03 close",
+      "entry": "2030-01-06 open (next open after the trace day; 2030-01-04/05 are the weekend)",
+      "note": "Date-indexed replay; the signal at the trace day's close enters at the next open. No 16:15 ET decision."
+    },
+    "regime_gate": {
+      "ok": true,
+      "reason": "no regime gate in H7",
+      "note": "H7's c1c panel has no regime mask; the regime gate exists only in the v4 base panel."
+    },
+    "eligibility": {
+      "rule": "every symbol with a (non-NaN) c1c score is eligible",
+      "eligible": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H"
+      ],
+      "note": "No momentum floor, no relative-strength floor, no quote, downside, or memory check."
+    },
+    "c1c_scores": {
+      "A": -3.9613,
+      "B": 0.1329,
+      "C": 0.3993,
+      "D": 0.3993,
+      "E": -2.4033,
+      "F": -3.3893,
+      "G": -2.3952,
+      "H": 11.2175
+    },
+    "c1c_ranking": [
+      "H",
+      "C",
+      "D",
+      "B",
+      "G",
+      "E",
+      "F",
+      "A"
+    ],
+    "selected": [
+      "B",
+      "C",
+      "D",
+      "H"
+    ],
+    "weights": {
+      "B": 0.25,
+      "C": 0.25,
+      "D": 0.25,
+      "H": 0.25
+    },
+    "selection_rule": "top-5 by c1c; if any of the top-5 is positive, drop the non-positive ones (positive-only guard, default off but the guard applies when a positive exists)",
+    "existing_holding": {
+      "held": [
+        "E"
+      ],
+      "treatment": "kept via min-hold locking (10 days from Day 0 entry); locked holdings are reserved first, new positions are funded only from remaining capital",
+      "e_in_top5": false
+    }
+  },
+  "stage_table": [
+    {
+      "stage": "input timestamp",
+      "path_a": "16:15 ET decision; bars through 2030-01-03 close",
+      "path_b": "signal at 2030-01-03 close; enters 2030-01-06 open",
+      "agree": "partial",
+      "classification": "not comparable",
+      "note": "Same synthetic bars through the trace day's close, but a wall-clock 16:15 ET decision and a date-indexed replay do not share a timestamp semantics."
+    },
+    {
+      "stage": "regime gate",
+      "path_a": "passes (ok)",
+      "path_b": "no regime gate in H7 (always evaluated)",
+      "agree": "no",
+      "classification": "intentional",
+      "note": "The regime gate is a live-loop risk control. H7 has none; the mask lives only in the v4 base panel."
+    },
+    {
+      "stage": "eligibility",
+      "path_a": "7 candidates; rejects H (momentum below minimum)",
+      "path_b": "all 8 symbols eligible; H ranked 1st (c1c 11.2175)",
+      "agree": "no",
+      "classification": "intentional",
+      "note": "FIRST DIVERGENCE. Path A excludes H (negative momentum / negative relative strength); Path B ranks H first (most oversold). Opposite criteria by design: trend-following vs mean-reversion."
+    },
+    {
+      "stage": "ranking",
+      "path_a": "by decision_score desc: A, F, E, G, D, C, B",
+      "path_b": "by c1c desc: H, C, D, B, G, E, F, A",
+      "agree": "no",
+      "classification": "intentional",
+      "note": "The rankings are near-reversed: Path A's top pick (A) is Path B's last; Path B's top pick (H) is rejected by Path A. Trend vs reversion, by design."
+    },
+    {
+      "stage": "tie near the cutoff",
+      "path_a": "D 5th, C 6th (exact tie in decision_score 13.385; stable sort keeps candidate order: D listed before C)",
+      "path_b": "C and D tied in c1c (0.3993); nlargest breaks the tie alphabetically (C before D)",
+      "agree": "no",
+      "classification": "intentional",
+      "note": "Same tied pair, opposite tie-breaks: Path A uses candidate (dollar-volume / seed) order; Path B uses alphabetical order via nlargest."
+    },
+    {
+      "stage": "final selections",
+      "path_a": "top-5 ['A', 'F', 'E', 'G', 'D']; E skipped at sizing ('already open'); new orders ['A', 'F', 'G', 'D']",
+      "path_b": "selected ['B', 'C', 'D', 'H'] (weights {'B': 0.25, 'C': 0.25, 'D': 0.25, 'H': 0.25}); E kept via min-hold locking",
+      "agree": "no",
+      "classification": "intentional",
+      "note": "Path A places no new order for an already-held name (it occupies a top-5 slot); Path B keeps the holding via min-hold and funds new names from remaining capital."
+    }
+  ],
+  "first_divergence": {
+    "stage": "eligibility",
+    "classification": "intentional",
+    "summary": "Path A rejects H (momentum below minimum / negative relative strength); Path B ranks H 1st by c1c (most oversold). The engines select on opposite criteria."
+  },
+  "assertions_passed": true
+}
