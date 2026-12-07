@@ -250,7 +250,16 @@ SG1–SG3 only):
   exits) — verified by the synthetic check in
   `experiments/january-v3-selection-check-v1/` (research branch) —
   or, if a close-to-close approximation is used instead, explicitly
-  label it as such. When the registered read is due and minimums are
+  label it as such. **Label the existing figure "portfolio return
+  versus close-to-close sector benchmark"** — the portfolio uses
+  actual entry and exit intervals, but the sector benchmark still
+  uses close-to-close returns, so do NOT describe it as isolated
+  stock-picking skill. If a separate stock-selection figure is
+  reported, compare picks and sector peers over the same entry,
+  holding, and exit intervals, with an explicit halt convention and
+  costs shown separately (verified by the synthetic test in
+  `experiments/january-v3-selection-same-interval-test-v1/`
+  (research branch)). When the registered read is due and minimums are
   met, report the number of distinct H7 rebalance decisions
   alongside the filing count and the uncertainty. It is fine if the
   fresh result is still inconclusive.
