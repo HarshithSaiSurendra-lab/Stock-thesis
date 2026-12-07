@@ -1,0 +1,171 @@
+{
+  "check": "january-v3-selection-same-interval-test-v1",
+  "synthetic": true,
+  "universe": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "sectors": {
+    "TECH": [
+      "A",
+      "B",
+      "C"
+    ],
+    "BANK": [
+      "D",
+      "E",
+      "F"
+    ]
+  },
+  "n_sessions": 20,
+  "dates": [
+    "2030-01-02",
+    "2030-01-03",
+    "2030-01-04",
+    "2030-01-07",
+    "2030-01-08",
+    "2030-01-09",
+    "2030-01-10",
+    "2030-01-11",
+    "2030-01-14",
+    "2030-01-15",
+    "2030-01-16",
+    "2030-01-17",
+    "2030-01-18",
+    "2030-01-21",
+    "2030-01-22",
+    "2030-01-23",
+    "2030-01-24",
+    "2030-01-25",
+    "2030-01-28",
+    "2030-01-29"
+  ],
+  "engine": {
+    "execution_version": "v3",
+    "exit_valuation": "next_open",
+    "cost_bps": 10.0,
+    "max_positions": 2,
+    "rebalance_every": 1,
+    "min_hold_days": 1
+  },
+  "halt": {
+    "symbol": "D",
+    "date": "2030-01-15",
+    "halted_symbol_days": 1,
+    "convention": "A halted day's printed close is untradeable and excluded from the portfolio return, the peer returns, and all benchmarks. A position entered or exited at a reopen uses the reopen open (from the last tradeable close), not the halted print. The halted symbol is excluded from benchmark averages on the halted day and on the reopen day (its close-to-close return then spans the print and is an artifact)."
+  },
+  "common_gap": {
+    "day": 1,
+    "date": "2030-01-03",
+    "overnight_gap": 0.03,
+    "missed_gap_log": -0.029559
+  },
+  "capital_check": {
+    "max_row_sum": 1.0,
+    "gross_leverage": 1.0,
+    "n_days_over_budget": 0,
+    "over_budget_dates": []
+  },
+  "open_fallback_count": 0,
+  "gross_log_return": 0.179106,
+  "net_log_return": 0.174151,
+  "decomposition": {
+    "market": 0.208665,
+    "allocation": 0.0,
+    "selection_same_interval_gross": 0.0,
+    "timing": -0.029559,
+    "costs": -0.004955,
+    "total": 0.174151,
+    "gap_vs_engine_net_log": 0.0
+  },
+  "selection_figure": {
+    "gross": 0.0,
+    "costs": -0.004955,
+    "net": -0.004955
+  },
+  "existing_figure": {
+    "label": "portfolio return versus close-to-close sector benchmark",
+    "gross_log": -0.029559,
+    "equals_timing_plus_selection": true,
+    "is_isolated_stock_picking_skill": false
+  },
+  "intervals": [
+    {
+      "entry_day": 1,
+      "exit_day": 5,
+      "exit_is_open": true,
+      "symbols": {
+        "A": {
+          "weight": 0.5,
+          "pick_log_return": 0.049752,
+          "peer_log_return": 0.049752,
+          "contribution": 0.0
+        },
+        "B": {
+          "weight": 0.5,
+          "pick_log_return": 0.049752,
+          "peer_log_return": 0.049752,
+          "contribution": 0.0
+        }
+      },
+      "selection": 0.0
+    },
+    {
+      "entry_day": 5,
+      "exit_day": 10,
+      "exit_is_open": true,
+      "symbols": {
+        "C": {
+          "weight": 0.5,
+          "pick_log_return": 0.039801,
+          "peer_log_return": 0.039801,
+          "contribution": 0.0
+        },
+        "D": {
+          "weight": 0.5,
+          "pick_log_return": 0.039801,
+          "peer_log_return": 0.039801,
+          "contribution": 0.0
+        }
+      },
+      "selection": 0.0
+    },
+    {
+      "entry_day": 10,
+      "exit_day": 19,
+      "exit_is_open": false,
+      "symbols": {
+        "E": {
+          "weight": 0.5,
+          "pick_log_return": 0.089553,
+          "peer_log_return": 0.089553,
+          "contribution": 0.0
+        },
+        "F": {
+          "weight": 0.5,
+          "pick_log_return": 0.089553,
+          "peer_log_return": 0.089553,
+          "contribution": 0.0
+        }
+      },
+      "selection": 0.0
+    }
+  ],
+  "hand_calculated": {
+    "market": 0.2087,
+    "allocation": 0.0,
+    "selection_same_interval_gross": 0.0,
+    "timing": -0.0296,
+    "missed_gap": -0.0296,
+    "costs": -0.005,
+    "net_log_return": 0.1742,
+    "gross_log_return": 0.1791,
+    "existing_figure_gross": -0.0296,
+    "selection_net": -0.005
+  },
+  "assertions_passed": true
+}
