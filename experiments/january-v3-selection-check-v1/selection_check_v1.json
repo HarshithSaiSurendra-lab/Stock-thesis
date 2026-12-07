@@ -1,0 +1,424 @@
+{
+  "check": "january-v3-selection-check-v1",
+  "synthetic": true,
+  "universe": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "sectors": {
+    "TECH": [
+      "A",
+      "B",
+      "C"
+    ],
+    "BANK": [
+      "D",
+      "E",
+      "F"
+    ]
+  },
+  "n_sessions": 20,
+  "dates": [
+    "2030-01-02",
+    "2030-01-03",
+    "2030-01-04",
+    "2030-01-07",
+    "2030-01-08",
+    "2030-01-09",
+    "2030-01-10",
+    "2030-01-11",
+    "2030-01-14",
+    "2030-01-15",
+    "2030-01-16",
+    "2030-01-17",
+    "2030-01-18",
+    "2030-01-21",
+    "2030-01-22",
+    "2030-01-23",
+    "2030-01-24",
+    "2030-01-25",
+    "2030-01-28",
+    "2030-01-29"
+  ],
+  "engine": {
+    "execution_version": "v3",
+    "exit_valuation": "next_open",
+    "cost_bps": 10.0,
+    "max_positions": 2,
+    "rebalance_every": 1,
+    "min_hold_days": 1
+  },
+  "halt": {
+    "symbol": "D",
+    "date": "2030-01-15",
+    "halted_symbol_days": 1
+  },
+  "capital_check": {
+    "max_row_sum": 1.0,
+    "gross_leverage": 1.0,
+    "n_days_over_budget": 0,
+    "over_budget_dates": []
+  },
+  "open_fallback_count": 0,
+  "gross_log_return": 0.24316,
+  "net_log_return": 0.236306,
+  "forward": {
+    "market": 0.208735,
+    "allocation": 0.029582,
+    "selection": 0.004843,
+    "costs": -0.006854,
+    "total": 0.236306,
+    "gap_vs_engine_net_log": 0.0
+  },
+  "close_to_close": {
+    "market": 0.208735,
+    "allocation": 0.029582,
+    "selection": 0.034302,
+    "exec": -0.02946,
+    "costs": -0.006854,
+    "total": 0.236306,
+    "gap_vs_engine_net_log": 0.0
+  },
+  "boundary_day_effect": {
+    "selection_forward_minus_close_to_close_log": -0.02946,
+    "selection_forward_minus_close_to_close_simple_pp": -2.9,
+    "equals_exec_log": true
+  },
+  "hand_calculated": {
+    "market": 0.2087,
+    "allocation": 0.0296,
+    "selection_forward": 0.0048,
+    "selection_close_to_close": 0.0343,
+    "exec": -0.0295,
+    "costs": -0.0069,
+    "net_log_return": 0.2363,
+    "gross_log_return": 0.2432,
+    "boundary_day_effect_log": -0.0295,
+    "boundary_day_effect_simple_pp": -2.9
+  },
+  "assertions_passed": true,
+  "per_day": [
+    {
+      "day": 0,
+      "date": "2030-01-02",
+      "market": 0.0,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.0,
+      "net": 0.0,
+      "weights": {}
+    },
+    {
+      "day": 1,
+      "date": "2030-01-03",
+      "market": 0.026447,
+      "allocation": 0.006601,
+      "selection_forward": -0.013245,
+      "selection_close_to_close": 0.006557,
+      "exec": -0.019803,
+      "costs": -0.000981,
+      "gross": 0.02,
+      "net": 0.019,
+      "weights": {
+        "A": 0.5,
+        "B": 0.5
+      }
+    },
+    {
+      "day": 2,
+      "date": "2030-01-04",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "A": 0.5,
+        "B": 0.5
+      }
+    },
+    {
+      "day": 3,
+      "date": "2030-01-07",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": -0.0,
+      "selection_close_to_close": 0.0,
+      "exec": -0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "A": 0.5,
+        "B": 0.5
+      }
+    },
+    {
+      "day": 4,
+      "date": "2030-01-08",
+      "market": -0.0001,
+      "allocation": -0.0,
+      "selection_forward": 0.019903,
+      "selection_close_to_close": 0.019608,
+      "exec": 0.000294,
+      "costs": -0.001963,
+      "gross": 0.02,
+      "net": 0.018,
+      "weights": {
+        "C": 0.5,
+        "D": 0.5
+      }
+    },
+    {
+      "day": 5,
+      "date": "2030-01-09",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "C": 0.5,
+        "D": 0.5
+      }
+    },
+    {
+      "day": 6,
+      "date": "2030-01-10",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": -0.0,
+      "selection_close_to_close": 0.0,
+      "exec": -0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "C": 0.5,
+        "D": 0.5
+      }
+    },
+    {
+      "day": 7,
+      "date": "2030-01-11",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "C": 0.5,
+        "D": 0.5
+      }
+    },
+    {
+      "day": 8,
+      "date": "2030-01-14",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": -0.0,
+      "selection_close_to_close": 0.0,
+      "exec": -0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "C": 0.5,
+        "D": 0.5
+      }
+    },
+    {
+      "day": 9,
+      "date": "2030-01-15",
+      "market": 0.021501,
+      "allocation": 0.011418,
+      "selection_forward": -0.01803,
+      "selection_close_to_close": 0.001579,
+      "exec": -0.019609,
+      "costs": -0.000986,
+      "gross": 0.015,
+      "net": 0.014,
+      "weights": {
+        "D": 0.5,
+        "E": 0.25,
+        "F": 0.25
+      }
+    },
+    {
+      "day": 10,
+      "date": "2030-01-16",
+      "market": 0.004988,
+      "allocation": 0.004963,
+      "selection_forward": 0.009852,
+      "selection_close_to_close": 0.0,
+      "exec": 0.009852,
+      "costs": -0.000981,
+      "gross": 0.02,
+      "net": 0.019,
+      "weights": {
+        "E": 0.5,
+        "F": 0.5
+      }
+    },
+    {
+      "day": 11,
+      "date": "2030-01-17",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "E": 0.5,
+        "F": 0.5
+      }
+    },
+    {
+      "day": 12,
+      "date": "2030-01-18",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "E": 0.5,
+        "F": 0.5
+      }
+    },
+    {
+      "day": 13,
+      "date": "2030-01-21",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "E": 0.5,
+        "F": 0.5
+      }
+    },
+    {
+      "day": 14,
+      "date": "2030-01-22",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "E": 0.5,
+        "F": 0.5
+      }
+    },
+    {
+      "day": 15,
+      "date": "2030-01-23",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": -0.0,
+      "selection_close_to_close": 0.0,
+      "exec": -0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "E": 0.5,
+        "F": 0.5
+      }
+    },
+    {
+      "day": 16,
+      "date": "2030-01-24",
+      "market": 0.016595,
+      "allocation": 0.006601,
+      "selection_forward": 0.006363,
+      "selection_close_to_close": 0.006557,
+      "exec": -0.000194,
+      "costs": -0.001944,
+      "gross": 0.03,
+      "net": 0.028,
+      "weights": {
+        "A": 0.5,
+        "C": 0.5
+      }
+    },
+    {
+      "day": 17,
+      "date": "2030-01-25",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": -0.0,
+      "selection_close_to_close": 0.0,
+      "exec": -0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "A": 0.5,
+        "C": 0.5
+      }
+    },
+    {
+      "day": 18,
+      "date": "2030-01-28",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "A": 0.5,
+        "C": 0.5
+      }
+    },
+    {
+      "day": 19,
+      "date": "2030-01-29",
+      "market": 0.00995,
+      "allocation": 0.0,
+      "selection_forward": 0.0,
+      "selection_close_to_close": 0.0,
+      "exec": 0.0,
+      "costs": 0.0,
+      "gross": 0.01,
+      "net": 0.01,
+      "weights": {
+        "A": 0.5,
+        "C": 0.5
+      }
+    }
+  ]
+}
