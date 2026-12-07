@@ -259,10 +259,13 @@ SG1–SG3 only):
   holding, and exit intervals, with an explicit halt convention and
   costs shown separately (verified by the synthetic test in
   `experiments/january-v3-selection-same-interval-test-v1/`
-  (research branch)). When the registered read is due and minimums are
-  met, report the number of distinct H7 rebalance decisions
-  alongside the filing count and the uncertainty. It is fine if the
-  fresh result is still inconclusive.
+  (research branch)). **For January, report gross same-interval
+  selection and modeled portfolio costs separately. Label the
+  remainder "timing and other residual effects" unless timing is
+  independently measured.** When the registered read is due and
+  minimums are met, report the number of distinct H7 rebalance
+  decisions alongside the filing count and the uncertainty. It is
+  fine if the fresh result is still inconclusive.
 
 Write the results to
 `experiments/results/exp-fresh-validation-v1.json` (one file, all
