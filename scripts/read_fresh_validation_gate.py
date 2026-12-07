@@ -92,10 +92,16 @@ Window directory contract (produced by the January run, Steps 1-5):
                          haiku_score|null}])
     v4_base.json         {experiment_id: "exp-technical-v2",
                          window_start, window_end,
+                         execution_version: "v3",
+                         exit_valuation: "next_open",
+                         price_adjustment: "ALL",
                          cost_0bps, cost_10bps, cost_20bps}
     designs/<id>.json    one per registered design (v2, v3, h3, h7,
                          ml-ranker-v1): {design_id, design_doc,
                          window_start, window_end,
+                         execution_version: "v3",
+                         exit_valuation: "next_open",
+                         price_adjustment: "ALL",
                          cost_0bps, cost_10bps, cost_20bps}
     h3_similarity.json   {observations: [{date, ticker, similarity,
                          fwd20_return}]} — similarity is the YoY
@@ -105,6 +111,17 @@ Window directory contract (produced by the January run, Steps 1-5):
                          day; fwd20_return is the engine-consistent
                          20d forward return from d+1 (same definition
                          as analyze_sprint_patterns.fwd_returns).
+
+  v3 execution contract (registered Dec 7, 2026): the base and every
+  design must carry execution_version "v3", exit_valuation
+  "next_open", and price_adjustment "ALL" (adjusted prices, Alpaca
+  Adjustment.ALL). A legacy result (no execution_version) or a v2
+  result is REJECTED (exit 3); a v3(prior_close) result is also
+  rejected. Every cost dict must carry a capital_check with
+  n_days_over_budget == 0 — any run with days over budget > 0 is
+  invalid (exit 3), not a result. open_fallback_count,
+  halted_symbol_days, and dividends_credited are recorded from each
+  cost dict when present (they are reported, not required).
 
 Per-cost dicts use the backtest results shape (same keys as
 experiments/results/exp-llm-long-horizon-v2.json): total_return,
@@ -164,6 +181,22 @@ H7_AUDIT_SHARPE = 5.0
 SG4_MAX_P_T = 2.0                    # |t| >= 2 with IC < 0 -> SG4 fails H3
 DSR_WEAK_BELOW = 0.95
 V4_EXPERIMENT_ID = "exp-technical-v2"
+
+# --- v3 registration (Dec 7, 2026) --------------------------------------
+# The January research evaluation runs under the v3 execution
+# convention (user adoption, Dec 7, 2026 ~00:31 EST). The gate reader
+# accepts ONLY v3 results for the base and every candidate: engine
+# backtest_v3.py (EXECUTION_VERSION "v3"), next-open exit valuation,
+# adjusted prices (Alpaca Adjustment.ALL). A legacy result (no
+# execution_version) or a v2 result presented as the January base is
+# REJECTED (exit 3). A v3(prior_close) result is also rejected — it
+# is the comparison harness, not the registered execution. No
+# January effect is forecast anywhere in this reader: the ~+21pp
+# train-window change for H7/anchor was a DEVELOPMENT result, not a
+# January estimate.
+EXECUTION_VERSION = "v3"
+EXIT_VALUATION = "next_open"
+PRICE_ADJUSTMENT = "ALL"
 
 # Registered designs, in runbook order. sg4 applies to H3 only;
 # the audit rule applies to H7 only.
@@ -460,8 +493,47 @@ class WindowReader:
         return window
 
 
+def _require_v3_execution(obj, what):
+    """Require the registered v3 execution convention on a base or
+    design file. Rejects a legacy result (no execution_version), a
+    v2 result, a v3(prior_close) result (the comparison harness, not
+    the registered execution), and a non-adjusted price convention.
+    All are InvalidWindow (exit 3) — a non-v3 result presented as a
+    January result is invalid, not a shortfall."""
+    ev = obj.get("execution_version")
+    if ev is None:
+        raise InvalidWindow(
+            f"{what} has no execution_version — a legacy-engine result "
+            f"(backtest.py) presented as a January result is rejected; "
+            f"the January evaluation runs under v3 (backtest_v3.py)")
+    if ev != EXECUTION_VERSION:
+        raise InvalidWindow(
+            f"{what} execution_version is {ev!r}, not {EXECUTION_VERSION!r} — "
+            f"a v2 result presented as a January result is rejected; "
+            f"the January evaluation runs under v3")
+    xv = obj.get("exit_valuation")
+    if xv != EXIT_VALUATION:
+        raise InvalidWindow(
+            f"{what} exit_valuation is {xv!r}, not {EXIT_VALUATION!r} — "
+            f"a v3(prior_close) result is the comparison harness, not "
+            f"the registered next-open execution; it is rejected")
+    pa = obj.get("price_adjustment")
+    if pa != PRICE_ADJUSTMENT:
+        raise InvalidWindow(
+            f"{what} price_adjustment is {pa!r}, not {PRICE_ADJUSTMENT!r} — "
+            f"the January evaluation runs on adjusted prices "
+            f"(Alpaca Adjustment.ALL); a raw-price result is rejected")
+
+
 def _require_costs(obj, what):
-    """Validate a per-cost result dict; return the three cost dicts."""
+    """Validate a per-cost result dict; return the three cost dicts.
+
+    Every cost dict must carry a capital_check with
+    n_days_over_budget == 0 (the v3 engine asserts cash >= 0 and
+    row-sum <= gross leverage on every session; any run with days
+    over budget > 0 is invalid, not a result). open_fallback_count,
+    halted_symbol_days, and dividends_credited are read when present
+    and recorded in the gate report."""
     costs = {}
     for key in ("cost_0bps", "cost_10bps", "cost_20bps"):
         c = obj.get(key)
@@ -471,8 +543,36 @@ def _require_costs(obj, what):
             raise InvalidWindow(f"{what} {key} is missing a numeric total_return")
         if not isinstance(c.get("trades"), int) or isinstance(c.get("trades"), bool):
             raise InvalidWindow(f"{what} {key} is missing an integer trades count")
+        cc = c.get("capital_check")
+        if not isinstance(cc, dict):
+            raise InvalidWindow(
+                f"{what} {key} is missing capital_check — the January "
+                f"evaluation requires the v3 capital check (backtest_v3.py "
+                f"records it on every run); a result without it is rejected")
+        n_over = cc.get("n_days_over_budget")
+        if not isinstance(n_over, int) or isinstance(n_over, bool):
+            raise InvalidWindow(
+                f"{what} {key} capital_check is missing an integer "
+                f"n_days_over_budget")
+        if n_over != 0:
+            raise InvalidWindow(
+                f"{what} {key} has {n_over} day(s) over budget — a run "
+                f"with days over budget > 0 is invalid, not a result")
         costs[key] = c
     return costs
+
+
+def _v3_execution_fields(costs):
+    """The v3 per-cost fields recorded in the gate report (from the
+    @10bps cost dict, the cost the SGs are evaluated at). Missing
+    fields are reported as None (they are recorded when present, not
+    required — the capital check above is the hard requirement)."""
+    c10 = costs["cost_10bps"]
+    return {
+        "open_fallback_count": c10.get("open_fallback_count"),
+        "halted_symbol_days": c10.get("halted_symbol_days"),
+        "dividends_credited": c10.get("dividends_credited"),
+    }
 
 
 def load_v4_base(reader, window):
@@ -481,6 +581,7 @@ def load_v4_base(reader, window):
         raise InvalidWindow(
             f"v4_base.json experiment_id is {v4.get('experiment_id')!r}, not "
             f"{V4_EXPERIMENT_ID!r} — this is not the fresh v4 technical base")
+    _require_v3_execution(v4, "v4_base.json")
     if v4.get("window_start") != window["window_start"] \
             or v4.get("window_end") != window["window_end"]:
         raise InvalidWindow(
@@ -500,6 +601,7 @@ def load_design(reader, window, design_id):
     if d.get("design_id") != design_id:
         raise InvalidWindow(
             f"designs/{design_id}.json design_id is {d.get('design_id')!r}")
+    _require_v3_execution(d, f"designs/{design_id}.json")
     if d.get("window_start") != window["window_start"] \
             or d.get("window_end") != window["window_end"]:
         raise InvalidWindow(
@@ -588,6 +690,7 @@ def evaluate_design(design_id, costs, v4_costs, h3_ic):
             pass_weak = True
             weak_reason = "pass, weak: " + "; ".join(weak_bits) + \
                 " — needs a longer validation or reduced size"
+    v3_fields = _v3_execution_fields(costs)
     return {
         "design_id": design_id,
         "net0": net0, "net10": net10, "net20": net20,
@@ -606,6 +709,10 @@ def evaluate_design(design_id, costs, v4_costs, h3_ic):
         "audit": audit, "audit_reason": audit_reason,
         "verdict": verdict, "reason": reason,
         "pass_weak": pass_weak, "weak_reason": weak_reason,
+        "execution_version": EXECUTION_VERSION,
+        "exit_valuation": EXIT_VALUATION,
+        "price_adjustment": PRICE_ADJUSTMENT,
+        **v3_fields,
     }
 
 
@@ -710,6 +817,18 @@ def gate_report_md(result):
         f"net10 {result['v4_base']['net10']:+.2%}, "
         f"net20 {result['v4_base']['net20']:+.2%}. The frozen-holdout v4 numbers "
         f"(-4.33% @10bps, -8.45% @20bps) are reference only and were NOT used.",
+        "",
+        f"Execution (registered Dec 7, 2026): engine v3 "
+        f"(backtest_v3.py, next-open exit valuation), adjusted prices "
+        f"(Alpaca Adjustment.ALL), costs per leg. The base and every "
+        f"design passed the v3 acceptance check (execution_version v3, "
+        f"exit_valuation next_open, price_adjustment ALL, capital check "
+        f"0 days over budget). Base: open fallbacks "
+        f"{result['v4_base'].get('open_fallback_count')}, halted symbol-days "
+        f"{result['v4_base'].get('halted_symbol_days')}, dividends credited "
+        f"{result['v4_base'].get('dividends_credited')}. No January effect "
+        f"is forecast: the ~+21pp train-window change for H7/anchor was a "
+        f"development result, not a January estimate.",
         "",
         "## Verdicts",
         "",
@@ -988,6 +1107,9 @@ def main(argv=None, *, repo=REPO, today=None):
         "n_trading_days": window["n_trading_days"],
         "n_filings_scored": window["n_filings_scored"],
         "minimums": minimums,
+        "execution_version": EXECUTION_VERSION,
+        "exit_valuation": EXIT_VALUATION,
+        "price_adjustment": PRICE_ADJUSTMENT,
         "v4_base": {
             "experiment_id": V4_EXPERIMENT_ID,
             "net0": v4_costs["cost_0bps"]["total_return"],
@@ -995,6 +1117,10 @@ def main(argv=None, *, repo=REPO, today=None):
             "net20": v4_costs["cost_20bps"]["total_return"],
             "sharpe10": v4_costs["cost_10bps"].get("sharpe"),
             "trades": v4_costs["cost_10bps"]["trades"],
+            "execution_version": EXECUTION_VERSION,
+            "exit_valuation": EXIT_VALUATION,
+            "price_adjustment": PRICE_ADJUSTMENT,
+            **_v3_execution_fields(v4_costs),
         },
         "h3_similarity_ic": _sanitize(h3_ic),
         "evaluations": evaluations,

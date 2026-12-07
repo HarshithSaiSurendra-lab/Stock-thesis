@@ -58,26 +58,29 @@ EXT3_DAYS = _trading_days(date(2026, 11, 16), date(2027, 1, 29))
 assert len(EXT3_DAYS) == 52, f"fixture ext-3 window has {len(EXT3_DAYS)} days, expected 52"
 
 
-def _costs(net10, net20, trades, sharpe=1.0, dsr=0.98, net0=None):
+def _costs(net10, net20, trades, sharpe=1.0, dsr=0.98, net0=None,
+           n_days_over_budget=0, open_fallback_count=0,
+           halted_symbol_days=0, dividends_credited=0.0):
+    """Per-cost dicts with the v3 fields: every cost dict carries a
+    capital_check with n_days_over_budget (0 for a valid run) and
+    the v3 execution fields (open_fallback_count, halted_symbol_days,
+    dividends_credited), recorded in the gate report when present."""
+    def _one(net):
+        return {"total_return": net,
+                "sharpe": sharpe, "max_drawdown": -0.05, "hit_rate": 0.55,
+                "trades": trades, "avg_daily_turnover": 0.10,
+                "deflated_sharpe": dsr, "sharpe_null_max": 0.4,
+                "alpha_annual_vs_spy": 0.10, "beta_vs_spy": 0.5,
+                "r_squared_vs_spy": 0.2,
+                "capital_check": {"n_days_over_budget": n_days_over_budget,
+                                  "max_row_sum": 1.0},
+                "open_fallback_count": open_fallback_count,
+                "halted_symbol_days": halted_symbol_days,
+                "dividends_credited": dividends_credited}
     return {
-        "cost_0bps": {"total_return": net0 if net0 is not None else net10 + 0.01,
-                      "sharpe": sharpe, "max_drawdown": -0.05, "hit_rate": 0.55,
-                      "trades": trades, "avg_daily_turnover": 0.10,
-                      "deflated_sharpe": dsr, "sharpe_null_max": 0.4,
-                      "alpha_annual_vs_spy": 0.10, "beta_vs_spy": 0.5,
-                      "r_squared_vs_spy": 0.2},
-        "cost_10bps": {"total_return": net10,
-                       "sharpe": sharpe, "max_drawdown": -0.05, "hit_rate": 0.55,
-                       "trades": trades, "avg_daily_turnover": 0.10,
-                       "deflated_sharpe": dsr, "sharpe_null_max": 0.4,
-                       "alpha_annual_vs_spy": 0.10, "beta_vs_spy": 0.5,
-                       "r_squared_vs_spy": 0.2},
-        "cost_20bps": {"total_return": net20,
-                       "sharpe": sharpe, "max_drawdown": -0.05, "hit_rate": 0.55,
-                       "trades": trades, "avg_daily_turnover": 0.10,
-                       "deflated_sharpe": dsr, "sharpe_null_max": 0.4,
-                       "alpha_annual_vs_spy": 0.10, "beta_vs_spy": 0.5,
-                       "r_squared_vs_spy": 0.2},
+        "cost_0bps": _one(net0 if net0 is not None else net10 + 0.01),
+        "cost_10bps": _one(net10),
+        "cost_20bps": _one(net20),
     }
 
 
@@ -127,7 +130,9 @@ def _write_window(tmp_path, *, days=BASE_DAYS, n_filings=45, extension=0,
         "trading_days": days, "filings": filings,
     }, indent=2))
     v4 = {"experiment_id": "exp-technical-v2",
-          "window_start": "2026-11-16", "window_end": end}
+          "window_start": "2026-11-16", "window_end": end,
+          "execution_version": "v3", "exit_valuation": "next_open",
+          "price_adjustment": "ALL"}
     v4.update(_costs(v4_net10, v4_net20, trades=40, sharpe=-0.5, dsr=None))
     (window_dir / "v4_base.json").write_text(json.dumps(v4, indent=2))
     nets = {"v2": (0.03, 0.02, 40, 0.97), "v3": (0.05, 0.04, 50, 0.98),
@@ -139,7 +144,9 @@ def _write_window(tmp_path, *, days=BASE_DAYS, n_filings=45, extension=0,
         sharpe = h7_sharpe if did == "h7" else 1.0
         d = {"design_id": did,
              "design_doc": f"experiments/{did}-design.md",
-             "window_start": "2026-11-16", "window_end": end}
+             "window_start": "2026-11-16", "window_end": end,
+             "execution_version": "v3", "exit_valuation": "next_open",
+             "price_adjustment": "ALL"}
         d.update(_costs(n10, n20, trades=tr, sharpe=sharpe, dsr=dsr))
         (window_dir / "designs" / f"{did}.json").write_text(json.dumps(d, indent=2))
     (window_dir / "h3_similarity.json").write_text(json.dumps(
@@ -515,6 +522,116 @@ def test_design_file_window_mismatch_is_refused(tmp_path):
 def test_missing_design_file_is_refused(tmp_path):
     window_dir = _write_window(tmp_path)
     (window_dir / "designs" / "ml-ranker-v1.json").unlink()
+    out_dir = tmp_path / "out"
+    assert _run(window_dir, out_dir) == gate.EXIT_INVALID
+    assert list(out_dir.glob("exp-fresh-validation-v1-*")) == []
+
+
+# ------------------------------------------------------------- v3 acceptance (Dec 7, 2026 registration)
+
+def test_v3_result_is_accepted_and_fields_recorded(tmp_path):
+    """A v3 result (the default fixture) reads the gate AND the
+    report records the v3 execution fields for the base and each
+    design (execution_version, exit_valuation, price_adjustment,
+    open_fallback_count, halted_symbol_days, dividends_credited)."""
+    window_dir = _write_window(tmp_path)
+    out_dir = tmp_path / "out"
+    assert _run(window_dir, out_dir) == gate.EXIT_OK
+    result, _ = _read_report(out_dir)
+    assert result["execution_version"] == "v3"
+    assert result["exit_valuation"] == "next_open"
+    assert result["price_adjustment"] == "ALL"
+    base = result["v4_base"]
+    assert base["execution_version"] == "v3"
+    assert base["exit_valuation"] == "next_open"
+    assert base["price_adjustment"] == "ALL"
+    assert base["open_fallback_count"] == 0
+    assert base["halted_symbol_days"] == 0
+    assert base["dividends_credited"] == 0.0
+    for e in result["evaluations"]:
+        assert e["execution_version"] == "v3"
+        assert e["exit_valuation"] == "next_open"
+        assert e["price_adjustment"] == "ALL"
+        assert e["open_fallback_count"] == 0
+        assert e["halted_symbol_days"] == 0
+        assert e["dividends_credited"] == 0.0
+
+
+def _mutate_json(path, fn):
+    obj = json.loads(Path(path).read_text())
+    fn(obj)
+    Path(path).write_text(json.dumps(obj, indent=2))
+
+
+def test_legacy_result_without_execution_version_is_refused(tmp_path):
+    """A legacy-engine result (no execution_version) presented as
+    the January base is REJECTED (exit 3), not read."""
+    window_dir = _write_window(tmp_path)
+    _mutate_json(window_dir / "v4_base.json",
+                 lambda v4: v4.pop("execution_version"))
+    out_dir = tmp_path / "out"
+    assert _run(window_dir, out_dir) == gate.EXIT_INVALID
+    assert list(out_dir.glob("exp-fresh-validation-v1-*")) == []
+
+
+def test_v2_result_is_refused(tmp_path):
+    """A v2 result presented as the January base is REJECTED
+    (exit 3). The same check applies to a design file."""
+    window_dir = _write_window(tmp_path)
+    _mutate_json(window_dir / "v4_base.json",
+                 lambda v4: v4.update(execution_version="v2"))
+    out_dir = tmp_path / "out"
+    assert _run(window_dir, out_dir) == gate.EXIT_INVALID
+    assert list(out_dir.glob("exp-fresh-validation-v1-*")) == []
+
+    window_dir = _write_window(tmp_path / "case2")
+    _mutate_json(window_dir / "designs" / "h7.json",
+                 lambda d: d.update(execution_version="v2"))
+    out_dir = tmp_path / "out2"
+    assert _run(window_dir, out_dir) == gate.EXIT_INVALID
+    assert list(out_dir.glob("exp-fresh-validation-v1-*")) == []
+
+
+def test_v3_prior_close_is_refused(tmp_path):
+    """A v3(prior_close) result is the comparison harness, not the
+    registered next-open execution — REJECTED (exit 3)."""
+    window_dir = _write_window(tmp_path)
+    _mutate_json(window_dir / "v4_base.json",
+                 lambda v4: v4.update(exit_valuation="prior_close"))
+    out_dir = tmp_path / "out"
+    assert _run(window_dir, out_dir) == gate.EXIT_INVALID
+    assert list(out_dir.glob("exp-fresh-validation-v1-*")) == []
+
+
+def test_non_adjusted_price_result_is_refused(tmp_path):
+    """A raw-price result (price_adjustment != ALL) is REJECTED
+    (exit 3) — the January evaluation runs on adjusted prices."""
+    window_dir = _write_window(tmp_path)
+    _mutate_json(window_dir / "designs" / "v2.json",
+                 lambda d: d.update(price_adjustment="RAW"))
+    out_dir = tmp_path / "out"
+    assert _run(window_dir, out_dir) == gate.EXIT_INVALID
+    assert list(out_dir.glob("exp-fresh-validation-v1-*")) == []
+
+
+def test_missing_capital_check_is_refused(tmp_path):
+    """A cost dict without capital_check is REJECTED (exit 3) —
+    the January evaluation requires the v3 capital check."""
+    window_dir = _write_window(tmp_path)
+    _mutate_json(window_dir / "v4_base.json",
+                 lambda v4: v4["cost_10bps"].pop("capital_check"))
+    out_dir = tmp_path / "out"
+    assert _run(window_dir, out_dir) == gate.EXIT_INVALID
+    assert list(out_dir.glob("exp-fresh-validation-v1-*")) == []
+
+
+def test_days_over_budget_is_refused(tmp_path):
+    """A run with n_days_over_budget > 0 is invalid (exit 3), not
+    a result — even when its returns would pass the SGs."""
+    window_dir = _write_window(tmp_path)
+    _mutate_json(window_dir / "designs" / "h7.json",
+                 lambda d: d["cost_10bps"]["capital_check"].update(
+                     n_days_over_budget=1))
     out_dir = tmp_path / "out"
     assert _run(window_dir, out_dir) == gate.EXIT_INVALID
     assert list(out_dir.glob("exp-fresh-validation-v1-*")) == []

@@ -38,6 +38,76 @@ a new experiment instead.
   compare against a simple baseline after trading costs, and document
   assumptions and results.
 
+## Execution convention — v3 (registered Dec 7, 2026)
+
+The January research evaluation runs under ONE consistent v3
+execution convention for the benchmark (Step 4 base) AND every
+candidate (Step 5 designs) — the Dec 4, 2026 §7 re-registration
+(`experiments/backtest-engine-correction-v1.md` §7, research
+branch), adopted by the user Dec 7, 2026 ~00:31 EST. Full
+registration: `experiments/january-v3-registration-v1.md` (research
+branch).
+
+- **Engine:** `backtest_v3.py` (`EXECUTION_VERSION = "v3"`,
+  `run_backtest_v3`) — next-open exit valuation, first-entry fee
+  fix, all-NaN guard. `backtest_v2.py` and the legacy engine
+  (`backtest.py`) are PRESERVED in the repo for reproduction and are
+  NOT modified; no January figure (base or candidate) is computed
+  with them.
+- **Price data:** adjusted prices, Alpaca `Adjustment.ALL`
+  (total-return), for the base AND every candidate. Adjusted OHLC +
+  RAW volume carried from the raw cache (adjusted volume is on an
+  unexplained, drifting scale and is not used for the volume
+  features — the anchor-PRIMARY convention from the Dec 6 H7
+  rebuild). No explicit dividend credit is added on adjusted prices
+  (the dividend is already in them).
+- **Costs:** 0 / 10 / 20 bps PER LEG (per weight change). Every
+  quoted "@10bps" figure embeds ~20bps per round trip; "@20bps"
+  embeds ~40bps. (Restated from Step 4's cost units — the B19
+  finding, Nov 29, 2026.)
+- **Exit valuation:** an exit decided after day t's close is valued
+  at day t+1's OPEN (the exiting portion earns the overnight return
+  on the exit day — it cannot realize day t's close, which is
+  already past). A halted exit is deferred to the first tradable
+  day and valued at that day's open; a halted day counts toward the
+  min-hold clock and is valued at the last close. A run whose
+  aligned price/signal inputs yield no usable observations raises
+  instead of returning a plausible-looking 0.0000 (the all-NaN
+  guard).
+- **Capital check:** every run asserts cash ≥ 0 and row-sum ≤ gross
+  leverage on every session and records `capital_check` (max
+  row-sum, days over budget). Any run with days over budget > 0 is
+  invalid, not a result — the gate reader
+  (`scripts/read_fresh_validation_gate.py`) rejects it (exit 3).
+  The reader also records `open_fallback_count`,
+  `halted_symbol_days`, and `dividends_credited` from each cost
+  dict when present, and requires `execution_version == "v3"`,
+  `exit_valuation == "next_open"`, and `price_adjustment == "ALL"`
+  on the base and every design — a legacy or v2 result presented
+  as a January result is rejected (exit 3).
+- **Blocked days:** on regime-blocked days the base still holds the
+  alphabetical five (AAPL, ABBV, ABT, ADBE, AEP at 20% each), not
+  cash — the signal construction (`panel.where(regime, 0.0)` + the
+  engine's all-zero fallback) is unchanged by the engine version.
+  The gate read must not be misread as a cash position (see the
+  attribution report, `experiments/attribution-composite-replay-v1.md`).
+- **Pre-Dec-4 train figures are legacy-engine figures.** Any train
+  figure computed before Dec 4, 2026 was produced by the legacy
+  engine (off-by-one + capital bug) and is NOT comparable to
+  January v3 figures. Do not compare a January v3 figure against a
+  legacy-engine train figure. The v3 train reference for the base
+  is in the registration note (development window only, NOT a gate
+  input — the January gate compares candidates against the v4 base
+  recomputed fresh on the FRESH window, Step 4).
+- **No January forecast.** The ~+21–22pp train-window change for H7
+  and its anchor at 10bps, reported in the v3 comparison
+  (`experiments/next-open-exit-comparison-v1.md`, research branch),
+  was a DEVELOPMENT (train-window) result — not an estimate for
+  January. The January effect of the v3 convention could be
+  smaller, larger, or negative. No document in this registration
+  forecasts a January effect or states that January returns will be
+  ~21pp higher.
+
 ## Step 1 — Complete the dataset refresh (through Dec 31)
 
 The v2 extension covers 2026-11-13..2026-12-31 (window end is FIXED
@@ -121,6 +191,12 @@ gate's 10/20bps levels are per-leg settings, so the "10bps" level
 embeds ~20bps per round trip and the "20bps" level ~40bps. State
 the levels as per-leg everywhere they are reported.
 
+The Step 4 base is computed under the v3 execution convention
+(above): `run_backtest_v3` on adjusted prices, next-open exit
+valuation, costs 0/10/20bps per leg, with the capital check
+recorded. The gate reader compares candidates against THIS fresh
+v3 base — never against a legacy-engine or v2 base.
+
 ## Step 5 — Run v2 / v3 / H3 / H7 / exp-ml-ranker-v1 with parameters FROZEN
 
 Parameters exactly as registered in the design doc (rounds 1/2
@@ -131,7 +207,10 @@ rebalance (every 5 days), minimum hold 10 days, 1-bar lag,
 long-only, $1,000 initial capital. Costs 0/10/20bps (10bps base,
 20bps stress) — per-leg settings (see Step 4 cost units).
 Prices: same bar panel construction as rounds 1/2, extended to the
-fresh window.
+fresh window — under the v3 execution convention (above), one
+consistent execution for the benchmark and every candidate:
+`run_backtest_v3` on adjusted prices, next-open exit valuation,
+costs 0/10/20bps per leg, with the capital check recorded.
 
 exp-ml-ranker-v1: build the ranker from the registered design
 (`experiments/exp-ml-ranker-v1-design.md`) — native numpy Ridge +

@@ -3955,3 +3955,15 @@ Sheet row 287; research registry `next-open-exit-comparison-v1` (53 lines).
 Two narrow questions before v3 adoption, both settled. **Neither changes the engine or the reported numbers — wording only.** SRE overnight: matched-vintage re-fetch reconciles to −0.4 bps (the +19.5 bps residual was a vintage artifact — cached adjusted Mar 20 open $0.16 stale); SRE was held before the ex-date (0.2 on Mar 19 and Mar 20), so the dividend was earned. Halted ledger: "14 shares" is gross-notional; executable B is 13.94 shares (fractional) or 13 whole + $47.00 cash; the engine does not overspend (no failing test warranted); second-order difference $0.30, immaterial. Wording labelled gross-notional; SRE addendum applied. Suite 451 passed. Legacy + v2 untouched. No January adoption, no candidate changes.
 
 Sheet row 288; research registry 54 lines.
+
+## 2026-12-07 — January v3 registration — COMPLETED, verified, logged (research branch; gate reader + runbook here)
+
+**v3 adopted for the January research evaluation** (user decision Dec 7 ~00:31 EST), registered before any reserved results are read. **No trading authorized.**
+
+- **Pinned:** engine `backtest_v3.py` (EXECUTION_VERSION "v3", next-open exit, fee fix, all-NaN guard); price data adjusted prices, Alpaca `Adjustment.ALL`, for base AND every candidate (adjusted OHLC + RAW volume); costs 0/10/20bps per leg. Base construction (a): v4_regime_quality_risk panel, rebal 1 / min-hold 1 / max-pos 5.
+- **Gate reader updated** (`scripts/read_fresh_validation_gate.py`): requires `execution_version == "v3"`, `exit_valuation == "next_open"`, `price_adjustment == "ALL"`, `capital_check.n_days_over_budget == 0`; rejects legacy, v2, v3(prior_close), non-ALL (exit 3). +7 tests. **Runbook updated** (`experiments/exp-fresh-validation-v1-runbook-jan2027.md`): new "Execution convention — v3" section (one consistent execution, alphabetical-five blocked-day reading, per-leg cost restatement, pre-Dec-4 train figures are legacy-engine figures, no January forecast).
+- **v4 base train reference under v3** (adjusted prices, development window 2024-01-02..2026-08-17): @0bps +20.16%, @10bps −10.43%, @20bps −33.26%; 737 trades, 0 days over budget. Reproduction gate PASSED (legacy on raw v4 panel = −25.86% @10bps / −51.35% @20bps / 1057 trades, exact match to archived). Reference only, not a gate input.
+- **NO January forecast.** The ~21pp train-window change for H7/anchor is a development result, not a January estimate; the January effect could be smaller, larger, or negative. (The Dec 6 21:30 forecast is withdrawn.)
+- Halt distinction + fee-inclusive cash-only ledger test (ledger $697.903495 vs v3 $697.302, difference $0.601495, documented as an intentional approximation) on the research branch. Legacy + v2 preserved, untouched.
+
+Agentic-p0 suite **506 passed** (Milo re-ran it). Research suite 452 passed. Sheet row 289; research registry 55 lines.
