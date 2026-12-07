@@ -1,0 +1,712 @@
+{
+ "experiment_id": "decision-attribution-v1",
+ "note": "Development-only, train window only. H7 + anchor (658d, adjusted-feature, v3) primary; arm A (262d, saved series) secondary. No reserved window read. No trading rule changed, no parameter retuned, no new design registered.",
+ "window_h7_anchor": {
+  "start": "2024-01-02",
+  "end": "2026-08-17",
+  "n_days": 658
+ },
+ "window_arm_a": {
+  "start": "2025-08-01",
+  "end": "2026-08-17",
+  "n_days": 262
+ },
+ "reproduction": {},
+ "h7_anchor": {
+  "h7-c1c-reversion-rsi": {
+   "max_positions": 5,
+   "reproduction": {
+    "v2_cost_0bps": true,
+    "v2_cost_10bps": true,
+    "v2_cost_20bps": true,
+    "v3_cost_0bps": true,
+    "v3_cost_10bps": true,
+    "v3_cost_20bps": true
+   },
+   "v2": {
+    "cost_0bps": {
+     "total_return": 1.6025,
+     "trades": 210
+    },
+    "cost_10bps": {
+     "total_return": 1.3937,
+     "trades": 210
+    },
+    "cost_20bps": {
+     "total_return": 1.2015,
+     "trades": 210
+    }
+   },
+   "v3": {
+    "cost_0bps": {
+     "total_return": 1.8416,
+     "trades": 210
+    },
+    "cost_10bps": {
+     "total_return": 1.6138,
+     "trades": 210
+    },
+    "cost_20bps": {
+     "total_return": 1.404,
+     "trades": 210
+    }
+   },
+   "held_days": {
+    "n_days": 658,
+    "flat_days": 1,
+    "days_with_5_names": 242,
+    "max_names_held_one_day": 8,
+    "mean_names_held": 5.62
+   },
+   "signal_all_zero_days": 0,
+   "brinson_log": {
+    "r_cc": 1.0437,
+    "market": 0.5068,
+    "sector_matched": 0.7828,
+    "allocation": 0.276,
+    "selection": 0.2609
+   },
+   "exec_log": 0.0007,
+   "exec_nonzero_days": 126,
+   "cost_log": {
+    "cost_10bps": -0.0836,
+    "cost_20bps": -0.1672
+   },
+   "closure": {
+    "cost_0bps": {
+     "log_equity": 1.0444,
+     "sum_of_parts": 1.0444,
+     "gap": 0.0
+    },
+    "cost_10bps": {
+     "log_equity": 0.9608,
+     "sum_of_parts": 0.9608,
+     "gap": 0.0
+    },
+    "cost_20bps": {
+     "log_equity": 0.8772,
+     "sum_of_parts": 0.8772,
+     "gap": 0.0
+    }
+   },
+   "blocks": {
+    "fold0": {
+     "window": "2024-07-11..2025-01-16",
+     "n_days": 131,
+     "market_log": 0.0764,
+     "allocation_log": 0.0123,
+     "selection_log": 0.0026,
+     "exec_log": -0.0107,
+     "r_cc_log": 0.0913,
+     "v3_0bps_log": 0.0806
+    },
+    "fold1": {
+     "window": "2025-01-17..2025-07-28",
+     "n_days": 131,
+     "market_log": 0.0802,
+     "allocation_log": 0.001,
+     "selection_log": 0.1104,
+     "exec_log": 0.014,
+     "r_cc_log": 0.1917,
+     "v3_0bps_log": 0.2057
+    },
+    "fold2": {
+     "window": "2025-07-29..2026-02-03",
+     "n_days": 131,
+     "market_log": 0.1123,
+     "allocation_log": -0.0087,
+     "selection_log": -0.0753,
+     "exec_log": -0.0003,
+     "r_cc_log": 0.0284,
+     "v3_0bps_log": 0.028
+    },
+    "fold3": {
+     "window": "2026-02-04..2026-08-12",
+     "n_days": 131,
+     "market_log": 0.1317,
+     "allocation_log": 0.1774,
+     "selection_log": 0.0073,
+     "exec_log": 0.0018,
+     "r_cc_log": 0.3163,
+     "v3_0bps_log": 0.3181
+    }
+   },
+   "selection_loo_picks": {
+    "selection_log": 0.2609,
+    "selection_excl_picks_log": 0.3349,
+    "fallback_days": 0
+   },
+   "per_issuer_selection_log": {
+    "NKE": 0.1214,
+    "NFLX": 0.0781,
+    "AVGO": 0.0644,
+    "ADBE": 0.0489,
+    "ABT": 0.0471,
+    "FCX": 0.0382,
+    "CRM": 0.0367,
+    "SBUX": 0.0364,
+    "TMO": 0.0296,
+    "CRWD": 0.028,
+    "BKNG": 0.0273,
+    "NUE": 0.0272,
+    "LLY": 0.0258,
+    "MDLZ": 0.0221,
+    "T": 0.0195,
+    "SYK": 0.0186,
+    "CMCSA": 0.0164,
+    "APD": 0.0157,
+    "MRK": 0.0151,
+    "SPGI": 0.0126,
+    "HAL": 0.0124,
+    "DHR": 0.0115,
+    "LMT": 0.0091,
+    "MDT": 0.0087,
+    "TMUS": 0.0086,
+    "QCOM": 0.0084,
+    "WMT": 0.0083,
+    "MPC": 0.0076,
+    "NVDA": 0.0073,
+    "BMY": 0.0068,
+    "DOW": 0.0056,
+    "AMT": 0.0054,
+    "SCHW": 0.0053,
+    "OXY": 0.0039,
+    "BA": 0.0037,
+    "COF": 0.0034,
+    "REGN": 0.0031,
+    "UPS": 0.003,
+    "AXP": 0.0018,
+    "CL": 0.001,
+    "PM": 0.0005,
+    "ISRG": -0.0004,
+    "VLO": -0.0006,
+    "CME": -0.0007,
+    "GM": -0.0019,
+    "AMGN": -0.0023,
+    "TXN": -0.0029,
+    "EQIX": -0.0031,
+    "SLB": -0.0033,
+    "LOW": -0.0037,
+    "ICE": -0.0078,
+    "INTC": -0.0095,
+    "F": -0.0105,
+    "ETN": -0.0107,
+    "DD": -0.011,
+    "TSLA": -0.0123,
+    "META": -0.013,
+    "PANW": -0.0148,
+    "KMB": -0.0172,
+    "VRTX": -0.0188,
+    "IBM": -0.0198,
+    "AMAT": -0.0358,
+    "MU": -0.0403,
+    "SNOW": -0.0515,
+    "ORLY": -0.0526,
+    "CMG": -0.0625,
+    "AMD": -0.063,
+    "ORCL": -0.0739,
+    "UNH": -0.0823,
+    "NOW": -0.0895,
+    "SRE": -0.1005
+   },
+   "loo_issuer": {
+    "total_selection_log": 0.2609,
+    "top_contributors": {
+     "NKE": 0.1214,
+     "NFLX": 0.0781,
+     "AVGO": 0.0644,
+     "ADBE": 0.0489,
+     "ABT": 0.0471
+    },
+    "selection_excl_top1_log": 0.1394,
+    "selection_excl_top3_log": -0.012,
+    "selection_excl_top5_log": -0.1478,
+    "n_issuers_positive": 41,
+    "n_issuers_negative": 30,
+    "n_issuers_ever_held": 71
+   },
+   "loo_period": {
+    "fold0": 0.2583,
+    "fold1": 0.1505,
+    "fold2": 0.3362,
+    "fold3": 0.2536
+   },
+   "regime_split": {
+    "allowed_days": 411,
+    "blocked_days": 247,
+    "selection_allowed_log": 0.1939,
+    "selection_blocked_log": 0.067,
+    "r_cc_allowed_log": 0.8006,
+    "r_cc_blocked_log": 0.2431,
+    "market_allowed_log": 0.3867,
+    "market_blocked_log": 0.1201
+   }
+  },
+  "anchor-v3": {
+   "max_positions": 60,
+   "reproduction": {
+    "v2_cost_0bps": true,
+    "v2_cost_10bps": true,
+    "v2_cost_20bps": true,
+    "v3_cost_0bps": true,
+    "v3_cost_10bps": true,
+    "v3_cost_20bps": true
+   },
+   "v2": {
+    "cost_0bps": {
+     "total_return": 0.8133,
+     "trades": 603
+    },
+    "cost_10bps": {
+     "total_return": 0.6354,
+     "trades": 603
+    },
+    "cost_20bps": {
+     "total_return": 0.4749,
+     "trades": 603
+    }
+   },
+   "v3": {
+    "cost_0bps": {
+     "total_return": 1.0426,
+     "trades": 603
+    },
+    "cost_10bps": {
+     "total_return": 0.8426,
+     "trades": 603
+    },
+    "cost_20bps": {
+     "total_return": 0.662,
+     "trades": 603
+    }
+   },
+   "held_days": {
+    "n_days": 658,
+    "flat_days": 1,
+    "days_with_5_names": null,
+    "max_names_held_one_day": 62,
+    "mean_names_held": 13.91
+   },
+   "signal_all_zero_days": 56,
+   "brinson_log": {
+    "r_cc": 0.7256,
+    "market": 0.5068,
+    "sector_matched": 0.3707,
+    "allocation": -0.136,
+    "selection": 0.3549
+   },
+   "exec_log": -0.0114,
+   "exec_nonzero_days": 117,
+   "cost_log": {
+    "cost_10bps": -0.103,
+    "cost_20bps": -0.2062
+   },
+   "closure": {
+    "cost_0bps": {
+     "log_equity": 0.7142,
+     "sum_of_parts": 0.7142,
+     "gap": -0.0
+    },
+    "cost_10bps": {
+     "log_equity": 0.6112,
+     "sum_of_parts": 0.6112,
+     "gap": -0.0
+    },
+    "cost_20bps": {
+     "log_equity": 0.508,
+     "sum_of_parts": 0.508,
+     "gap": 0.0
+    }
+   },
+   "blocks": {
+    "fold0": {
+     "window": "2024-07-11..2025-01-16",
+     "n_days": 131,
+     "market_log": 0.0764,
+     "allocation_log": -0.0607,
+     "selection_log": 0.0254,
+     "exec_log": 0.0085,
+     "r_cc_log": 0.0411,
+     "v3_0bps_log": 0.0495
+    },
+    "fold1": {
+     "window": "2025-01-17..2025-07-28",
+     "n_days": 131,
+     "market_log": 0.0802,
+     "allocation_log": -0.0458,
+     "selection_log": -0.0426,
+     "exec_log": -0.0388,
+     "r_cc_log": -0.0082,
+     "v3_0bps_log": -0.0471
+    },
+    "fold2": {
+     "window": "2025-07-29..2026-02-03",
+     "n_days": 131,
+     "market_log": 0.1123,
+     "allocation_log": -0.0323,
+     "selection_log": 0.0942,
+     "exec_log": -0.0169,
+     "r_cc_log": 0.1743,
+     "v3_0bps_log": 0.1574
+    },
+    "fold3": {
+     "window": "2026-02-04..2026-08-12",
+     "n_days": 131,
+     "market_log": 0.1317,
+     "allocation_log": -0.0978,
+     "selection_log": 0.0699,
+     "exec_log": -0.0032,
+     "r_cc_log": 0.1038,
+     "v3_0bps_log": 0.1006
+    }
+   },
+   "selection_loo_picks": {
+    "selection_log": 0.3549,
+    "selection_excl_picks_log": 0.3935,
+    "fallback_days": 0
+   },
+   "per_issuer_selection_log": {
+    "NVDA": 0.0675,
+    "CMG": 0.0603,
+    "MU": 0.049,
+    "GE": 0.034,
+    "SNOW": 0.0299,
+    "GOOGL": 0.0284,
+    "ADBE": 0.0241,
+    "CRWD": 0.0239,
+    "NOW": 0.018,
+    "WELL": 0.017,
+    "NUE": 0.0114,
+    "TXN": 0.0094,
+    "JPM": 0.0089,
+    "AVGO": 0.0088,
+    "PLD": 0.0082,
+    "WMT": 0.0081,
+    "JNJ": 0.008,
+    "LIN": 0.0078,
+    "BLK": 0.0063,
+    "CMCSA": 0.0058,
+    "SYK": 0.0057,
+    "MPC": 0.0054,
+    "DOW": 0.0048,
+    "MS": 0.0042,
+    "SCHW": 0.0037,
+    "MCD": 0.0035,
+    "HD": 0.0033,
+    "AMD": 0.0032,
+    "CL": 0.0031,
+    "DHR": 0.0026,
+    "PSX": 0.0025,
+    "APD": 0.0025,
+    "AEP": 0.0021,
+    "VLO": 0.002,
+    "CRM": 0.002,
+    "TJX": 0.002,
+    "V": 0.0019,
+    "ABBV": 0.0018,
+    "HAL": 0.0015,
+    "ABT": 0.0008,
+    "DIS": 0.0007,
+    "DD": 0.0006,
+    "ICE": 0.0005,
+    "TMO": 0.0005,
+    "DUK": 0.0005,
+    "EXC": 0.0005,
+    "COP": 0.0005,
+    "CVX": 0.0004,
+    "EOG": 0.0003,
+    "D": -0.0002,
+    "BA": -0.0004,
+    "AMGN": -0.0004,
+    "AMZN": -0.0004,
+    "COST": -0.0004,
+    "HON": -0.0006,
+    "EMR": -0.0012,
+    "CCI": -0.0013,
+    "BAC": -0.0017,
+    "IBM": -0.0018,
+    "AMAT": -0.0019,
+    "UNP": -0.0021,
+    "MAR": -0.0031,
+    "CSCO": -0.0034,
+    "DE": -0.0035,
+    "PNC": -0.0036,
+    "AMT": -0.0036,
+    "FCX": -0.0039,
+    "BMY": -0.0039,
+    "GILD": -0.0039,
+    "COF": -0.0042,
+    "SHW": -0.0042,
+    "SPG": -0.0044,
+    "BKNG": -0.0048,
+    "ETN": -0.0048,
+    "EQIX": -0.0049,
+    "CAT": -0.0052,
+    "F": -0.0061,
+    "MSFT": -0.0068,
+    "PANW": -0.0073,
+    "CB": -0.0081,
+    "META": -0.0096,
+    "AXP": -0.0099,
+    "ORLY": -0.0102,
+    "GM": -0.0109,
+    "C": -0.011,
+    "SPGI": -0.0111,
+    "RTX": -0.0113,
+    "ECL": -0.0133,
+    "AAPL": -0.0147,
+    "MA": -0.0162,
+    "PM": -0.0175,
+    "CME": -0.018,
+    "GS": -0.0223,
+    "LLY": -0.0228,
+    "ISRG": -0.0245,
+    "NFLX": -0.1018
+   },
+   "loo_issuer": {
+    "total_selection_log": 0.3549,
+    "top_contributors": {
+     "NVDA": 0.0675,
+     "CMG": 0.0603,
+     "MU": 0.049,
+     "GE": 0.034,
+     "SNOW": 0.0299
+    },
+    "selection_excl_top1_log": 0.2874,
+    "selection_excl_top3_log": 0.1656,
+    "selection_excl_top5_log": 0.0916,
+    "n_issuers_positive": 50,
+    "n_issuers_negative": 47,
+    "n_issuers_ever_held": 97
+   },
+   "loo_period": {
+    "fold0": 0.3294,
+    "fold1": 0.3975,
+    "fold2": 0.2607,
+    "fold3": 0.2849
+   },
+   "regime_split": {
+    "allowed_days": 411,
+    "blocked_days": 247,
+    "selection_allowed_log": 0.4805,
+    "selection_blocked_log": -0.1256,
+    "r_cc_allowed_log": 0.8788,
+    "r_cc_blocked_log": -0.1532,
+    "market_allowed_log": 0.3867,
+    "market_blocked_log": 0.1201
+   }
+  }
+ },
+ "arm_a": {
+  "reproduction": {
+   "ret_0bps": true,
+   "ew_log": true,
+   "trades": true,
+   "allowed": true,
+   "blocked": true,
+   "values": {
+    "ret_0bps": 0.1018,
+    "ew_log": 0.2331,
+    "entries": 559,
+    "allowed": 189,
+    "blocked": 73
+   }
+  },
+  "brinson_log_adjusted": {
+   "r_cc": 0.1055,
+   "market": 0.2721,
+   "sector_matched": 0.215,
+   "allocation": -0.0572,
+   "selection": -0.1095
+  },
+  "brinson_log_raw": {
+   "r_cc": 0.0837,
+   "market": 0.2331,
+   "sector_matched": 0.1621,
+   "allocation": -0.071,
+   "selection": -0.0785
+  },
+  "selection_loo_picks_adjusted": {
+   "selection_log": -0.1095,
+   "selection_excl_picks_log": -0.1273,
+   "fallback_days": 0
+  },
+  "per_issuer_selection_log_adjusted": {
+   "AMAT": 0.0791,
+   "AEP": 0.0495,
+   "AAPL": 0.0466,
+   "AVGO": 0.0418,
+   "APD": 0.0209,
+   "GILD": 0.0174,
+   "AMGN": 0.0173,
+   "MU": 0.0158,
+   "BMY": 0.0125,
+   "DUK": 0.0112,
+   "COP": 0.011,
+   "FCX": 0.01,
+   "UNP": 0.0073,
+   "MDT": 0.0056,
+   "LLY": 0.0052,
+   "DD": 0.0047,
+   "EQIX": 0.0045,
+   "NUE": 0.0044,
+   "CL": 0.0042,
+   "ICE": 0.0042,
+   "COST": 0.0039,
+   "ECL": 0.0038,
+   "GE": 0.0038,
+   "BLK": 0.0035,
+   "MSFT": 0.0034,
+   "HAL": 0.0032,
+   "MMM": 0.003,
+   "CRM": 0.0027,
+   "NFLX": 0.0023,
+   "JPM": 0.0019,
+   "GM": 0.0017,
+   "UPS": 0.0016,
+   "KO": 0.0015,
+   "PG": 0.0011,
+   "CMG": 0.001,
+   "JNJ": -0.0001,
+   "HD": -0.0003,
+   "GS": -0.0006,
+   "HON": -0.0008,
+   "RTX": -0.001,
+   "MRK": -0.0011,
+   "PSX": -0.0012,
+   "C": -0.0025,
+   "EXC": -0.0025,
+   "DHR": -0.0028,
+   "NVDA": -0.0028,
+   "MPC": -0.0032,
+   "DOW": -0.0032,
+   "INTC": -0.0033,
+   "EMR": -0.0033,
+   "MO": -0.0037,
+   "AXP": -0.004,
+   "BKNG": -0.0041,
+   "PNC": -0.0043,
+   "MAR": -0.005,
+   "TXN": -0.0053,
+   "AMT": -0.0057,
+   "MCD": -0.0063,
+   "ABBV": -0.0072,
+   "EOG": -0.0077,
+   "LIN": -0.0084,
+   "BAC": -0.0085,
+   "CRWD": -0.0086,
+   "LOW": -0.0086,
+   "CAT": -0.0091,
+   "ADBE": -0.0101,
+   "COF": -0.0109,
+   "D": -0.0114,
+   "ETN": -0.015,
+   "CB": -0.0159,
+   "CME": -0.0167,
+   "DE": -0.0172,
+   "F": -0.0173,
+   "CVX": -0.0185,
+   "ABT": -0.0219,
+   "AMZN": -0.035,
+   "BA": -0.0388,
+   "AMD": -0.0442,
+   "CSCO": -0.0476
+  },
+  "loo_issuer_adjusted": {
+   "total_selection_log": -0.1095,
+   "top_contributors": {
+    "AMAT": 0.0791,
+    "AEP": 0.0495,
+    "AAPL": 0.0466,
+    "AVGO": 0.0418,
+    "APD": 0.0209
+   },
+   "selection_excl_top1_log": -0.1886,
+   "selection_excl_top3_log": -0.3064,
+   "selection_excl_top5_log": -0.3776,
+   "n_issuers_positive": 36,
+   "n_issuers_negative": 46,
+   "n_issuers_ever_held": 82
+  },
+  "blocks_adjusted": {
+   "Q3-2025-partial": {
+    "n_days": 42,
+    "market_log": 0.0591,
+    "allocation_log": 0.0017,
+    "selection_log": 0.0131,
+    "r_cc_log": 0.0739
+   },
+   "Q4-2025": {
+    "n_days": 64,
+    "market_log": 0.0354,
+    "allocation_log": 0.0104,
+    "selection_log": -0.0344,
+    "r_cc_log": 0.0114
+   },
+   "Q1-2026": {
+    "n_days": 61,
+    "market_log": 0.0311,
+    "allocation_log": -0.0396,
+    "selection_log": 0.023,
+    "r_cc_log": 0.0144
+   },
+   "Q2-2026": {
+    "n_days": 62,
+    "market_log": 0.0875,
+    "allocation_log": 0.0156,
+    "selection_log": -0.0567,
+    "r_cc_log": 0.0465
+   },
+   "Q3-2026-partial": {
+    "n_days": 33,
+    "market_log": 0.059,
+    "allocation_log": -0.0453,
+    "selection_log": -0.0544,
+    "r_cc_log": -0.0407
+   }
+  },
+  "loo_period_adjusted": {
+   "Q3-2025-partial": -0.1226,
+   "Q4-2025": -0.0751,
+   "Q1-2026": -0.1324,
+   "Q2-2026": -0.0527,
+   "Q3-2026-partial": -0.0551
+  },
+  "regime_split_adjusted": {
+   "selection_allowed_log": -0.0334,
+   "selection_blocked_log": -0.0761,
+   "allocation_allowed_log": -0.0607,
+   "allocation_blocked_log": 0.0036,
+   "r_cc_allowed_log": 0.1967,
+   "r_cc_blocked_log": -0.0912
+  },
+  "alphabetical_split_adjusted": {
+   "n_alpha_days": 73,
+   "selection_alpha_log": -0.1728,
+   "selection_real_log": 0.0633,
+   "allocation_alpha_log": 0.0417,
+   "allocation_real_log": -0.0988,
+   "r_cc_alpha_log": -0.0379,
+   "r_cc_real_log": 0.1434
+  }
+ },
+ "regime": {
+  "allowed_days": 411,
+  "blocked_days": 247,
+  "source": "raw SPY features via research_runner._regime_mask (same definition as the prior attribution report)"
+ },
+ "concentration": {
+  "method": "RECONSTRUCTION diagnostic (not a registered design): the same C1c signal run with max_positions=20 (rebal 5 / min-hold 10) under v3, 0bps; compared to the registered top-5 on identical dates and prices.",
+  "top5_r_cc_log": 1.0437,
+  "top20_r_cc_log": 0.9498,
+  "concentration_log": 0.0939,
+  "top5_selection_log": 0.2609,
+  "top20_selection_log": 0.242,
+  "top5_allocation_log": 0.276,
+  "top20_allocation_log": 0.201,
+  "top20_trades": 565,
+  "top20_mean_names_held": 18.72,
+  "top20_market_log": 0.5068
+ },
+ "reproduction_all": true
+}
