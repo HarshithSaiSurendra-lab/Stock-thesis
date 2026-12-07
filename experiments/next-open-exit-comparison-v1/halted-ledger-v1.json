@@ -1,0 +1,73 @@
+{
+ "experiment_id": "next-open-exit-comparison-v1",
+ "note": "Halted-replacement cash-and-shares ledger after fees.",
+ "notional": 1000.0,
+ "cost_bps": 10,
+ "engine": {
+  "v3_equity": 697.302,
+  "v2_equity": 997.002,
+  "v3_daily_returns": [
+   0.0,
+   0.0,
+   -0.001,
+   0.0,
+   -0.302,
+   0.0
+  ],
+  "v3_weights_A": [
+   0.0,
+   0.0,
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "v3_weights_B": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   1.0,
+   1.0
+  ]
+ },
+ "ledger_v3": {
+  "tue_entry_cost": 1.0,
+  "cash_after_tue": -1.0,
+  "equity_after_tue": 999.0,
+  "cash_after_wed_halted": -1.0,
+  "thu_proceeds_10x70": 700.0,
+  "cash_after_sale": 699.0,
+  "thu_cost_2p0_x_10bps": 1.998,
+  "cash_available_for_b": 697.002,
+  "b_shares_fractional": 13.94004,
+  "b_shares_whole": 13,
+  "cash_left_if_whole_shares": 47.002,
+  "ledger_equity": 697.002
+ },
+ "fourteen_shares": {
+  "is_gross_notional": true,
+  "gross_proceeds": 700.0,
+  "cost_of_14_shares": 700.0,
+  "cash_available_after_fees": 697.002,
+  "shortfall_if_buying_14": 2.998,
+  "executable_b_shares_fractional": 13.94004,
+  "engine_implied_b_shares": 13.94604
+ },
+ "cash_shortfall": {
+  "engine_overspends": false,
+  "engine_b_position_dollars": 697.302,
+  "cash_available_after_fees": 697.002,
+  "explanation": "The engine holds B at weight 1.0, i.e. $697.302 of B (13.946 shares) \u2014 exactly the equity, so it is fundable. A literal 14-share purchase ($700) would overspend by $2.998, but the engine does not buy 14 shares; '14 shares' is a gross-notional illustration in the comments, not the engine's position. No failing test is warranted for the engine."
+ },
+ "second_order": {
+  "engine_equity": 697.302,
+  "ledger_equity": 697.002,
+  "difference": 0.3,
+  "explanation": "The engine applies the -30% exit return to the equity ($999.00, after the $1.00 entry cost), so its exit loss is $299.70; the literal dollar loss on the gross position is 30% of $1,000 = $300.00. The $0.30 difference is exactly 30% x the $1.00 entry cost. It is 0.03% of the notional and does not change the engine or the reported numbers: the fixture's share counts (10 A, 14 B) are gross-notional illustrations tied to the $1,000 notional, while the engine is self-consistent in weight space (position = equity x weight). In v2 the engine and the ledger agree exactly ($997.002) because the exit return is 0, so no return is applied to the reduced equity base.",
+  "v2_engine_equity": 997.002,
+  "v2_ledger_equity": 997.002,
+  "v2_difference": 0.0
+ },
+ "conclusion": "No engine change, no reported-number change. '14 shares' (and '10 shares') are gross-notional illustrations in the test's comments and the report; they are labelled as such. The executable B position after fees is 13.94 shares (fractional) or 13 whole shares + $47.00 cash. The engine does not overspend."
+}

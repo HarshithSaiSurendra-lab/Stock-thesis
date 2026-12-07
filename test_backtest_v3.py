@@ -297,18 +297,39 @@ def test_v3_halted_exit_replacement_purchase_waits_for_proceeds():
     the capital constraint (row-sum <= 1.0) must hold every day and
     B's entry is deferred to Thu.
 
-    Shares / cash / timing (on $1,000 notional):
-      Tue Jan 6: buy A — 10 shares x $100 = $1,000. Entry cost $1.00.
-        Equity $999.00. Weights A 1.0, B 0.
-      Wed Jan 7 (halted): A still held — 10 shares, valued at the
-        last close $100 = $1,000. No return, no cost. B: 0 shares —
-        cannot buy: no cash (the full $999 equity is in A). Weights
-        A 1.0, B 0. Row-sum 1.0.
-      Thu Jan 8: A sells at the $70 open — 10 x $70 = $700. B buys
-        with the $700 proceeds — 14 shares x $50 = $700. Weights
-        A 0, B 1.0. Row-sum 1.0. Exit/entry cost: weight change
-        2.0 (A 1.0 out + B 1.0 in) x 10/10000 = 0.002.
-      Fri Jan 9: B held, 14 shares at $50, flat. Weights A 0, B 1.0.
+    Shares / cash / timing (on $1,000 notional). Share counts below are
+    GROSS-NOTIONAL illustrations tied to the $1,000 notional (the engine
+    is self-consistent in weight space: position = equity x weight, so
+    after the $1.00 Tue entry cost the engine holds A at weight 1.0 of
+    the $999.00 equity, i.e. 9.99 shares, not 10):
+      Tue Jan 6: buy A — 10 shares x $100 = $1,000 (gross-notional).
+        Entry cost $1.00. Equity $999.00. Weights A 1.0, B 0.
+      Wed Jan 7 (halted): A still held — 10 shares (gross-notional),
+        valued at the last close $100 = $1,000. No return, no cost.
+        B: 0 shares — cannot buy: no cash (the full $999 equity is in
+        A). Weights A 1.0, B 0. Row-sum 1.0.
+      Thu Jan 8: A sells at the $70 open — 10 x $70 = $700
+        (gross-notional). B buys with the proceeds — 14 shares x $50
+        = $700 (GROSS-NOTIONAL: after the $1.998 Thu cost the cash
+        available is $697.002, so the executable B position is 13.94
+        shares (fractional) or 13 whole shares + $47.00 cash; the
+        engine holds B at weight 1.0 = $697.302, i.e. 13.946 shares.
+        A literal 14-share purchase would overspend by $2.998, but
+        the engine does not buy 14 shares). Weights A 0, B 1.0.
+        Row-sum 1.0. Exit/entry cost: weight change 2.0 (A 1.0 out +
+        B 1.0 in) x 10/10000 = 0.002.
+      Fri Jan 9: B held, ~13.94 shares at $50 (gross-notional 14),
+        flat. Weights A 0, B 1.0.
+
+    Second-order note: the engine's equity ($697.302) differs from a
+    literal cash-and-shares ledger ($697.002) by $0.30. The engine
+    applies the -30% exit return to the equity ($999.00, after the
+    $1.00 entry cost), so its exit loss is $299.70; the literal dollar
+    loss on the gross position is 30% of $1,000 = $300.00. The $0.30
+    is exactly 30% x the $1.00 entry cost (0.03% of the notional) and
+    does not change the engine or the reported numbers. In v2 the
+    engine and the ledger agree exactly ($997.002) because the exit
+    return is 0.
 
     Daily returns (v3, cost_bps=10): Tue -0.001 (entry cost only;
     entry-day intraday is 0). Wed 0.00 (halted — A forced to 0, B

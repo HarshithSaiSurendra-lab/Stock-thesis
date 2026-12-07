@@ -1,0 +1,31 @@
+{
+ "experiment_id": "next-open-exit-comparison-v1",
+ "note": "Matched-vintage SRE re-fetch (both adjustments, same session).",
+ "fetched_at_utc": "2026-12-07T02:07:25.892305+00:00",
+ "symbol": "SRE",
+ "ex_date": "2024-03-20",
+ "prev_date": "2024-03-19",
+ "declared_div_per_share": 0.62,
+ "prices": {
+  "raw_close_prev": 71.09,
+  "raw_open_ex": 70.38,
+  "raw_close_ex": 69.77,
+  "adj_close_prev": 65.24,
+  "adj_open_ex": 65.16,
+  "adj_close_ex": 64.59
+ },
+ "overnight": {
+  "raw_overnight_return": -0.009987,
+  "declared_div_yield_vs_raw_close_prev": 0.008721,
+  "raw_plus_div_overnight": -0.001266,
+  "adj_overnight_return": -0.001226,
+  "residual_pp_raw_plus_div_minus_adj": -0.004,
+  "residual_bps": -0.4
+ },
+ "full_day": {
+  "raw_price_return": -0.018568,
+  "raw_plus_div": -0.009847,
+  "adj_total_return": -0.009963,
+  "residual_pp_adj_minus_raw_plus_div": -0.0117
+ }
+}

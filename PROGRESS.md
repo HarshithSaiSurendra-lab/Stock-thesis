@@ -2475,3 +2475,12 @@ Development-only comparison of v3 (next-open exit) vs v2 (prior-close) on identi
 **Decisions:** none. No January adoption, no candidate changes. H7 stays in its existing candidate slot; H3 unpromoted; Ridge closed. Results brought back before any January convention change, as instructed.
 
 Sheet row 287; registry `next-open-exit-comparison-v1` (53 lines).
+
+## 2026-12-06 — v3 follow-up: SRE overnight + halted ledger — COMPLETED, verified, logged
+
+Two narrow questions before v3 adoption, both settled. **Neither changes the engine or the reported numbers. Both change only the wording.**
+
+- **SRE overnight:** a matched-vintage Alpaca re-fetch reconciles raw+div −0.1266% vs adjusted −0.1226% to **−0.4 bps**. The +19.5 bps residual was a **vintage artifact** (cached adjusted Mar 20 open $65.00 is $0.16 below the fresh $65.16; raw prices identical). Residual **resolved**, not unresolved. SRE **was** held before the ex-date (0.2 on Mar 19 and Mar 20, continuously since Mar 12), so the dividend was earned (0.1744% of portfolio under v3). Addendum applied to the report's SRE section.
+- **Halted ledger:** "14 shares" **is** gross-notional. Executable B after fees is **13.94 shares (fractional) or 13 whole + $47.00 cash**. The engine does **not** overspend (B = equity $697.302, 13.946 shares); a literal 14-share purchase would overspend by $2.998 — **no failing test warranted**. Second-order engine-vs-ledger difference **$0.30** (0.03% of notional), confirmed, immaterial; v2 agrees exactly ($997.002). Wording labelled gross-notional in the test's comments and the report's halted section (0 assertions changed).
+
+Full research suite **451 passed** (Milo re-ran it). Legacy + v2 untouched. No January adoption, no candidate changes. Sheet row 288; registry 54 lines.

@@ -1,0 +1,239 @@
+{
+ "experiment_id": "next-open-exit-comparison-v1",
+ "note": "Follow-up v1: SRE overnight reconciliation (matched vintage) + halted-replacement ledger after fees.",
+ "lead": {
+  "changes_engine": false,
+  "changes_reported_numbers": false,
+  "changes_only_wording": true,
+  "summary": "Neither finding changes the engine or the reported numbers. Q1: the matched-vintage re-fetch reconciles the SRE overnight move to -0.4 bps; the +19.5 bps residual in the report was a vintage artifact (resolved, not unresolved). SRE was held before the ex-date, so the dividend was earned. Q2: '14 shares' is a gross-notional illustration; the executable B position after fees is 13.94 shares (fractional) or 13 whole shares + $47.00 cash. The engine does not overspend (no failing test warranted). The second-order engine-vs-ledger difference is $0.30 (0.03% of notional) and does not matter."
+ },
+ "question_1a_sre_overnight": {
+  "report_cached_prices": {
+   "raw_close_prev": 71.09,
+   "raw_open_ex": 70.38,
+   "raw_close_ex": 69.77,
+   "adj_close_prev": 65.21,
+   "adj_open_ex": 65.0,
+   "adj_close_ex": 64.56,
+   "raw_overnight": -0.009987,
+   "declared_yield": 0.008721,
+   "raw_plus_div_overnight": -0.001266,
+   "adj_overnight": -0.00322,
+   "residual_bps_raw_plus_div_minus_adj": 19.54
+  },
+  "matched_vintage_refetch": {
+   "experiment_id": "next-open-exit-comparison-v1",
+   "note": "Matched-vintage SRE re-fetch (both adjustments, same session).",
+   "fetched_at_utc": "2026-12-07T02:07:25.892305+00:00",
+   "symbol": "SRE",
+   "ex_date": "2024-03-20",
+   "prev_date": "2024-03-19",
+   "declared_div_per_share": 0.62,
+   "prices": {
+    "raw_close_prev": 71.09,
+    "raw_open_ex": 70.38,
+    "raw_close_ex": 69.77,
+    "adj_close_prev": 65.24,
+    "adj_open_ex": 65.16,
+    "adj_close_ex": 64.59
+   },
+   "overnight": {
+    "raw_overnight_return": -0.009987,
+    "declared_div_yield_vs_raw_close_prev": 0.008721,
+    "raw_plus_div_overnight": -0.001266,
+    "adj_overnight_return": -0.001226,
+    "residual_pp_raw_plus_div_minus_adj": -0.004,
+    "residual_bps": -0.4
+   },
+   "full_day": {
+    "raw_price_return": -0.018568,
+    "raw_plus_div": -0.009847,
+    "adj_total_return": -0.009963,
+    "residual_pp_adj_minus_raw_plus_div": -0.0117
+   }
+  },
+  "residual": {
+   "report_bps": 19.54,
+   "matched_vintage_bps": -0.4,
+   "status": "resolved",
+   "cause": "Vintage artifact: the cached adjusted CSVs' Mar 20 open ($65.00) is $0.16 below a fresh same-vintage Alpaca fetch ($65.16); the raw prices are identical between the cache and the fresh fetch. The cached CSVs' CLOSE-based ratio step correctly implies the $0.62 dividend, but the OPEN-based ratio step implies only ~$0.48 \u2014 the cached adjusted Mar 20 open is stale. No price was adjusted to force the reconciliation."
+  },
+  "full_day_matched_vintage_residual_bps": -1.17
+ },
+ "question_1b_sre_held": {
+  "held_weights": {
+   "experiment_id": "next-open-exit-comparison-v1",
+   "note": "H7 target vs held weights around SRE Mar 20, 2024 ex-date.",
+   "symbol": "SRE",
+   "ex_date": "2024-03-20",
+   "prev_date": "2024-03-19",
+   "window": [
+    {
+     "date": "2024-03-12",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-13",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-14",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-15",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-18",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-19",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-20",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-21",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-22",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    },
+    {
+     "date": "2024-03-25",
+     "target_weight": 0.2,
+     "held_weight": 0.2,
+     "w_prev": 0.2
+    }
+   ],
+   "held_on_mar_19": 0.2,
+   "held_on_mar_20": 0.2,
+   "target_on_mar_20": 0.2,
+   "w_prev_on_ex_date": 0.2,
+   "dividend_earned_by_h7": true,
+   "div_credit_per_dollar_of_portfolio": 0.001744,
+   "conclusion": "SRE was HELD before the ex-date; the dividend was earned by H7."
+  },
+  "held_on_mar_19": 0.2,
+  "held_on_mar_20": 0.2,
+  "target_on_mar_20": 0.2,
+  "w_prev_on_ex_date": 0.2,
+  "dividend_earned_by_h7": true,
+  "div_credit_per_dollar_of_portfolio": 0.001744,
+  "method_note": "The find_real_exdiv.py 'held' criterion (target weight positive ON the ex-date) is imprecise on its own \u2014 a target weight on Mar 20 means the stock is held on Mar 21 under the engine's 1-bar lag, not Mar 20. The held weights (not the target on the ex-date) are the correct check, and they confirm SRE was held at 0.2 continuously from at least Mar 12 through Mar 25 (min-hold lock)."
+ },
+ "question_2_halted_ledger": {
+  "experiment_id": "next-open-exit-comparison-v1",
+  "note": "Halted-replacement cash-and-shares ledger after fees.",
+  "notional": 1000.0,
+  "cost_bps": 10,
+  "engine": {
+   "v3_equity": 697.302,
+   "v2_equity": 997.002,
+   "v3_daily_returns": [
+    0.0,
+    0.0,
+    -0.001,
+    0.0,
+    -0.302,
+    0.0
+   ],
+   "v3_weights_A": [
+    0.0,
+    0.0,
+    1.0,
+    1.0,
+    0.0,
+    0.0
+   ],
+   "v3_weights_B": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ]
+  },
+  "ledger_v3": {
+   "tue_entry_cost": 1.0,
+   "cash_after_tue": -1.0,
+   "equity_after_tue": 999.0,
+   "cash_after_wed_halted": -1.0,
+   "thu_proceeds_10x70": 700.0,
+   "cash_after_sale": 699.0,
+   "thu_cost_2p0_x_10bps": 1.998,
+   "cash_available_for_b": 697.002,
+   "b_shares_fractional": 13.94004,
+   "b_shares_whole": 13,
+   "cash_left_if_whole_shares": 47.002,
+   "ledger_equity": 697.002
+  },
+  "fourteen_shares": {
+   "is_gross_notional": true,
+   "gross_proceeds": 700.0,
+   "cost_of_14_shares": 700.0,
+   "cash_available_after_fees": 697.002,
+   "shortfall_if_buying_14": 2.998,
+   "executable_b_shares_fractional": 13.94004,
+   "engine_implied_b_shares": 13.94604
+  },
+  "cash_shortfall": {
+   "engine_overspends": false,
+   "engine_b_position_dollars": 697.302,
+   "cash_available_after_fees": 697.002,
+   "explanation": "The engine holds B at weight 1.0, i.e. $697.302 of B (13.946 shares) \u2014 exactly the equity, so it is fundable. A literal 14-share purchase ($700) would overspend by $2.998, but the engine does not buy 14 shares; '14 shares' is a gross-notional illustration in the comments, not the engine's position. No failing test is warranted for the engine."
+  },
+  "second_order": {
+   "engine_equity": 697.302,
+   "ledger_equity": 697.002,
+   "difference": 0.3,
+   "explanation": "The engine applies the -30% exit return to the equity ($999.00, after the $1.00 entry cost), so its exit loss is $299.70; the literal dollar loss on the gross position is 30% of $1,000 = $300.00. The $0.30 difference is exactly 30% x the $1.00 entry cost. It is 0.03% of the notional and does not change the engine or the reported numbers: the fixture's share counts (10 A, 14 B) are gross-notional illustrations tied to the $1,000 notional, while the engine is self-consistent in weight space (position = equity x weight). In v2 the engine and the ledger agree exactly ($997.002) because the exit return is 0, so no return is applied to the reduced equity base.",
+   "v2_engine_equity": 997.002,
+   "v2_ledger_equity": 997.002,
+   "v2_difference": 0.0
+  },
+  "conclusion": "No engine change, no reported-number change. '14 shares' (and '10 shares') are gross-notional illustrations in the test's comments and the report; they are labelled as such. The executable B position after fees is 13.94 shares (fractional) or 13 whole shares + $47.00 cash. The engine does not overspend."
+ },
+ "edits_made": [
+  "test_backtest_v3.py: halted-replacement test's comments now label the share counts (10 A, 14 B) as gross-notional, state the executable B position (13.94 fractional / 13 whole + $47.00 cash), and note the $0.30 second-order difference. No assertion changed.",
+  "experiments/next-open-exit-comparison-v1.md: halted-replacement section now labels '14 shares' gross-notional with the executable figure and the $0.30 second-order note. No number changed."
+ ],
+ "edits_not_made": [
+  "The report's SRE section was NOT edited here; it needs a short addendum noting the matched-vintage overnight reconciliation (-0.4 bps, residual resolved as a vintage artifact). The parent decides.",
+  "No failing test was added: the engine does not overspend (its B position is exactly the equity). A literal 14-share purchase would overspend by $2.998, but the engine does not buy 14 shares."
+ ],
+ "files": [
+  "experiments/next-open-exit-comparison-v1/sre-overnight-and-halted-ledger-v1.md",
+  "experiments/next-open-exit-comparison-v1/sre-overnight-and-halted-ledger-v1.json",
+  "experiments/next-open-exit-comparison-v1/fetch_sre_matched_vintage.py",
+  "experiments/next-open-exit-comparison-v1/sre-matched-vintage-refetch-v1.json",
+  "experiments/next-open-exit-comparison-v1/check_sre_held_weights.py",
+  "experiments/next-open-exit-comparison-v1/sre-held-weights-v1.json",
+  "experiments/next-open-exit-comparison-v1/build_halted_ledger.py",
+  "experiments/next-open-exit-comparison-v1/halted-ledger-v1.json"
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "experiment_id": "next-open-exit-comparison-v1",
+ "note": "H7 target vs held weights around SRE Mar 20, 2024 ex-date.",
+ "symbol": "SRE",
+ "ex_date": "2024-03-20",
+ "prev_date": "2024-03-19",
+ "window": [
+  {
+   "date": "2024-03-12",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-13",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-14",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-15",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-18",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-19",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-20",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-21",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-22",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  },
+  {
+   "date": "2024-03-25",
+   "target_weight": 0.2,
+   "held_weight": 0.2,
+   "w_prev": 0.2
+  }
+ ],
+ "held_on_mar_19": 0.2,
+ "held_on_mar_20": 0.2,
+ "target_on_mar_20": 0.2,
+ "w_prev_on_ex_date": 0.2,
+ "dividend_earned_by_h7": true,
+ "div_credit_per_dollar_of_portfolio": 0.001744,
+ "conclusion": "SRE was HELD before the ex-date; the dividend was earned by H7."
+}

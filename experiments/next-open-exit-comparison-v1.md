@@ -118,17 +118,32 @@ The signal wants A out and B in, both decided after Tue's close. Dates (correct 
 the single-symbol halted test's comments label these one day earlier; its numbers are
 right): Fri Jan 2, Mon Jan 5, **Tue Jan 6, Wed Jan 7, Thu Jan 8**, Fri Jan 9, 2026.
 
-Shares / cash / timing (on $1,000 notional):
+Shares / cash / timing (on $1,000 notional). Share counts are gross-notional
+illustrations tied to the $1,000 notional — the engine is self-consistent in
+weight space (position = equity × weight), so after the $1.00 Tue entry cost
+it holds A at weight 1.0 of the $999.00 equity, i.e. 9.99 shares, not 10:
 
-- **Tue Jan 6:** buy A — 10 shares × $100 = $1,000. Entry cost $1.00. Equity $999.00.
+- **Tue Jan 6:** buy A — 10 shares × $100 = $1,000 (gross-notional). Entry cost $1.00. Equity $999.00.
   Weights A 1.0, B 0.
-- **Wed Jan 7 (halted):** A still held — 10 shares, valued at the last close $100 =
+- **Wed Jan 7 (halted):** A still held — 10 shares (gross-notional), valued at the last close $100 =
   $1,000. No return, no cost. **B: 0 shares — cannot buy: no cash** (the full $999
   equity is in A). Weights A 1.0, B 0. Row-sum 1.0.
-- **Thu Jan 8:** A sells at the $70 open — 10 × $70 = $700. **B buys with the $700
-  proceeds — 14 shares × $50 = $700.** Weights A 0, B 1.0. Row-sum 1.0. Exit/entry
+- **Thu Jan 8:** A sells at the $70 open — 10 × $70 = $700 (gross-notional). **B buys
+  with the proceeds — 14 shares × $50 = $700 (gross-notional: after the $1.998 Thu
+  cost the cash available is $697.002, so the executable B position is 13.94 shares
+  (fractional) or 13 whole shares + $47.00 cash; the engine holds B at weight 1.0 =
+  $697.302, i.e. 13.946 shares. A literal 14-share purchase would overspend by
+  $2.998, but the engine does not buy 14 shares).** Weights A 0, B 1.0. Row-sum 1.0. Exit/entry
   cost: weight change 2.0 (A 1.0 out + B 1.0 in) × 10/10000 = 0.002.
-- **Fri Jan 9:** B held, 14 shares at $50, flat. Weights A 0, B 1.0.
+- **Fri Jan 9:** B held, ~13.94 shares at $50 (gross-notional 14), flat. Weights A 0, B 1.0.
+
+Second-order note: the engine's equity ($697.302) differs from a literal cash-and-shares
+ledger ($697.002) by $0.30. The engine applies the −30% exit return to the equity
+($999.00, after the $1.00 entry cost), so its exit loss is $299.70; the literal dollar
+loss on the gross position is 30% of $1,000 = $300.00. The $0.30 is exactly 30% × the
+$1.00 entry cost (0.03% of the notional) and does not change the engine or the reported
+numbers. In v2 the engine and the ledger agree exactly ($997.002) because the exit
+return is 0.
 
 The test asserts all three: (a) A's weight is 1.0 on Wed (frozen, valued at $100, no
 return, no cost Wed); (b) B's weight is 0 on Wed and 1.0 on Thu (B's entry waits until
@@ -178,6 +193,21 @@ The two paths reconcile to the same total return to ~1.2 bps. The residual is da
   move (~−0.13%). Adjusted overnight: −0.3220% — the adjusted open does NOT drop by
   the dividend; it only carries the overnight market move on a total-return basis.
   Intraday: raw −0.8667%, adjusted −0.6769%.
+
+**Addendum (Dec 6, 2026, follow-up): the overnight residual is RESOLVED, not
+unresolved.** The cached figures above disagree overnight (raw+div −0.127% vs adjusted
+−0.3220%, a +19.5 bps residual) even though the full day agrees to +1.21 bps. A
+matched-vintage re-fetch (Alpaca, Dec 7, 2026 ~02:07 UTC, both adjustments in the same
+session) reconciles the overnight move to **−0.4 bps**: raw+div −0.1266% vs adjusted
+−0.1226%. The cached adjusted Mar 20 open ($65.00) is $0.16 below the fresh
+same-vintage fetch ($65.16); the raw prices are identical between cache and fresh fetch.
+The +19.5 bps residual was a vintage artifact in the cached adjusted open. The
+comparison's reported numbers are unchanged (they ran on the cached prices; the
+matched-vintage full day still agrees to ~1.2 bps). SRE **was** held before the
+ex-date — target 0.2, held 0.2, w_prev 0.2 on Mar 19 and Mar 20, continuously since
+Mar 12 — so the dividend was earned by H7 (0.1744% of portfolio under the v3 rule;
+in the adjusted-price runs it is already in the prices). Details in
+`sre-overnight-and-halted-ledger-v1.md`.
 
 **Method caveat (honest):** the adj/raw ratio-step scan is NOISY. It returned 1,633
 candidates, including clear false positives on non-dividend payers (MU, SNOW, NFLX,
