@@ -384,6 +384,124 @@ def test_v3_halted_exit_replacement_purchase_waits_for_proceeds():
     assert float(v2.equity_curve.iloc[-1]) == pytest.approx(0.997002)
 
 
+def test_v3_cash_only_ledger_fee_reserved_before_sizing():
+    """Fee-inclusive, CASH-ONLY ledger for the halted replacement (A -> B).
+
+    A literal cash-and-shares ledger (not the engine's weight-space
+    accounting), on the SAME fixture as the halted-replacement test
+    above (A $100 Tue, halted Wed, $70 open Thu; B flat $50; $1,000
+    starting cash; 10bps per leg). It does three things the engine
+    does NOT do:
+      (1) RESERVES the entry fee BEFORE sizing: the position is sized
+          to the cash NET of the fee — N = cash / (price x (1 + f)),
+          not cash / price. On $1,000 at $100 and 10bps that is
+          1000 / (100 x 1.001) = 9.990010 shares, not 10.
+      (2) CHARGES costs on the ACTUAL TRADED AMOUNTS: fee = f x
+          dollars traded (not f x weight change x equity, as the
+          engine does).
+      (3) CHECKS CASH AFTER EVERY FILL: cash >= 0 after each trade
+          (a negative cash balance fails the test). The -1e-9
+          tolerance below is floating-point noise only (the exact
+          arithmetic gives $0.00; a real shortfall would be dollars).
+
+    Ledger (hand-computed; every expected value is a literal):
+      Tue Jan 6: buy A at $100. N_A = 1000 / (100 x 1.001)
+          = 9.990010 shares. Traded = 9.990010 x 100 = $999.000999.
+          Fee = 0.001 x 999.000999 = $0.999001. Total $1,000.00.
+          Cash after = $0.00. Equity = $999.000999.
+      Wed Jan 7 (halted): no trade, no return, no cost. Cash $0.00,
+          A held (9.990010 shares), equity $999.000999.
+      Thu Jan 8: sell A at the $70 open. Proceeds = 9.990010 x 70
+          = $699.300699. Sell fee = 0.001 x 699.300699 = $0.699301.
+          Cash after sell = $698.601399. Buy B at $50, reserving the
+          buy fee first: N_B = 698.601399 / (50 x 1.001) = 13.958070
+          shares. Traded = 13.958070 x 50 = $697.903495. Fee = 0.001
+          x 697.903495 = $0.697903. Total $698.601399. Cash after
+          = $0.00. Equity = $697.903495.
+      Fri Jan 9: B held flat at $50. No trade. Cash $0.00, equity
+          $697.903495.
+    Total ledger fees = 0.999001 + 0.699301 + 0.697903 = $2.396205.
+
+    DOCUMENTED DIFFERENCE vs v3 (the engine intentionally
+    APPROXIMATES this ledger; it does not execute exactly):
+    v3's equity on the same fixture is 0.697302 x $1,000 = $697.302.
+    The ledger's equity is $697.903495. Difference = $0.601495
+    (ledger higher). Almost all of it is the FEE METHODOLOGY: v3
+    charges cost = weight_change x cost_bps as a fraction of the
+    EQUITY (Tue 0.001 x $1,000 = $1.00; Thu 0.002 x $999.00 = $1.998;
+    total $2.998), while the ledger charges cost_bps x the ACTUAL
+    dollars traded (total $2.396205). On a losing exit the actual
+    traded amounts ($699.30 out, $697.90 in) are smaller than the
+    equity-based charge, so v3 charges $0.601795 more. The remaining
+    $0.0003 is the second-order return-base effect (v3 applies the
+    -30% exit to the $999.00 equity, a $299.70 loss; the ledger's
+    loss is 9.990010 x $30 = $299.700300 — the ledger's position is
+    sized net of the fee, so gross ~= equity and this term is
+    negligible here, unlike the $0.30 in the gross-notional ledger
+    where the position was 10 shares / $1,000 on $999.00 equity).
+    The engine is self-consistent in weight space (position = equity
+    x weight); the ledger is the literal dollar accounting. Neither
+    is "wrong" — they are different accountings, and the $0.601495
+    gap is the documented difference between them. The engine does
+    NOT overspend: its B position ($697.302) is exactly its equity.
+    """
+    f = 0.001  # 10bps per leg
+    # Tue Jan 6: buy A at $100, reserving the entry fee before sizing.
+    n_a = 1000.0 / (100.0 * (1.0 + f))  # 9.990010, not 10
+    traded_a = n_a * 100.0  # $999.000999
+    fee_a = f * traded_a  # $0.999001
+    cash = 1000.0 - traded_a - fee_a  # $0.00
+    assert cash >= -1e-9, f"cash went negative after Tue buy: {cash}"
+    assert cash == pytest.approx(0.0, abs=1e-9)
+    assert n_a == pytest.approx(9.990010, abs=1e-6)
+    assert traded_a == pytest.approx(999.000999, abs=1e-6)
+    assert fee_a == pytest.approx(0.999001, abs=1e-6)
+    equity_tue = n_a * 100.0  # $999.000999
+    assert equity_tue == pytest.approx(999.000999, abs=1e-6)
+    # Wed Jan 7 (halted): no trade, no return, no cost.
+    assert cash >= -1e-9, f"cash went negative on halted Wed: {cash}"
+    assert cash == pytest.approx(0.0, abs=1e-9)
+    # Thu Jan 8: sell A at the $70 open; fee on the actual proceeds.
+    proceeds_a = n_a * 70.0  # $699.300699
+    fee_sell_a = f * proceeds_a  # $0.699301
+    cash = cash + proceeds_a - fee_sell_a  # $698.601399
+    assert cash >= 0.0, f"cash went negative after Thu sell: {cash}"
+    assert cash == pytest.approx(698.601399, abs=1e-6)
+    assert proceeds_a == pytest.approx(699.300699, abs=1e-6)
+    assert fee_sell_a == pytest.approx(0.699301, abs=1e-6)
+    # Thu: buy B at $50, reserving the buy fee before sizing.
+    n_b = cash / (50.0 * (1.0 + f))  # 13.958070, not 698.601399/50 = 13.972028
+    traded_b = n_b * 50.0  # $697.903495
+    fee_b = f * traded_b  # $0.697903
+    cash = cash - traded_b - fee_b  # $0.00
+    assert cash >= -1e-9, f"cash went negative after Thu buy: {cash}"
+    assert cash == pytest.approx(0.0, abs=1e-9)
+    assert n_b == pytest.approx(13.958070, abs=1e-6)
+    assert traded_b == pytest.approx(697.903495, abs=1e-6)
+    assert fee_b == pytest.approx(0.697903, abs=1e-6)
+    equity_thu = n_b * 50.0  # $697.903495
+    assert equity_thu == pytest.approx(697.903495, abs=1e-6)
+    # Fri Jan 9: B held flat at $50. No trade.
+    assert cash >= -1e-9, f"cash went negative on Fri: {cash}"
+    assert cash == pytest.approx(0.0, abs=1e-9)
+    # Total ledger fees: 0.999001 + 0.699301 + 0.697903 = $2.396205.
+    assert fee_a + fee_sell_a + fee_b == pytest.approx(2.396205, abs=1e-6)
+    # --- Compare to v3 on the same fixture (same prices, signal, mask) ---
+    dates, opens, closes = _exit_halted_replacement_prices()
+    signal = _exit_halted_replacement_signal(dates)
+    mask = _exit_halted_replacement_mask(dates)
+    res = run_backtest_v3(opens, closes, signal, _cfg(cost_bps=10, max_positions=2),
+                          halt_mask=mask)
+    v3_equity = float(res.equity_curve.iloc[-1]) * 1000.0  # $697.302
+    assert v3_equity == pytest.approx(697.302, abs=1e-3)
+    # Documented difference (ledger - v3): $697.903495 - $697.302
+    # = $0.601495, almost all of it the fee methodology (v3 charges
+    # $2.998 on the equity; the ledger charges $2.396205 on the
+    # actual traded amounts). v3 approximates the ledger; it does not
+    # execute exactly.
+    assert equity_thu - v3_equity == pytest.approx(0.601495, abs=1e-3)
+
+
 # ---- Dividend: credited to w_prev, exactly once ----
 
 def _dividend_fixture():

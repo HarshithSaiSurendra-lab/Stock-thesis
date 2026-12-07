@@ -1,0 +1,105 @@
+{
+ "experiment_id": "january-v3-registration-v1",
+ "note": "V4-panel construction-(a) base train reference under v3, on adjusted prices. Development window only. REFERENCE ONLY, not a gate input.",
+ "window": {
+  "start": "2024-01-02",
+  "end": "2026-08-17",
+  "n_days": 658
+ },
+ "construction": {
+  "panel": "v4_regime_quality_risk",
+  "rebalance_every": 1,
+  "min_hold_days": 1,
+  "max_positions": 5,
+  "long_only": true,
+  "initial_capital": 1000.0,
+  "engine": "backtest_v3.py",
+  "execution_version": "v3",
+  "exit_valuation": "next_open",
+  "price_adjustment": "ALL",
+  "price_data": "adjusted OHLC (Alpaca Adjustment.ALL, total-return) + RAW volume (carried from the raw cache; adjusted volume is on an unexplained scale and is not used for the volume features)",
+  "costs_per_leg_bps": [
+   0.0,
+   10.0,
+   20.0
+  ]
+ },
+ "reproduction_gate": {
+  "legacy_on_raw_v4_panel": {
+   "10.0": {
+    "total_return": -0.2586,
+    "trades": 1057
+   },
+   "20.0": {
+    "total_return": -0.5135,
+    "trades": 1057
+   }
+  },
+  "expected_from_archived": {
+   "10.0": {
+    "total_return": -0.2586,
+    "trades": 1057
+   },
+   "20.0": {
+    "total_return": -0.5135,
+    "trades": 1057
+   }
+  },
+  "source": "experiments/results/exp-technical-only-v1.json (train section)",
+  "passed": true
+ },
+ "v3_train_reference": {
+  "0.0": {
+   "total_return": 0.2016,
+   "sharpe": 0.482,
+   "max_drawdown": -0.1914,
+   "trades": 737,
+   "capital_check": {
+    "max_row_sum": 1.0,
+    "gross_leverage": 1.0,
+    "n_days_over_budget": 0,
+    "over_budget_dates": []
+   },
+   "open_fallback_count": 0,
+   "halted_symbol_days": 0,
+   "dividends_credited": 0.0,
+   "exit_valuation": "next_open",
+   "execution_version": "v3"
+  },
+  "10.0": {
+   "total_return": -0.1043,
+   "sharpe": -0.273,
+   "max_drawdown": -0.3104,
+   "trades": 737,
+   "capital_check": {
+    "max_row_sum": 1.0,
+    "gross_leverage": 1.0,
+    "n_days_over_budget": 0,
+    "over_budget_dates": []
+   },
+   "open_fallback_count": 0,
+   "halted_symbol_days": 0,
+   "dividends_credited": 0.0,
+   "exit_valuation": "next_open",
+   "execution_version": "v3"
+  },
+  "20.0": {
+   "total_return": -0.3326,
+   "sharpe": -0.943,
+   "max_drawdown": -0.4613,
+   "trades": 737,
+   "capital_check": {
+    "max_row_sum": 1.0,
+    "gross_leverage": 1.0,
+    "n_days_over_budget": 0,
+    "over_budget_dates": []
+   },
+   "open_fallback_count": 0,
+   "halted_symbol_days": 0,
+   "dividends_credited": 0.0,
+   "exit_valuation": "next_open",
+   "execution_version": "v3"
+  }
+ },
+ "no_january_forecast": "These are train-window development figures for the v4 base. They are NOT an estimate for January. The January effect of the v3 convention could be smaller, larger, or negative."
+}

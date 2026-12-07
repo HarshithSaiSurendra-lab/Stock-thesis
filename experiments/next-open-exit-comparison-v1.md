@@ -155,6 +155,19 @@ Contrast: v2 gives the same capital timing (B deferred to Thu) but values A's ex
 Tuesday's $100 close, so equity **0.997002**. The capital timing is the same in both
 engines; only the exit PRICE differs.
 
+Two claims must not be conflated here. **"The replacement waited for the sale" is
+DEMONSTRATED** — assertion (b) above (B's weight 0 on Wed, 1.0 on Thu) plus the
+row-sum ≤ 1.0 constraint every day prove B's entry waited until A's exit actually
+executed. **"Cash never went negative" is NOT demonstrated** — the engine's
+weight-space accounting does not track cash and never asserts cash ≥ 0; it proves the
+replacement waited, not that cash stayed non-negative. (The literal ledger, built on
+the gross-notional "10 shares," shows cash at −$1.00 after Tue — but that −$1.00 is an
+artifact of the gross-notional share count: the engine's actual position is 9.99
+shares / $999.00 with cash $0, not 10 shares for $1,000 plus a $1.00 fee. Whether
+cash "never went negative" is not proven by the engine; the fee-inclusive, cash-only
+example in the follow-up note addresses it directly by reserving the fee before sizing
+and checking cash after every fill.)
+
 ## Real ex-dividend example — SRE, ex-date Mar 20, 2024 (Addition 2)
 
 One real ex-dividend date for a stock held by H7 in the train window, verified against

@@ -128,6 +128,20 @@ gross-notional illustration in the comments, not the engine's position. There is
 shortfall in the engine's own accounting. (If a reader takes the comments literally,
 they will find the $2.998 shortfall — which is why the gross-notional label matters.)
 
+Two claims must not be conflated here. **"The replacement waited for the sale" is
+DEMONSTRATED** — the test asserts B's weight is 0 on Wed and 1.0 on Thu, and the
+row-sum ≤ 1.0 constraint holds every day, so B's entry waited until A's exit actually
+executed. **"Cash never went negative" is NOT demonstrated** — the engine's
+weight-space accounting does not track cash and never asserts cash ≥ 0; it proves the
+replacement waited, not that cash stayed non-negative. (The literal ledger, built on
+the gross-notional "10 shares," shows cash at −$1.00 after Tue — but that −$1.00 is an
+artifact of the gross-notional share count: the engine's actual position is 9.99
+shares / $999.00 with cash $0, not 10 shares for $1,000 plus a $1.00 fee. Whether
+cash "never went negative" is not proven by the engine. The fee-inclusive, cash-only
+example added in the Dec 7, 2026 registration follow-up addresses it directly: it
+reserves the entry fee before sizing, charges costs on the actual traded amounts, and
+checks cash after every fill.)
+
 ## Question 2(d) — Second-order: engine equity vs literal ledger
 
 **Confirmed: the difference is $0.30** (engine $697.302 vs literal ledger $697.002), 0.03%
@@ -142,6 +156,52 @@ to the $1,000 notional; the engine is self-consistent in weight space (position 
 × weight). In v2 the engine and the ledger agree exactly ($997.002, difference $0.00)
 because the exit return is 0, so no return is applied to the reduced equity base.
 
+## Dec 7, 2026 — Fee-inclusive, cash-only example (v3 registration follow-up)
+
+The halted-replacement fixture now has a second ledger: a literal cash-and-shares
+accounting that is **fee-inclusive and cash-only** (`test_backtest_v3.py`,
+`test_v3_cash_only_ledger_fee_reserved_before_sizing`). It differs from the
+gross-notional ledger above in three ways, and it answers the "cash never went
+negative" question directly:
+
+- **It reserves the entry fee BEFORE sizing.** The position is sized to the cash
+  net of the fee — N = cash / (price × (1 + f)) — so on $1,000 at $100 and 10bps
+  the entry is 9.990010 shares, not 10. (The gross-notional ledger bought 10
+  shares for $1,000 plus a $1.00 fee on top, which is why its cash went to
+  −$1.00 after Tue. The cash-only ledger never goes negative because the fee
+  is reserved first.)
+- **It charges costs on the ACTUAL TRADED AMOUNTS.** Fee = f × dollars traded,
+  not f × weight change × equity.
+- **It checks cash after EVERY fill** (cash ≥ 0 after Tue's buy, Wed's halt, Thu's
+  sell, Thu's buy, and Fri's hold). All five checks pass.
+
+Ledger (hand-computed, $1,000 start, 10bps):
+- Tue: buy A — 9.990010 shares × $100 = $999.000999 traded, fee $0.999001,
+  total $1,000.00, cash $0.00, equity $999.000999.
+- Wed (halted): no trade, no return, no cost. Cash $0.00, equity $999.000999.
+- Thu: sell A — 9.990010 × $70 = $699.300699 proceeds, sell fee $0.699301,
+  cash $698.601399. Buy B — 13.958070 shares × $50 = $697.903495 traded,
+  fee $0.697903, total $698.601399, cash $0.00, equity $697.903495.
+- Fri: B held flat at $50. Cash $0.00, equity $697.903495.
+- Total ledger fees = $0.999001 + $0.699301 + $0.697903 = $2.396205.
+
+**Documented difference vs v3:** v3's equity on the same fixture is $697.302;
+the cash-only ledger's is $697.903495 — a **$0.601495** gap (ledger higher).
+Almost all of it is the **fee methodology**: v3 charges cost = weight_change ×
+cost_bps as a fraction of the EQUITY (Tue $1.00 + Thu $1.998 = $2.998), while
+the ledger charges cost_bps × the ACTUAL dollars traded ($2.396205). On a
+losing exit the actual traded amounts ($699.30 out, $697.90 in) are smaller
+than the equity-based charge, so v3 charges $0.601795 more. The remaining
+$0.0003 is the return-base effect (v3's −30% exit on the $999.00 equity loses
+$299.70; the ledger's loss is 9.990010 × $30 = $299.700300 — negligible here
+because the position is sized net of the fee, so gross ≈ equity; the $0.30 in
+§2(d) above is the gross-notional ledger's figure, where the position was 10
+shares / $1,000 on $999.00 equity). **v3 intentionally approximates this
+ledger** — its return-based accounting on the equity is not literal dollar
+accounting on the gross position — and the $0.601495 gap is documented, not
+claimed away. The engine does not overspend: its B position ($697.302) is
+exactly its equity.
+
 ## Files
 
 - `experiments/next-open-exit-comparison-v1/sre-overnight-and-halted-ledger-v1.md` — this note.
@@ -149,5 +209,5 @@ because the exit return is 0, so no return is applied to the reduced equity base
 - `experiments/next-open-exit-comparison-v1/fetch_sre_matched_vintage.py` + `sre-matched-vintage-refetch-v1.json` — the matched-vintage re-fetch (Alpaca, Dec 7, 2026 ~02:07 UTC).
 - `experiments/next-open-exit-comparison-v1/check_sre_held_weights.py` + `sre-held-weights-v1.json` — H7 target vs held weights around Mar 19–20, 2024.
 - `experiments/next-open-exit-comparison-v1/build_halted_ledger.py` + `halted-ledger-v1.json` — the halted-replacement ledger.
-- `test_backtest_v3.py` — the halted-replacement test's comments now label the share counts gross-notional (no assertion changed).
+- `test_backtest_v3.py` — the halted-replacement test's comments now label the share counts gross-notional (no assertion changed). Plus `test_v3_cash_only_ledger_fee_reserved_before_sizing` (added Dec 7, 2026, v3 registration): the fee-inclusive, cash-only ledger for the same fixture — fee reserved before sizing, costs on actual traded amounts, cash ≥ 0 after every fill — and the documented $0.601495 v3-vs-ledger difference.
 - `experiments/next-open-exit-comparison-v1.md` — the halted-replacement section now labels "14 shares" gross-notional with the executable figure (no number changed). The SRE section was not edited here; it needs a short addendum noting the matched-vintage overnight reconciliation (−0.4 bps, residual resolved as a vintage artifact).
