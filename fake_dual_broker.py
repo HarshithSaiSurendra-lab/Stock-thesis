@@ -26,7 +26,8 @@ Fixture dir layout (built by the test, read here):
                        "low": [...], "close": [...], "volume": [...]}}
   quotes.json         {symbol: {"bid_offset": float, "ask_offset": float}}
   broker_config.json  {"paper_equity": float, "drop_next_response": bool,
-                       "delayed_visibility_polls": int}
+                       "delayed_visibility_polls": int,
+                       "positions_failure": "unavailable" | "malformed"}
   broker_state.json   created/updated by this module (orders, counters,
                       drop flag). A run MUST NOT delete it between the
                       fault-injection runs — it is the broker's memory.
@@ -155,6 +156,12 @@ class FileBackedFakeBroker:
         config = _load_json(self.fixture_dir / "broker_config.json", {})
         self.delayed_visibility_polls = int(config.get("delayed_visibility_polls", 0))
         self.paper_equity = float(config.get("paper_equity", 100000.0))
+        # Test-only positions fault injection. "unavailable" mirrors a
+        # failed lookup ({} + unavailable status); "malformed" returns
+        # a payload the sizing snapshot serializer must reject.
+        failure = str(config.get("positions_failure") or "")
+        self.positions_failure = (
+            failure if failure in {"unavailable", "malformed"} else "")
         self._broker = FakeBroker(
             delayed_visibility_polls=self.delayed_visibility_polls,
             drop_next_response=bool(config.get("drop_next_response", False)),
@@ -453,6 +460,16 @@ class FakeLeg:
         if not self.enabled:
             self.last_positions_error = f"{self.mode} leg disabled"
             return {}
+        failure = getattr(self._store, "positions_failure", "")
+        if failure == "unavailable":
+            self.last_positions_status = "unavailable"
+            self.last_positions_error = "positions fetch failed"
+            return {}
+        if failure == "malformed":
+            self.last_positions_status = "ok"
+            self.last_positions_error = None
+            return {"F": {"qty": 1.0, "notional": "malformed",
+                          "avg_entry": 120.0, "unrealized_pl": 0.0}}
         # Filled holdings ONLY, like the real Alpaca leg (GET
         # /v2/positions): an accepted-but-unfilled order is NOT a
         # position. The unfilled part of an open order is visible via

@@ -19,6 +19,7 @@ from strategy_runner import (
     StrategyState,
     _broker_positions_not_requested_budget,
     _paper_positions_snapshot_for_sizing,
+    _positions_unavailable_new_entry_guard,
     _decision_rank,
     _decision_report_item,
     _fill_price,
@@ -387,6 +388,9 @@ def run_after_hours(
     after_hours_equity = base_equity * cfg.after_hours.position_scale
     paper_positions, broker_positions_fields = (
         _paper_positions_snapshot_for_sizing(broker))
+    new_entry_sizing_guard = _positions_unavailable_new_entry_guard(
+        broker_positions_fields)
+    new_entry_sizing_report = new_entry_sizing_guard or {"status": "ok"}
     live_positions = broker.live.positions()
     strategy_symbols = _strategy_owned_symbols(state)
     existing_strategy_notional = _positions_notional(paper_positions, strategy_symbols)
@@ -396,7 +400,20 @@ def run_after_hours(
     eligible_new_count = len([item for item in selected if item["symbol"] not in blocked_symbols])
     target_notional = remaining_budget / max(eligible_new_count, 1)
 
-    for item in selected:
+    # Same narrow guard as run_daily: unavailable paper positions
+    # skip only new-entry sizing/submission, never a blanket halt.
+    selected_for_new_entry_sizing = selected
+    if new_entry_sizing_guard is not None:
+        for item in selected:
+            skipped.append({
+                "symbol": item["symbol"],
+                "stage": "sizing",
+                "reason": new_entry_sizing_guard["reason"],
+            })
+        selected_for_new_entry_sizing = []
+        log.warning("positions unavailable; new-entry sizing skipped")
+
+    for item in selected_for_new_entry_sizing:
         symbol = item["symbol"]
         quote = item["quote"]
         if symbol in state.open_entries:
@@ -556,6 +573,7 @@ def run_after_hours(
             **broker_positions_fields,
             "remaining_budget": round(remaining_budget, 2),
         },
+        "new_entry_sizing": new_entry_sizing_report,
         "candidates": [_after_hours_candidate_report(item) for item in candidates],
         "decision_report": [_after_hours_candidate_report(item) for item in candidates],
         "selected": [item["symbol"] for item in selected],

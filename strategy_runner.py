@@ -2119,8 +2119,10 @@ def _broker_positions_budget_fields(
 ) -> dict:
     """Decision-log budget fields for the paper positions sizing used.
 
-    LOG-ONLY: this serializes the snapshot sizing already fetched; it
-    never fetches positions and no decision path reads it back.
+    This serializes the snapshot sizing already fetched; it never
+    fetches positions itself. The sizing guard reads the resulting
+    status so an unavailable snapshot cannot be mistaken for a
+    confirmed empty account.
 
     Shape:
       - status "ok": the fetch succeeded and ``broker_positions`` is
@@ -2197,20 +2199,51 @@ def _broker_positions_not_requested_budget(reason: str) -> dict:
 def _paper_positions_snapshot_for_sizing(broker) -> tuple[dict, dict]:
     """Fetch paper positions once for sizing and serialize that snapshot.
 
-    The returned positions dict is exactly the object sizing consumes.
-    Broker legs that can distinguish a failed fetch from a confirmed
-    empty account expose ``last_positions_status`` after the call;
-    the production Alpaca and fake legs do. This helper adds no
-    second fetch and does not alter the positions sizing receives.
+    On a confirmed fetch, the returned positions dict is exactly the
+    object sizing consumes. Broker legs that can distinguish a failed
+    fetch from a confirmed empty account expose
+    ``last_positions_status`` after the call; the production Alpaca
+    and fake legs do. This helper adds no second fetch. If the lookup
+    raises, reports unavailable, or returns malformed data, it returns
+    an empty dict plus unavailable budget fields; callers must use
+    ``_positions_unavailable_new_entry_guard`` and skip new-entry
+    sizing rather than treating that empty dict as confirmed empty.
     """
-    positions = broker.paper.positions()
+    try:
+        positions = broker.paper.positions()
+    except Exception:  # noqa: BLE001 - guard new entries, do not halt run
+        return {}, _broker_positions_budget_fields(
+            status="unavailable", reason="positions fetch failed")
     status = getattr(broker.paper, "last_positions_status", "ok")
     reason = getattr(broker.paper, "last_positions_error", None)
     if status not in {"ok", "unavailable"}:
         status = "unavailable"
         reason = "positions fetch status unavailable"
-    return positions, _broker_positions_budget_fields(
+    fields = _broker_positions_budget_fields(
         positions, status=status, reason=reason)
+    if fields["broker_positions_status"] == "unavailable":
+        return {}, fields
+    return positions, fields
+
+
+def _positions_unavailable_new_entry_guard(
+        broker_positions_fields: dict) -> Optional[dict]:
+    """Report block when new-entry sizing must be skipped.
+
+    This is deliberately narrow: it skips only sizing/submission of
+    NEW entries. It does not halt the run and does not disable
+    cancellation, reconciliation, or protective exits, which remain
+    on their existing downstream paths.
+    """
+    if broker_positions_fields.get("broker_positions_status") != "unavailable":
+        return None
+    return {
+        "status": "skipped",
+        "reason": "positions unavailable; new-entry sizing skipped",
+        "broker_positions_status": "unavailable",
+        "broker_positions_reason": broker_positions_fields.get(
+            "broker_positions_reason"),
+    }
 
 
 def _reservation_price_for_order(order: dict, last_prices: dict, entry_prices: dict) -> tuple[Optional[float], Optional[str]]:
@@ -3048,6 +3081,9 @@ def run_daily(
     equity = _strategy_equity(cfg, account_equity)
     paper_positions, broker_positions_fields = (
         _paper_positions_snapshot_for_sizing(broker))
+    new_entry_sizing_guard = _positions_unavailable_new_entry_guard(
+        broker_positions_fields)
+    new_entry_sizing_report = new_entry_sizing_guard or {"status": "ok"}
     live_positions = broker.live.positions() if _live_leg_enabled(broker) else {}
     strategy_symbols = _strategy_owned_symbols(state)
     existing_strategy_notional = _positions_notional(paper_positions, strategy_symbols)
@@ -3103,7 +3139,23 @@ def run_daily(
     eligible_new_count = len([item for item in selected if item["symbol"] not in blocked_symbols])
     target_notional = remaining_budget / max(eligible_new_count, 1)
 
-    for item in selected:
+    # Safety guard, scoped to NEW entries only: if the paper-position
+    # lookup failed or returned malformed data, do not size or submit
+    # any new entry from an assumed-empty account. The exit loop and
+    # end-of-run reconciliation below remain reachable; cancellation
+    # and protective exits are not disabled by this guard.
+    selected_for_new_entry_sizing = selected
+    if new_entry_sizing_guard is not None:
+        for item in selected:
+            skipped.append({
+                "symbol": item["symbol"],
+                "stage": "sizing",
+                "reason": new_entry_sizing_guard["reason"],
+            })
+        selected_for_new_entry_sizing = []
+        log.warning("positions unavailable; new-entry sizing skipped")
+
+    for item in selected_for_new_entry_sizing:
         symbol = item["symbol"]
         quote = item["quote"]
         direction = item["direction"]
@@ -3897,6 +3949,7 @@ def run_daily(
                 "target_positions": cfg.sizing.target_n_positions,
                 "max_position_pct": cfg.sizing.max_position_pct,
             },
+            "new_entry_sizing": new_entry_sizing_report,
             "candidates": [
                 _decision_report_item(item) for item in candidates
             ],
@@ -3947,6 +4000,7 @@ def run_daily(
             "buy_reservations": reservation_detail,
             "remaining_budget": round(remaining_budget, 2),
         },
+        "new_entry_sizing": new_entry_sizing_report,
         "decision_report": [_decision_report_item(item) for item in candidates],
         "decision_table": _decision_table(candidates, selected, orders_preview),
         "skip_summary": _skip_summary(skipped),
