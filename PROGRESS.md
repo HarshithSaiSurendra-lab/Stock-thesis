@@ -2664,3 +2664,18 @@ Sheet row 297; registry 63 lines.
 - **Milo's verification:** driver reproduces (exit 0, `assertions_passed: true`, deterministic on re-run); Run A, Run B, archive-only replay, and older-log verdicts confirmed from the JSON (produced == expected exactly; older log `quantities_reproducible: false`, orders null); the code diff inspected (single fetch reused for sizing, no broker call on blocked days, sizing behavior unchanged, three-status representation correct, malformed data → unavailable never a fabricated empty list); full suite 514 passed rerun by Milo. Synthetic positions only; no live-account positions read or recorded; no account snapshots published; sizing behavior unchanged (logging only); no reserved data read; no orders placed; no strategy/gate changes; no tuning; Friday's operating review and January's gate unchanged.
 
 Sheet row 298; registry 64 lines.
+
+## 2026-12-08 — Logging item accepted/closed; positions-unavailable guard authorized
+
+- **Logging item ACCEPTED and CLOSED** (user decision Dec 8, 2026 ~08:28 EST). The Ford replay and the older-log refusal are sufficient; no more archive tests needed.
+- **Separate issue tracked before any future paper submission:** if the position lookup fails or returns malformed data, skip sizing new entries and report "positions unavailable." A successful lookup with zero positions continues normally. Keep cancellation, reconciliation, and protective exits out of scope; don't disable them with a blanket halt.
+- **Guard verification authorized (fake broker only):** an unavailable snapshot produces zero new-entry submit calls, while a confirmed-empty snapshot preserves the existing behavior. No paper or live order is authorized. Friday's operating review and January's gate stay unchanged.
+
+## 2026-12-08 — Preview-selection positions guard v1 — COMPLETED, verified, logged
+
+- **Guard:** if the paper-position lookup fails, raises, or returns malformed data, new-entry sizing/submission is skipped and the summary/decision log reports **“positions unavailable; new-entry sizing skipped.”** A successful zero-position lookup continues normally.
+- Implemented in `strategy_runner.py` and `after_hours.py` immediately after the single sizing snapshot. No early return or blanket halt: protective exits, cancellation paths, and end-of-run reconciliation remain downstream/reachable and unchanged.
+- **Fake-broker verification:** unavailable **PASS** — selected F/A/E/G/D, zero orders, **0 new-entry submit calls**, 0 live submit calls, required report, downstream `state_sync`/`stop_sync`/`protection`/`reconcile` present and reconcile ok. Confirmed empty **PASS** — existing F buy 2, A buy 3, G buy 3, D buy 3 and 4 fake submit calls. Scoping **PASS**.
+- Milo reran the driver twice deterministically, read the note/JSON, inspected diffs/tests, and reran the full suite: **522 passed** (514 + 8).
+- Fake broker only; no paper/live order authorized or placed; no reserved data; no strategy/gate changes or tuning; Friday's review and January's gate unchanged.
+- Sheet row 299; registry 65 lines.

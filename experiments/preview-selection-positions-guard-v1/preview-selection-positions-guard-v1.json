@@ -1,0 +1,132 @@
+{
+  "check": "preview-selection-positions-guard-v1",
+  "synthetic": true,
+  "fake_broker_only": true,
+  "trace_day": "2026-12-07",
+  "trace_day_note": "Existing synthetic pass-day fixture from preview-selection-replay-v1 (8 symbols A-H + SPY, regime passes, C/D tie, E already open), re-dated to the latest completed NYSE session. Fake broker only; no paper or live order authorized or placed; no reserved data.",
+  "assertions_passed": true,
+  "unavailable": {
+    "status": "ok",
+    "selected": [
+      "F",
+      "A",
+      "E",
+      "G",
+      "D"
+    ],
+    "broker_positions_status": "unavailable",
+    "broker_positions": null,
+    "broker_positions_reason": "positions fetch failed",
+    "new_entry_sizing": {
+      "status": "skipped",
+      "reason": "positions unavailable; new-entry sizing skipped",
+      "broker_positions_status": "unavailable",
+      "broker_positions_reason": "positions fetch failed"
+    },
+    "orders": [],
+    "sizing_skips": [
+      {
+        "symbol": "F",
+        "stage": "sizing",
+        "reason": "positions unavailable; new-entry sizing skipped"
+      },
+      {
+        "symbol": "A",
+        "stage": "sizing",
+        "reason": "positions unavailable; new-entry sizing skipped"
+      },
+      {
+        "symbol": "E",
+        "stage": "sizing",
+        "reason": "positions unavailable; new-entry sizing skipped"
+      },
+      {
+        "symbol": "G",
+        "stage": "sizing",
+        "reason": "positions unavailable; new-entry sizing skipped"
+      },
+      {
+        "symbol": "D",
+        "stage": "sizing",
+        "reason": "positions unavailable; new-entry sizing skipped"
+      }
+    ],
+    "new_entry_submit_calls": 0,
+    "live_submit_calls": 0,
+    "downstream_fields_present": {
+      "state_sync": true,
+      "stop_sync": true,
+      "protection": true,
+      "reconcile": true
+    },
+    "reconcile_ok": true,
+    "verdict": true
+  },
+  "confirmed_empty": {
+    "status": "ok",
+    "selected": [
+      "F",
+      "A",
+      "E",
+      "G",
+      "D"
+    ],
+    "broker_positions_status": "ok",
+    "broker_positions": [],
+    "broker_positions_reason": null,
+    "new_entry_sizing": {
+      "status": "ok"
+    },
+    "orders": [
+      [
+        "F",
+        "buy",
+        2
+      ],
+      [
+        "A",
+        "buy",
+        3
+      ],
+      [
+        "G",
+        "buy",
+        3
+      ],
+      [
+        "D",
+        "buy",
+        3
+      ]
+    ],
+    "sizing_skips": [
+      {
+        "symbol": "E",
+        "stage": "sizing",
+        "reason": "already open"
+      }
+    ],
+    "new_entry_submit_calls": 4,
+    "live_submit_calls": 0,
+    "downstream_fields_present": {
+      "state_sync": true,
+      "stop_sync": true,
+      "protection": true,
+      "reconcile": true
+    },
+    "reconcile_ok": true,
+    "verdict": true
+  },
+  "scoping": {
+    "guard_scope": "new-entry sizing/submission only",
+    "blanket_halt": false,
+    "downstream_fields_present_unavailable": {
+      "state_sync": true,
+      "stop_sync": true,
+      "protection": true,
+      "reconcile": true
+    },
+    "reconcile_ran_unavailable": true,
+    "verdict": true
+  }
+}
