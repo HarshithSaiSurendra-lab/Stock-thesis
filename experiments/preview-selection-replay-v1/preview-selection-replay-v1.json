@@ -1,0 +1,815 @@
+{
+  "check": "preview-selection-replay-v1",
+  "synthetic": true,
+  "trace_day": "2026-12-07",
+  "trace_day_note": "The comparison trace used fictional 2030 dates; the actual preview cannot run on them (the production freshness check anchors to the real exchange calendar). The scenario is re-dated to the latest completed NYSE session with identical feature values, tie, holding, and regime outcome. Bars are synthetic; no real data, no reserved data.",
+  "variants": {
+    "pass": {
+      "comparison": {
+        "variant": "pass",
+        "preview_status": "dry_run",
+        "replay_status": "dry_run",
+        "ordered_candidates": [
+          {
+            "symbol": "F",
+            "decision_score": 14.011
+          },
+          {
+            "symbol": "A",
+            "decision_score": 13.705
+          },
+          {
+            "symbol": "E",
+            "decision_score": 13.231
+          },
+          {
+            "symbol": "G",
+            "decision_score": 13.127
+          },
+          {
+            "symbol": "D",
+            "decision_score": 12.696
+          },
+          {
+            "symbol": "C",
+            "decision_score": 12.696
+          },
+          {
+            "symbol": "B",
+            "decision_score": 11.014
+          }
+        ],
+        "selected_top5": [
+          "F",
+          "A",
+          "E",
+          "G",
+          "D"
+        ],
+        "new_orders": [
+          {
+            "symbol": "F",
+            "side": "buy",
+            "qty": 2,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "A",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "G",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "D",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          }
+        ],
+        "skip_reasons": {
+          "H": {
+            "stage": "signal",
+            "reason": "momentum below minimum"
+          },
+          "E": {
+            "stage": "sizing",
+            "reason": "already open"
+          }
+        },
+        "screened_symbols": [
+          "F",
+          "A",
+          "G",
+          "B",
+          "H",
+          "E",
+          "D",
+          "C"
+        ],
+        "preview_regime_reason": "ok",
+        "agrees": true
+      },
+      "preview": {
+        "status": "dry_run",
+        "ordered_candidates": [
+          {
+            "symbol": "F",
+            "decision_score": 14.011
+          },
+          {
+            "symbol": "A",
+            "decision_score": 13.705
+          },
+          {
+            "symbol": "E",
+            "decision_score": 13.231
+          },
+          {
+            "symbol": "G",
+            "decision_score": 13.127
+          },
+          {
+            "symbol": "D",
+            "decision_score": 12.696
+          },
+          {
+            "symbol": "C",
+            "decision_score": 12.696
+          },
+          {
+            "symbol": "B",
+            "decision_score": 11.014
+          }
+        ],
+        "selected": [
+          "F",
+          "A",
+          "E",
+          "G",
+          "D"
+        ],
+        "new_orders": [
+          {
+            "symbol": "F",
+            "side": "buy",
+            "qty": 2,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "A",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "G",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "D",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          }
+        ],
+        "skip_reasons": {
+          "H": {
+            "stage": "signal",
+            "reason": "momentum below minimum"
+          },
+          "E": {
+            "stage": "sizing",
+            "reason": "already open"
+          }
+        },
+        "screened_symbols": [
+          "F",
+          "A",
+          "G",
+          "B",
+          "H",
+          "E",
+          "D",
+          "C"
+        ],
+        "state_open_entries_after": [
+          "E"
+        ]
+      },
+      "replay": {
+        "status": "dry_run",
+        "ordered_candidates": [
+          {
+            "symbol": "F",
+            "decision_score": 14.011
+          },
+          {
+            "symbol": "A",
+            "decision_score": 13.705
+          },
+          {
+            "symbol": "E",
+            "decision_score": 13.231
+          },
+          {
+            "symbol": "G",
+            "decision_score": 13.127
+          },
+          {
+            "symbol": "D",
+            "decision_score": 12.696
+          },
+          {
+            "symbol": "C",
+            "decision_score": 12.696
+          },
+          {
+            "symbol": "B",
+            "decision_score": 11.014
+          }
+        ],
+        "selected": [
+          "F",
+          "A",
+          "E",
+          "G",
+          "D"
+        ],
+        "new_orders": [
+          {
+            "symbol": "F",
+            "side": "buy",
+            "qty": 2,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "A",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "G",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          },
+          {
+            "symbol": "D",
+            "side": "buy",
+            "qty": 3,
+            "order_type": "market",
+            "limit_price": null
+          }
+        ],
+        "skip_reasons": {
+          "H": {
+            "stage": "signal",
+            "reason": "momentum below minimum"
+          },
+          "E": {
+            "stage": "sizing",
+            "reason": "already open"
+          }
+        },
+        "screened_symbols": [
+          "F",
+          "A",
+          "G",
+          "B",
+          "H",
+          "E",
+          "D",
+          "C"
+        ],
+        "held_unchanged": [
+          "E"
+        ]
+      }
+    },
+    "blocked": {
+      "comparison": {
+        "variant": "blocked",
+        "preview_status": "regime_blocked",
+        "replay_status": "regime_blocked",
+        "new_orders": [],
+        "held_unchanged": [
+          "E"
+        ],
+        "preview_regime_reason": "benchmark below 50-day average; benchmark below 200-day average; short trend below medium trend; benchmark momentum negative; benchmark 63-day drawdown -24.7% below cap -10.0%; benchmark realized volatility 40.0% above cap 25.0%",
+        "replay_regime_reason": "benchmark below 50-day average; benchmark below 200-day average; short trend below medium trend; benchmark momentum negative; benchmark 63-day drawdown -24.7% below cap -10.0%; benchmark realized volatility 40.0% above cap 25.0%",
+        "agrees": true,
+        "note": "Regime-blocked: no new selection from either path; the existing holding E was NOT sold by either path (the preview returns before the selection loop and before any exit logic; the replay matches)."
+      },
+      "preview": {
+        "status": "regime_blocked",
+        "ordered_candidates": [],
+        "selected": [],
+        "new_orders": [],
+        "skip_reasons": {},
+        "screened_symbols": [],
+        "state_open_entries_after": [
+          "E"
+        ]
+      },
+      "replay": {
+        "status": "regime_blocked",
+        "ordered_candidates": [],
+        "selected": [],
+        "new_orders": [],
+        "skip_reasons": {},
+        "screened_symbols": [],
+        "held_unchanged": [
+          "E"
+        ]
+      }
+    }
+  },
+  "coverage": {
+    "inputs": {
+      "quotes_spreads_at_decision_time": {
+        "archived": false,
+        "evidence": "0 of 15 production decision logs carry a quoted_spread_bps value. Of the 13 regime-blocked logs, 8 carry a quote_snapshot of quote_not_requested (the regime gate stops the run before any quote is requested); the other 5 (2026-11-17, 2026-11-25, 2026-11-26 x2, 2026-11-27) carry no quote_snapshot block at all; the two 2026-11-17 dry-run logs predate the B19 quote_snapshot block and carry no quote record at all. The bar cache is OHLCV only. No quote archive exists for the train window (no decision logs exist for train-window dates at all).",
+        "classification": "not archived, so we cannot know",
+        "reconstructible": false,
+        "why_not": "IEX quotes were never stored. The spread component of decision_score (0-1.0 of ~13 points) and the downside_ok spread/age/gap checks cannot be recomputed from closing prices, and a missing quote check must not be assumed passed."
+      },
+      "candidate_ordering_decision_score": {
+        "archived": false,
+        "evidence": "0 of 15 production decision logs carry any candidates (all carry 0). The 2026-11-17 dry-run logs have 0 candidates and 53 skips each; every later log is regime_blocked with 0 screened. No decision_score, component, or ordering is archived for any regime-pass day.",
+        "classification": "not archived, so we cannot know",
+        "reconstructible": "partially",
+        "why_not": "The feature-based components (signal, trend, momentum, relative strength, volatility, liquidity) are recomputable from the research backtest price cache where the symbol/date is covered \u2014 but the spread component is not (see quotes above), the sector-RS component needs sector bars that were never archived for the train window, and the downside_ok / memory / dedupe outcomes cannot be recomputed without the quotes and the per-day portfolio state. A ranking built on an assumed spread would be a substitution, not a reproduction."
+      },
+      "portfolio_memory_state": {
+        "archived": false,
+        "evidence": "No decision log records open_entries or submitted_today at decision time (the dry-run summary records budget.existing_notional and 'already open' skips, but no holdings list). strategy_state.json is a single current file, overwritten each run \u2014 no per-day history. No decision logs exist for train-window dates.",
+        "classification": "not archived, so we cannot know",
+        "reconstructible": "by simulation only",
+        "why_not": "For a backtest-style baseline the portfolio state is simulated by the engine itself (start empty, apply the replay's own selections day by day), so this input alone does not block a baseline. It does block reproducing any SPECIFIC historical decision (which holdings were open on that day is unknowable from the archives)."
+      },
+      "bars_for_train_window": {
+        "archived": "partially (research cache)",
+        "evidence": "The research backtest price cache holds train-window OHLCV (raw) for the universe \u2014 the same raw bars the preview consumes \u2014 so the feature-based part of the selection is recomputable where covered. The live .cache/bars/ covers only the recent production period (SPY 320-day file: {'first': '2025-08-29', 'last': '2026-12-07', 'rows': 320}).",
+        "classification": "recomputable where covered",
+        "reconstructible": true
+      }
+    },
+    "logs": {
+      "decision_log_dir": "/home/hatch/workspace/stock-thesis/.cache/decision_logs",
+      "n_logs": 15,
+      "by_status": {
+        "dry_run": 2,
+        "regime_blocked": 13
+      },
+      "logs_with_quote_symbols": 0,
+      "logs_with_candidates": 0,
+      "logs_with_skips": 2,
+      "rows": [
+        {
+          "file": "2026-11-17_dry_run_20261117T043237Z.json",
+          "date": "2026-11-17",
+          "status": "dry_run",
+          "quote_snapshot_status": null,
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 53
+        },
+        {
+          "file": "2026-11-17_dry_run_20261117T043309Z.json",
+          "date": "2026-11-17",
+          "status": "dry_run",
+          "quote_snapshot_status": null,
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 53
+        },
+        {
+          "file": "2026-11-17_regime_blocked_20261117T043033Z.json",
+          "date": "2026-11-17",
+          "status": "regime_blocked",
+          "quote_snapshot_status": null,
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-11-25_regime_blocked_20261125T235052Z.json",
+          "date": "2026-11-25",
+          "status": "regime_blocked",
+          "quote_snapshot_status": null,
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-11-26_regime_blocked_20261126T024202Z.json",
+          "date": "2026-11-26",
+          "status": "regime_blocked",
+          "quote_snapshot_status": null,
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-11-26_regime_blocked_20261126T211303Z.json",
+          "date": "2026-11-26",
+          "status": "regime_blocked",
+          "quote_snapshot_status": null,
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-11-27_regime_blocked_20261127T211206Z.json",
+          "date": "2026-11-27",
+          "status": "regime_blocked",
+          "quote_snapshot_status": null,
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-11-30_regime_blocked_20261130T211208Z.json",
+          "date": "2026-11-30",
+          "status": "regime_blocked",
+          "quote_snapshot_status": "quote_not_requested",
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-12-01_regime_blocked_20261201T211256Z.json",
+          "date": "2026-12-01",
+          "status": "regime_blocked",
+          "quote_snapshot_status": "quote_not_requested",
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-12-02_regime_blocked_20261202T042754Z.json",
+          "date": "2026-12-02",
+          "status": "regime_blocked",
+          "quote_snapshot_status": "quote_not_requested",
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-12-02_regime_blocked_20261202T042804Z.json",
+          "date": "2026-12-02",
+          "status": "regime_blocked",
+          "quote_snapshot_status": "quote_not_requested",
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-12-02_regime_blocked_20261202T211240Z.json",
+          "date": "2026-12-02",
+          "status": "regime_blocked",
+          "quote_snapshot_status": "quote_not_requested",
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-12-03_regime_blocked_20261203T211335Z.json",
+          "date": "2026-12-03",
+          "status": "regime_blocked",
+          "quote_snapshot_status": "quote_not_requested",
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-12-04_regime_blocked_20261204T211238Z.json",
+          "date": "2026-12-04",
+          "status": "regime_blocked",
+          "quote_snapshot_status": "quote_not_requested",
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        },
+        {
+          "file": "2026-12-07_regime_blocked_20261207T211206Z.json",
+          "date": "2026-12-07",
+          "status": "regime_blocked",
+          "quote_snapshot_status": "quote_not_requested",
+          "quote_symbols": 0,
+          "has_quoted_spread_bps": false,
+          "candidates": 0,
+          "skipped": 0
+        }
+      ],
+      "receipts": {
+        "n": 5,
+        "rows": [
+          {
+            "file": "2026-12-01.json",
+            "date": "2026-12-01",
+            "status": "regime_blocked",
+            "decision_log": "2026-12-01_regime_blocked_20261201T211256Z.json"
+          },
+          {
+            "file": "2026-12-02.json",
+            "date": "2026-12-02",
+            "status": "regime_blocked",
+            "decision_log": "2026-12-02_regime_blocked_20261202T211240Z.json"
+          },
+          {
+            "file": "2026-12-03.json",
+            "date": "2026-12-03",
+            "status": "regime_blocked",
+            "decision_log": "2026-12-03_regime_blocked_20261203T211335Z.json"
+          },
+          {
+            "file": "2026-12-04.json",
+            "date": "2026-12-04",
+            "status": "regime_blocked",
+            "decision_log": "2026-12-04_regime_blocked_20261204T211238Z.json"
+          },
+          {
+            "file": "2026-12-07.json",
+            "date": "2026-12-07",
+            "status": "regime_blocked",
+            "decision_log": "2026-12-07_regime_blocked_20261207T211206Z.json"
+          }
+        ]
+      }
+    },
+    "bars": {
+      "dir": "/home/hatch/workspace/stock-thesis/.cache/bars",
+      "n_files": 198,
+      "lookbacks": {
+        "60": 133,
+        "320": 65
+      },
+      "adjustments": {
+        "raw": 198
+      },
+      "spy_320_range": {
+        "first": "2025-08-29",
+        "last": "2026-12-07",
+        "rows": 320
+      },
+      "contains_quotes": false,
+      "note": "OHLCV bars only \u2014 no bid/ask, no spread, no quote timestamp is stored in the bar cache."
+    },
+    "research_cache": {
+      "dir": "/home/hatch/workspace/stock-thesis-research/.cache/backtest_data",
+      "files": [
+        "AAPL.csv",
+        "ABBV.csv",
+        "ABT.csv",
+        "ADBE.csv",
+        "AEP.csv",
+        "AMAT.csv",
+        "AMD.csv",
+        "AMGN.csv",
+        "AMT.csv",
+        "AMZN.csv",
+        "APD.csv",
+        "AVGO.csv",
+        "AXP.csv",
+        "BA.csv",
+        "BAC.csv",
+        "BKNG.csv",
+        "BLK.csv",
+        "BMY.csv",
+        "C.csv",
+        "CAT.csv",
+        "CB.csv",
+        "CCI.csv",
+        "CL.csv",
+        "CMCSA.csv",
+        "CME.csv",
+        "CMG.csv",
+        "COF.csv",
+        "COP.csv",
+        "COST.csv",
+        "CRM.csv",
+        "CRWD.csv",
+        "CSCO.csv",
+        "CVX.csv",
+        "D.csv",
+        "DD.csv",
+        "DE.csv",
+        "DHR.csv",
+        "DIS.csv",
+        "DOW.csv",
+        "DUK.csv",
+        "ECL.csv",
+        "EMR.csv",
+        "EOG.csv",
+        "EQIX.csv",
+        "ETN.csv",
+        "EXC.csv",
+        "F.csv",
+        "FCX.csv",
+        "GE.csv",
+        "GILD.csv",
+        "GM.csv",
+        "GOOGL.csv",
+        "GS.csv",
+        "HAL.csv",
+        "HD.csv",
+        "HON.csv",
+        "IBM.csv",
+        "ICE.csv",
+        "INTC.csv",
+        "ISRG.csv",
+        "JNJ.csv",
+        "JPM.csv",
+        "KMB.csv",
+        "KO.csv",
+        "LIN.csv",
+        "LLY.csv",
+        "LMT.csv",
+        "LOW.csv",
+        "MA.csv",
+        "MAR.csv",
+        "MCD.csv",
+        "MDLZ.csv",
+        "MDT.csv",
+        "META.csv",
+        "MMM.csv",
+        "MO.csv",
+        "MPC.csv",
+        "MRK.csv",
+        "MS.csv",
+        "MSFT.csv",
+        "MU.csv",
+        "NEE.csv",
+        "NFLX.csv",
+        "NKE.csv",
+        "NOW.csv",
+        "NUE.csv",
+        "NVDA.csv",
+        "O.csv",
+        "ORCL.csv",
+        "ORLY.csv",
+        "OXY.csv",
+        "PANW.csv",
+        "PEG.csv",
+        "PEP.csv",
+        "PFE.csv",
+        "PG.csv",
+        "PLD.csv",
+        "PM.csv",
+        "PNC.csv",
+        "PSA.csv",
+        "PSX.csv",
+        "QCOM.csv",
+        "REGN.csv",
+        "RTX.csv",
+        "SBUX.csv",
+        "SCHW.csv",
+        "SHW.csv",
+        "SLB.csv",
+        "SNOW.csv",
+        "SO.csv",
+        "SPG.csv",
+        "SPGI.csv",
+        "SPY.csv",
+        "SRE.csv",
+        "SYK.csv",
+        "T.csv",
+        "TJX.csv",
+        "TMO.csv",
+        "TMUS.csv",
+        "TSLA.csv",
+        "TXN.csv",
+        "UNH.csv",
+        "UNP.csv",
+        "UPS.csv",
+        "USB.csv",
+        "V.csv",
+        "VLO.csv",
+        "VRTX.csv",
+        "VZ.csv",
+        "WELL.csv",
+        "WFC.csv",
+        "WMT.csv",
+        "XEL.csv",
+        "XOM.csv"
+      ],
+      "note": "Price cache used by research backtests. Per the ownership correction (experiments/backtest-engine-correction-v2-ownership.md) this cache holds RAW (unadjusted) prices \u2014 the preview also consumes raw bars (market_data_adjustment=raw), so features are recomputable from it where the symbol/date is covered; it holds no quotes, spreads, or quote timestamps."
+    },
+    "state_now": {
+      "open_entries": [],
+      "submitted_today": [],
+      "trading_day": "2026-12-07"
+    },
+    "verdict": {
+      "adequate": false,
+      "reason": "The load-bearing quote/spread input is not archived anywhere and cannot be reconstructed: zero production decision-time spreads exist, the bar cache is OHLCV only, and no decision logs exist for train-window dates. The spread component of decision_score and the downside_ok quote checks (spread / age / gap) decide both the ranking and the 10.25 cutoff, so the selection cannot be reproduced on historical dates without substituting an assumed spread \u2014 which the task forbids. Phase 3 therefore STOPS here; no baseline is run.",
+      "smallest_prospective_input": "One per-symbol, per-decision quote record at the 16:15 decision time \u2014 bid, ask, feed timestamp, and the derived quoted_spread_bps \u2014 for every symbol that reaches the quote check, written into the decision log's quote_snapshot block. That block (B19) already exists and already records exactly these fields; what is missing is not the format but the OCCURRENCE: it only fires on regime-pass days, and there has not been one since it was built. The smallest action is to keep the B19 block as-is and, on the next regime-pass day, confirm the quote_snapshot is populated \u2014 plus record the decision log's candidate list (decision_score + components, already written) alongside it. No new field, no new store, no new job: the quote_snapshot + candidates + skipped already in the dry-run summary are jointly sufficient to reproduce a future day's selection. For the train window itself, no prospective recording can recover the missing quotes \u2014 that window stays unreproducible for this rule."
+    }
+  },
+  "baseline": null,
+  "assertions_passed": true,
+  "trace_comparison": {
+    "trace_path_a": {
+      "ordered_candidates": [
+        "A",
+        "F",
+        "E",
+        "G",
+        "D",
+        "C",
+        "B"
+      ],
+      "rejected": {
+        "H": "momentum below minimum"
+      },
+      "selected_top5": [
+        "A",
+        "F",
+        "E",
+        "G",
+        "D"
+      ],
+      "new_orders": [
+        "A",
+        "F",
+        "G",
+        "D"
+      ],
+      "tie": "D 5th / C 6th (decision_score tie)",
+      "already_open": "E skipped at sizing"
+    },
+    "preview_order": [
+      "F",
+      "A",
+      "E",
+      "G",
+      "D",
+      "C",
+      "B"
+    ],
+    "preview_matches_trace": "set-level yes; order differs in one place (F/A swap)",
+    "order_difference": {
+      "preview": [
+        "F",
+        "A",
+        "E",
+        "G",
+        "D",
+        "C",
+        "B"
+      ],
+      "trace": [
+        "A",
+        "F",
+        "E",
+        "G",
+        "D",
+        "C",
+        "B"
+      ],
+      "difference": "F and A swap (preview F 1st / A 2nd; trace A 1st / F 2nd)",
+      "reason": "The trace assumed one shared sector (all symbols get the sector-RS component). The real preview maps F->XLY, C->XLF, D->XLU and A/B/E/G/H to no benchmark (None). F gains +0.61 from its sector RS (0.0613) and overtakes A; D/C gain +0.35 each. Top-5 set, new-order set, tie, and skips unchanged."
+    },
+    "checks_passed": [
+      "top-5 set == {A, F, E, G, D}",
+      "new-order set == {A, F, G, D}",
+      "H rejected: momentum below minimum",
+      "E skipped at sizing: already open",
+      "C/D decision-score tie holds (12.696 == 12.696)",
+      "D 5th / C 6th (tie straddles the cutoff)"
+    ],
+    "preview_decision_scores": {
+      "F": 14.011,
+      "A": 13.705,
+      "E": 13.231,
+      "G": 13.127,
+      "D": 12.696,
+      "C": 12.696,
+      "B": 11.014
+    },
+    "trace_decision_scores": {
+      "A": 14.3882,
+      "F": 14.0177,
+      "E": 13.8461,
+      "G": 13.6759,
+      "D": 12.6932,
+      "C": 12.6932,
+      "B": 11.4282
+    }
+  }
+}
