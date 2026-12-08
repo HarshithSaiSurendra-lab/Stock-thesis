@@ -1,0 +1,160 @@
+{
+  "check": "preview-selection-broker-positions-v1",
+  "synthetic": true,
+  "trace_day": "2026-12-07",
+  "trace_day_note": "Existing synthetic pass-day fixture from preview-selection-replay-v1 (8 symbols A-H + SPY, regime passes, C/D tie, E already open), re-dated to the latest completed NYSE session. Synthetic positions only; no real data, no reserved data, no live-account calls.",
+  "assertions_passed": true,
+  "run_a_confirmed_empty": {
+    "status": "dry_run",
+    "broker_positions_status": "ok",
+    "broker_positions": [],
+    "orders": [
+      [
+        "F",
+        "buy",
+        2
+      ],
+      [
+        "A",
+        "buy",
+        3
+      ],
+      [
+        "G",
+        "buy",
+        3
+      ],
+      [
+        "D",
+        "buy",
+        3
+      ]
+    ],
+    "verdict": true
+  },
+  "run_b_untracked_f": {
+    "status": "dry_run",
+    "selected": [
+      "F",
+      "A",
+      "E",
+      "G",
+      "D"
+    ],
+    "broker_positions_status": "ok",
+    "broker_positions": [
+      {
+        "symbol": "F",
+        "quantity": 1.0,
+        "market_notional": 120.0
+      }
+    ],
+    "expected_orders": [
+      [
+        "A",
+        "buy",
+        4
+      ],
+      [
+        "G",
+        "buy",
+        4
+      ],
+      [
+        "D",
+        "buy",
+        4
+      ]
+    ],
+    "expected_skip_reasons": {
+      "H": {
+        "stage": "signal",
+        "reason": "momentum below minimum"
+      },
+      "F": {
+        "stage": "sizing",
+        "reason": "untracked existing broker position; not mixing strategy and manual lots"
+      },
+      "E": {
+        "stage": "sizing",
+        "reason": "already open"
+      }
+    },
+    "verdict": true
+  },
+  "archive_only_replay_run_b": {
+    "reproduced_f_skip": true,
+    "reproduced_quantities": true,
+    "produced_orders": [
+      [
+        "A",
+        "buy",
+        4
+      ],
+      [
+        "G",
+        "buy",
+        4
+      ],
+      [
+        "D",
+        "buy",
+        4
+      ]
+    ],
+    "expected_orders": [
+      [
+        "A",
+        "buy",
+        4
+      ],
+      [
+        "G",
+        "buy",
+        4
+      ],
+      [
+        "D",
+        "buy",
+        4
+      ]
+    ],
+    "produced_sizing_skips": {
+      "F": {
+        "stage": "sizing",
+        "reason": "untracked existing broker position; not mixing strategy and manual lots"
+      },
+      "E": {
+        "stage": "sizing",
+        "reason": "already open"
+      }
+    },
+    "sizing_inputs": {
+      "broker_positions_status": "ok",
+      "broker_positions": [
+        {
+          "symbol": "F",
+          "quantity": 1.0,
+          "market_notional": 120.0
+        }
+      ],
+      "account_equity": 100000.0,
+      "sizing_equity": 2500.0,
+      "existing_position_notional": 0,
+      "open_buy_reservations": 0.0,
+      "existing_notional_recomputed": 0.0,
+      "existing_notional_logged": 0.0,
+      "max_deployed": 2500.0,
+      "remaining_budget": 2500.0,
+      "eligible_new_count": 3,
+      "target_notional": 833.33
+    },
+    "verdict": true
+  },
+  "older_log_without_snapshot": {
+    "quantities_reproducible": false,
+    "orders": null,
+    "reason": "broker_positions snapshot absent or not confirmed (status=None); quantities not reproducible rather than assuming an empty account",
+    "verdict": true
+  }
+}
