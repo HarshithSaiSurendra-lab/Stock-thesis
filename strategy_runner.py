@@ -2111,6 +2111,108 @@ def _positions_notional(positions: dict, symbols: Optional[set[str]] = None) -> 
     return total
 
 
+def _broker_positions_budget_fields(
+    positions: Optional[dict] = None,
+    *,
+    status: str = "ok",
+    reason: Optional[str] = None,
+) -> dict:
+    """Decision-log budget fields for the paper positions sizing used.
+
+    LOG-ONLY: this serializes the snapshot sizing already fetched; it
+    never fetches positions and no decision path reads it back.
+
+    Shape:
+      - status "ok": the fetch succeeded and ``broker_positions`` is
+        a list (possibly empty). An empty list is therefore a
+        CONFIRMED empty account, not missing data. Each entry records
+        exactly symbol, quantity, and market_notional.
+      - status "unavailable": sizing requested positions but the
+        fetch failed or returned malformed data. ``broker_positions``
+        is None — never a fabricated empty list.
+      - status "not_requested": sizing never ran (for example a
+        regime-blocked day), so no positions call was made for this
+        snapshot. ``broker_positions`` is None.
+
+    The decision log lives under the gitignored local ``.cache/``
+    directory; this account snapshot is not a published artifact.
+    """
+    if status != "ok":
+        fields = {
+            "broker_positions_status": status,
+            "broker_positions": None,
+        }
+        if reason:
+            fields["broker_positions_reason"] = reason
+        return fields
+
+    if not isinstance(positions, dict):
+        return _broker_positions_budget_fields(
+            status="unavailable",
+            reason="positions fetch returned malformed data",
+        )
+
+    entries = []
+    for symbol in sorted(positions, key=str):
+        payload = positions[symbol]
+        if not isinstance(payload, dict):
+            return _broker_positions_budget_fields(
+                status="unavailable",
+                reason="positions fetch returned malformed data",
+            )
+        try:
+            quantity = float(payload["qty"])
+            market_notional = float(payload["notional"])
+        except (KeyError, TypeError, ValueError):
+            return _broker_positions_budget_fields(
+                status="unavailable",
+                reason="positions fetch returned malformed data",
+            )
+        if not (math.isfinite(quantity) and math.isfinite(market_notional)):
+            return _broker_positions_budget_fields(
+                status="unavailable",
+                reason="positions fetch returned malformed data",
+            )
+        entries.append({
+            "symbol": str(symbol),
+            "quantity": quantity,
+            "market_notional": round(market_notional, 2),
+        })
+    return {
+        "broker_positions_status": "ok",
+        "broker_positions": entries,
+    }
+
+
+def _broker_positions_not_requested_budget(reason: str) -> dict:
+    """Budget block for a run that stopped before sizing.
+
+    This records the not-requested distinction without making a
+    broker call on a blocked day.
+    """
+    return _broker_positions_budget_fields(
+        status="not_requested", reason=reason)
+
+
+def _paper_positions_snapshot_for_sizing(broker) -> tuple[dict, dict]:
+    """Fetch paper positions once for sizing and serialize that snapshot.
+
+    The returned positions dict is exactly the object sizing consumes.
+    Broker legs that can distinguish a failed fetch from a confirmed
+    empty account expose ``last_positions_status`` after the call;
+    the production Alpaca and fake legs do. This helper adds no
+    second fetch and does not alter the positions sizing receives.
+    """
+    positions = broker.paper.positions()
+    status = getattr(broker.paper, "last_positions_status", "ok")
+    reason = getattr(broker.paper, "last_positions_error", None)
+    if status not in {"ok", "unavailable"}:
+        status = "unavailable"
+        reason = "positions fetch status unavailable"
+    return positions, _broker_positions_budget_fields(
+        positions, status=status, reason=reason)
+
+
 def _reservation_price_for_order(order: dict, last_prices: dict, entry_prices: dict) -> tuple[Optional[float], Optional[str]]:
     """Price one open buy order's unfilled quantity for its budget
     reservation. The chain is deliberate — no price is ever invented:
@@ -2557,6 +2659,8 @@ def run_daily(
                 reason="guardian halted before any quote was requested"),
             "universe": _universe_block(
                 [], "guardian halted before screening; 0 stocks screened"),
+            "budget": _broker_positions_not_requested_budget(
+                "guardian halted before sizing; positions not requested"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2576,6 +2680,8 @@ def run_daily(
                 reason="market closed; no quote was requested"),
             "universe": _universe_block(
                 [], "market closed; 0 stocks screened"),
+            "budget": _broker_positions_not_requested_budget(
+                "market closed before sizing; positions not requested"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2598,6 +2704,9 @@ def run_daily(
                 [],
                 "regime check stopped the run before screening; "
                 "0 stocks screened (configured list recorded, none screened)"),
+            "budget": _broker_positions_not_requested_budget(
+                "regime check stopped the run before sizing; "
+                "positions not requested"),
             "orders": [],
         }
         _write_strategy_outputs(summary, cfg)
@@ -2911,6 +3020,9 @@ def run_daily(
                 universe,
                 "screened by dollar volume, price, and spread"),
             "breadth": breadth,
+            "budget": _broker_positions_not_requested_budget(
+                "breadth check stopped the run before sizing; "
+                "positions not requested"),
             "candidates": [_decision_report_item(item) for item in candidates],
             "decision_report": [_decision_report_item(item) for item in candidates],
             "decision_table": _decision_table(candidates, [], []),
@@ -2934,7 +3046,8 @@ def run_daily(
     live_equity = broker.live.equity() if _live_leg_enabled(broker) else None
     account_equity = paper_equity or live_equity or cfg.paper.starting_capital
     equity = _strategy_equity(cfg, account_equity)
-    paper_positions = broker.paper.positions()
+    paper_positions, broker_positions_fields = (
+        _paper_positions_snapshot_for_sizing(broker))
     live_positions = broker.live.positions() if _live_leg_enabled(broker) else {}
     strategy_symbols = _strategy_owned_symbols(state)
     existing_strategy_notional = _positions_notional(paper_positions, strategy_symbols)
@@ -3777,6 +3890,7 @@ def run_daily(
                 "sizing_equity": equity,
                 "max_deployed": round(max_deployed, 2),
                 "existing_notional": round(existing_strategy_notional, 2),
+                **broker_positions_fields,
                 "open_buy_reservations": round(reservation_total, 2),
                 "buy_reservations": reservation_detail,
                 "remaining_budget": round(remaining_budget, 2),
@@ -3828,6 +3942,7 @@ def run_daily(
             "sizing_equity": equity,
             "max_deployed": round(max_deployed, 2),
             "existing_notional": round(existing_strategy_notional, 2),
+            **broker_positions_fields,
             "open_buy_reservations": round(reservation_total, 2),
             "buy_reservations": reservation_detail,
             "remaining_budget": round(remaining_budget, 2),

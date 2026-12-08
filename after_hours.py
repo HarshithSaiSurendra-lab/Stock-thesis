@@ -17,6 +17,8 @@ from memory import TradeMemory
 from sector_map import sector_benchmark_for, sector_benchmarks_for
 from strategy_runner import (
     StrategyState,
+    _broker_positions_not_requested_budget,
+    _paper_positions_snapshot_for_sizing,
     _decision_rank,
     _decision_report_item,
     _fill_price,
@@ -134,6 +136,8 @@ def run_after_hours(
             "date": today,
             "status": "after_hours_disabled",
             "reason": "AFTER_HOURS_ENABLED is off",
+            "budget": _broker_positions_not_requested_budget(
+                "after-hours disabled before sizing; positions not requested"),
             "orders": [],
         }
         _write_after_hours_outputs(summary, cfg)
@@ -143,6 +147,9 @@ def run_after_hours(
             "date": today,
             "status": "after_hours_disabled",
             "reason": "real after-hours submissions require ALLOW_AFTER_HOURS=1",
+            "budget": _broker_positions_not_requested_budget(
+                "after-hours submissions disabled before sizing; "
+                "positions not requested"),
             "orders": [],
         }
         _write_after_hours_outputs(summary, cfg)
@@ -154,6 +161,8 @@ def run_after_hours(
             "date": today,
             "status": "halted",
             "reason": guardian.state.halt_reason,
+            "budget": _broker_positions_not_requested_budget(
+                "guardian halted before sizing; positions not requested"),
             "orders": [],
         }
         _write_after_hours_outputs(summary, cfg)
@@ -167,6 +176,9 @@ def run_after_hours(
             "session": "after_hours",
             "reason": regime.reason,
             "regime": regime.__dict__,
+            "budget": _broker_positions_not_requested_budget(
+                "regime check stopped the run before sizing; "
+                "positions not requested"),
             "orders": [],
         }
         _write_after_hours_outputs(summary, cfg)
@@ -373,7 +385,8 @@ def run_after_hours(
     account_equity = paper_equity or live_equity or cfg.paper.starting_capital
     base_equity = _strategy_equity(cfg, account_equity)
     after_hours_equity = base_equity * cfg.after_hours.position_scale
-    paper_positions = broker.paper.positions()
+    paper_positions, broker_positions_fields = (
+        _paper_positions_snapshot_for_sizing(broker))
     live_positions = broker.live.positions()
     strategy_symbols = _strategy_owned_symbols(state)
     existing_strategy_notional = _positions_notional(paper_positions, strategy_symbols)
@@ -540,6 +553,7 @@ def run_after_hours(
             "after_hours_sizing_equity": round(after_hours_equity, 2),
             "max_deployed": round(max_deployed, 2),
             "existing_notional": round(existing_strategy_notional, 2),
+            **broker_positions_fields,
             "remaining_budget": round(remaining_budget, 2),
         },
         "candidates": [_after_hours_candidate_report(item) for item in candidates],

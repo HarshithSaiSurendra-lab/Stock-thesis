@@ -152,6 +152,12 @@ class AlpacaLeg:
         self.cfg = cfg
         self.max_position_pct = max_position_pct
         self.state = state  # shared persisted dict, namespaced by mode below
+        # Fetch-status metadata for the most recent positions() call.
+        # positions() still returns {} on failure (existing sizing
+        # behavior); this distinguishes that from a confirmed empty
+        # account for decision-logging only.
+        self.last_positions_status = "not_requested"
+        self.last_positions_error = None
         self._key_state.setdefault("floor_tripped", False)
         self._key_state.setdefault("starting_capital", cfg.starting_capital)
 
@@ -225,7 +231,10 @@ class AlpacaLeg:
             return None
 
     def positions(self) -> dict:
+        self.last_positions_status = "unavailable"
+        self.last_positions_error = "positions fetch failed"
         if not self.cfg.enabled:
+            self.last_positions_error = f"{self.cfg.mode} leg disabled"
             return {}
         if not self.client:
             try:
@@ -237,6 +246,8 @@ class AlpacaLeg:
                         "avg_entry": float(p["avg_entry_price"]),
                         "unrealized_pl": float(p["unrealized_pl"]),
                     }
+                self.last_positions_status = "ok"
+                self.last_positions_error = None
                 return out
             except Exception as e:
                 log.error(f"[{self.cfg.mode}] REST positions fetch failed: {e}")
@@ -250,6 +261,8 @@ class AlpacaLeg:
                     "avg_entry": float(p.avg_entry_price),
                     "unrealized_pl": float(p.unrealized_pl),
                 }
+            self.last_positions_status = "ok"
+            self.last_positions_error = None
             return out
         except Exception as e:
             log.error(f"[{self.cfg.mode}] positions fetch failed: {e}")

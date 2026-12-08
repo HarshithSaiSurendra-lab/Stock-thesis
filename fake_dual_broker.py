@@ -415,6 +415,10 @@ class FakeLeg:
         self.data = data_client
         self.client = None  # no Alpaca client: universe falls back to seed list
         self.data_clock = None
+        # Mirror AlpacaLeg's fetch-status metadata for decision-logging:
+        # confirmed empty vs unavailable vs not requested.
+        self.last_positions_status = "not_requested"
+        self.last_positions_error = None
         # B17.5: enabled defaults to (mode == "paper") — the paper leg
         # trades, the live leg does not — unless the caller says
         # otherwise (a test-only live-enabled configuration).
@@ -443,8 +447,11 @@ class FakeLeg:
         return 0.0
 
     def positions(self) -> dict:
+        self.last_positions_status = "unavailable"
+        self.last_positions_error = "positions fetch failed"
         self._note("positions")
         if not self.enabled:
+            self.last_positions_error = f"{self.mode} leg disabled"
             return {}
         # Filled holdings ONLY, like the real Alpaca leg (GET
         # /v2/positions): an accepted-but-unfilled order is NOT a
@@ -479,6 +486,8 @@ class FakeLeg:
                 "avg_entry": price,
                 "unrealized_pl": 0.0,
             }
+        self.last_positions_status = "ok"
+        self.last_positions_error = None
         return out
 
     def open_orders(self) -> list[dict]:
