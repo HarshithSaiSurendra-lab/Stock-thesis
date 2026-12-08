@@ -1,0 +1,476 @@
+{
+  "check": "preview-selection-archive-check-v1",
+  "synthetic": true,
+  "trace_day": "2026-12-07",
+  "trace_day_note": "The existing synthetic pass-day fixture from preview-selection-replay-v1 (8 symbols A-H + SPY, regime passes, C/D tie, E already open), re-dated to the latest completed NYSE session. Bars are synthetic; no real data, no reserved data.",
+  "verdicts": {
+    "1_candidate_order_and_tie": {
+      "reproduced": true,
+      "produced_order": [
+        "F",
+        "A",
+        "E",
+        "G",
+        "D",
+        "C",
+        "B"
+      ],
+      "produced_scores": {
+        "F": 14.011,
+        "A": 13.705,
+        "E": 13.231,
+        "G": 13.127,
+        "D": 12.696,
+        "C": 12.696,
+        "B": 11.014
+      },
+      "expected_order": [
+        "F",
+        "A",
+        "E",
+        "G",
+        "D",
+        "C",
+        "B"
+      ],
+      "expected_scores": {
+        "F": 14.011,
+        "A": 13.705,
+        "E": 13.231,
+        "G": 13.127,
+        "D": 12.696,
+        "C": 12.696,
+        "B": 11.014
+      },
+      "tie_D_5th_C_6th": true,
+      "screened_order_matches": true,
+      "spread_component_values": {
+        "F": 0.8,
+        "A": 0.8,
+        "E": 0.8,
+        "G": 0.8,
+        "D": 0.8,
+        "C": 0.8,
+        "B": 0.8
+      },
+      "no_spread_order": [
+        "F",
+        "A",
+        "E",
+        "G",
+        "D",
+        "C",
+        "B"
+      ],
+      "no_spread_below_cutoff": [
+        "B"
+      ],
+      "spread_note": "The spread component is recovered from the decision log's quote_snapshot (bid/ask per symbol, 10 bps each, component 0.8 for every candidate). With the spread component removed the ORDER is unchanged (uniform 0.8 shift) and the D/C tie still holds \u2014 the ordering is robust to the spread component in this fixture \u2014 but B (11.014 - 0.8 = 10.214) falls below the 10.25 cutoff, so the cutoff is NOT robust to it."
+    },
+    "2_already_open_skip": {
+      "reproduced": true,
+      "produced": {
+        "stage": "sizing",
+        "reason": "already open"
+      },
+      "expected": {
+        "stage": "sizing",
+        "reason": "already open"
+      },
+      "state_open_entries_at_decision": [
+        "E"
+      ],
+      "state_file_unchanged_by_dry_run": true,
+      "note": "The preserved strategy_state.json IS the at-decision-time state, because the dry-run branch returns without state.save() (verified: identical SHA-256 before and after the preview). E is in open_entries with opened_at on Day 0, so the sizing loop's 'already open' skip is derivable from the preserved state alone. Caveat: this holds for a DRY-RUN preview (the daily preview). A live run saves state AFTER the run, so its file would be the post-run state, not the decision-time state."
+    },
+    "3_proposed_quantities": {
+      "reproduced": false,
+      "produced_quantities": [
+        [
+          "F",
+          "buy",
+          2
+        ],
+        [
+          "A",
+          "buy",
+          3
+        ],
+        [
+          "G",
+          "buy",
+          3
+        ],
+        [
+          "D",
+          "buy",
+          3
+        ]
+      ],
+      "expected_quantities": [
+        [
+          "F",
+          "buy",
+          2
+        ],
+        [
+          "A",
+          "buy",
+          3
+        ],
+        [
+          "G",
+          "buy",
+          3
+        ],
+        [
+          "D",
+          "buy",
+          3
+        ]
+      ],
+      "match_under_assumption": true,
+      "assumption": "The fresh replay assumed the broker held no positions in the selected symbols (F, A, G, D) and no open buy orders beyond the budget block's derived intermediates. That assumption is NOT in the archive: no broker_state.json is written by a dry run, and no decision-log block records the broker's positions as raw data.",
+      "why_load_bearing": "A broker position in a selected symbol would skip it at sizing ('untracked existing broker position') and change eligible_new_count, hence target_notional and every quantity. The budget block's existing_notional covers only strategy symbols (open_entries), so it says nothing about F/A/G/D as broker positions.",
+      "smallest_missing_input": "The broker's positions at decision time \u2014 symbol, qty, market notional \u2014 for every position held in the paper account at the 16:15 decision time.",
+      "proposed_recording_location": "The decision log's budget block: add a `broker_positions` list (symbol, qty, market notional) alongside existing_notional, recorded at decision time before the sizing loop. No new file, store, or job: the block already carries the budget; this adds the raw positions behind it. (Open buy orders are already covered: the budget block's open_buy_reservations / buy_reservations record them.)"
+    }
+  },
+  "assertions_passed": true,
+  "preview_expected": {
+    "ordered_candidates": [
+      {
+        "symbol": "F",
+        "decision_score": 14.011
+      },
+      {
+        "symbol": "A",
+        "decision_score": 13.705
+      },
+      {
+        "symbol": "E",
+        "decision_score": 13.231
+      },
+      {
+        "symbol": "G",
+        "decision_score": 13.127
+      },
+      {
+        "symbol": "D",
+        "decision_score": 12.696
+      },
+      {
+        "symbol": "C",
+        "decision_score": 12.696
+      },
+      {
+        "symbol": "B",
+        "decision_score": 11.014
+      }
+    ],
+    "selected": [
+      "F",
+      "A",
+      "E",
+      "G",
+      "D"
+    ],
+    "new_orders": [
+      {
+        "symbol": "F",
+        "side": "buy",
+        "qty": 2,
+        "order_type": "market",
+        "limit_price": null
+      },
+      {
+        "symbol": "A",
+        "side": "buy",
+        "qty": 3,
+        "order_type": "market",
+        "limit_price": null
+      },
+      {
+        "symbol": "G",
+        "side": "buy",
+        "qty": 3,
+        "order_type": "market",
+        "limit_price": null
+      },
+      {
+        "symbol": "D",
+        "side": "buy",
+        "qty": 3,
+        "order_type": "market",
+        "limit_price": null
+      }
+    ],
+    "skip_reasons": {
+      "H": {
+        "stage": "signal",
+        "reason": "momentum below minimum"
+      },
+      "E": {
+        "stage": "sizing",
+        "reason": "already open"
+      }
+    },
+    "screened_symbols": [
+      "F",
+      "A",
+      "G",
+      "B",
+      "H",
+      "E",
+      "D",
+      "C"
+    ]
+  },
+  "archive_inventory": {
+    "files": [
+      ".cache/decision_logs/2026-12-08_dry_run_20261208T054713Z.json",
+      ".cache/universe_snapshots/09ec9896b085.json",
+      "alerts.log",
+      "execution_journal.db",
+      "guardian_state.json",
+      "memory.db",
+      "strategy_state.json"
+    ],
+    "state_file_present": true,
+    "state_sha256_12": "b2a1c64fe31a",
+    "memory_db_counts": {
+      "decisions": 0,
+      "tax_lots": 0
+    },
+    "broker_state_present": false,
+    "bar_cache_dir_present": false,
+    "bar_cache_files": 0,
+    "receipts_dir_present": false,
+    "state_file_unchanged_by_dry_run": true,
+    "state_sha256_before": "b2a1c64fe31a",
+    "state_sha256_after": "b2a1c64fe31a"
+  },
+  "archive_inputs_used": {
+    "bars": "fixture bars.json (bar-cache stand-in; 12 symbols, 330 sessions each)",
+    "decision_log_allowed_fields": [
+      "budget",
+      "data_freshness",
+      "date",
+      "quote_snapshot",
+      "regime",
+      "status",
+      "universe_snapshot_path",
+      "universe_version"
+    ],
+    "decision_log_excluded_fields": [
+      "candidates",
+      "skipped",
+      "orders",
+      "selected",
+      "decision_report",
+      "decision_table",
+      "skip_summary",
+      "universe.screened_symbols"
+    ],
+    "state": "strategy_state.json as the preview left it (open_entries, submitted_today, trading_day)",
+    "not_used": [
+      "fixture quotes.json (live feed)",
+      "fixture broker_config.json (live broker account)",
+      "replay-v1 intermediate state",
+      "broker positions (not preserved anywhere)"
+    ]
+  },
+  "fresh_replay": {
+    "ordered_candidates": [
+      {
+        "symbol": "F",
+        "decision_score": 14.011
+      },
+      {
+        "symbol": "A",
+        "decision_score": 13.705
+      },
+      {
+        "symbol": "E",
+        "decision_score": 13.231
+      },
+      {
+        "symbol": "G",
+        "decision_score": 13.127
+      },
+      {
+        "symbol": "D",
+        "decision_score": 12.696
+      },
+      {
+        "symbol": "C",
+        "decision_score": 12.696
+      },
+      {
+        "symbol": "B",
+        "decision_score": 11.014
+      }
+    ],
+    "selected": [
+      "F",
+      "A",
+      "E",
+      "G",
+      "D"
+    ],
+    "new_orders": [
+      {
+        "symbol": "F",
+        "side": "buy",
+        "qty": 2,
+        "order_type": "market",
+        "limit_price": null
+      },
+      {
+        "symbol": "A",
+        "side": "buy",
+        "qty": 3,
+        "order_type": "market",
+        "limit_price": null
+      },
+      {
+        "symbol": "G",
+        "side": "buy",
+        "qty": 3,
+        "order_type": "market",
+        "limit_price": null
+      },
+      {
+        "symbol": "D",
+        "side": "buy",
+        "qty": 3,
+        "order_type": "market",
+        "limit_price": null
+      }
+    ],
+    "skip_reasons": {
+      "H": {
+        "stage": "signal",
+        "reason": "momentum below minimum"
+      },
+      "E": {
+        "stage": "sizing",
+        "reason": "already open"
+      }
+    },
+    "screened_order": [
+      "F",
+      "A",
+      "G",
+      "B",
+      "H",
+      "E",
+      "D",
+      "C"
+    ],
+    "sizing_inputs": {
+      "account_equity": {
+        "value": 100000.0,
+        "source": "decision log budget.account_equity"
+      },
+      "sizing_equity": {
+        "value": 2500.0,
+        "source": "min(strategy_capital=2500, account_equity)"
+      },
+      "existing_notional": {
+        "value": 0.0,
+        "source": "decision log budget.existing_notional (DERIVED intermediate, not raw)"
+      },
+      "open_buy_reservations": {
+        "value": 0.0,
+        "source": "decision log budget.open_buy_reservations (DERIVED intermediate, not raw)"
+      },
+      "max_deployed": {
+        "value": 2500.0,
+        "source": "equity * max_deployed_pct (config 1.00); log budget.max_deployed = 2500.0"
+      },
+      "remaining_budget": {
+        "value": 2500.0,
+        "source": "max_deployed - existing_notional; log budget.remaining_budget = 2500.0"
+      },
+      "paper_positions": {
+        "value": "ASSUMED EMPTY \u2014 not in the archive",
+        "source": "NO preserved record: no broker_state.json is written by a dry run, and no decision-log block records the broker's positions as raw data"
+      },
+      "max_position_pct": {
+        "value": 0.5,
+        "source": "config default"
+      },
+      "eligible_new_count": {
+        "value": 4,
+        "source": "selected symbols not in open_entries (state file) and not in paper_positions (ASSUMED empty)"
+      },
+      "target_notional": {
+        "value": 625.0,
+        "source": "remaining_budget / eligible_new_count"
+      }
+    },
+    "diag": {
+      "state_open_entries_at_decision": [
+        "E"
+      ],
+      "state_submitted_today_at_decision": [],
+      "regime_verified_from_cache": true,
+      "regime_checks": {
+        "above_sma_50": true,
+        "above_sma_200": true,
+        "sma_20_above_sma_50": true,
+        "positive_momentum": true,
+        "drawdown_ok": true,
+        "volatility_ok": true
+      },
+      "regime_frame_fresh": true,
+      "quote_snapshot_symbols": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G"
+      ],
+      "quote_snapshot_status": "ok",
+      "screened_order": [
+        "F",
+        "A",
+        "G",
+        "B",
+        "H",
+        "E",
+        "D",
+        "C"
+      ],
+      "screen_spread_unknown_fail_open": [
+        "H"
+      ],
+      "spread_component_values": {
+        "F": 0.8,
+        "A": 0.8,
+        "E": 0.8,
+        "G": 0.8,
+        "D": 0.8,
+        "C": 0.8,
+        "B": 0.8
+      },
+      "no_spread_order": [
+        "F",
+        "A",
+        "E",
+        "G",
+        "D",
+        "C",
+        "B"
+      ],
+      "no_spread_below_cutoff": [
+        "B"
+      ]
+    }
+  },
+  "new_logging_needed": true,
+  "recommended_action": "Before the next regime-pass day, record the broker's positions at decision time (symbol, qty, market notional) in the decision log's budget block as a `broker_positions` list, alongside existing_notional. That is the one missing input that blocks reproducing the proposed quantities from the archive alone. Do not change any logging without the user's go-ahead."
+}
