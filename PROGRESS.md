@@ -2689,3 +2689,7 @@ Sheet row 298; registry 64 lines.
 - Recommendation: stop after this example; extend only for a future separately registered point-in-time-universe design with official/licensed constituent history and stable identifiers.
 - No returns analysis, model training, purchases, or orders. Preview, Friday review, January gate, and trading permissions unchanged.
 - Sheet row 300; registry 66 lines.
+
+## 2026-12-09 — Historical-universe audit accepted and closed
+
+User accepted and closed the January 2, 2024 audit. Keep 133-name results labeled “fixed-universe replay.” Treat the S&P 500 example as separately sourced evidence of individual membership changes, not a verified full January 2 roster. No further reconstruction, purchase, or backtest for this workstream. Friday's operating review and January's gate stay unchanged.
