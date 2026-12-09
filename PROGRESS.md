@@ -2679,3 +2679,13 @@ Sheet row 298; registry 64 lines.
 - Milo reran the driver twice deterministically, read the note/JSON, inspected diffs/tests, and reran the full suite: **522 passed** (514 + 8).
 - Fake broker only; no paper/live order authorized or placed; no reserved data; no strategy/gate changes or tuning; Friday's review and January's gate unchanged.
 - Sheet row 299; registry 65 lines.
+
+## 2026-12-09 — Historical-universe audit, January 2, 2024 — COMPLETED
+
+- **Verdict: partially reproducible from accessible data.**
+- Original 133 seed list: no documented membership rule found; historical membership cannot be reconstructed; fixed-universe replay label stands.
+- Alternative tested separately: S&P 500 only, a large-cap index rather than the full U.S. market. Dec 18, 2023 additions/deletions establish boundary membership on Jan 2, 2024; WHR/ZION subsequently left effective Mar 18, 2024 (later record verification only). Identity should key on CIK/CUSIP, with ticker as a dated attribute (FB→META; PKI→RVTY).
+- Accessible historical list is ticker-based/manual and selected-changes evidence is incomplete: absence means membership unknown, not proof of non-membership. No accessible official dated full constituent snapshot with stable IDs was found.
+- Recommendation: stop after this example; extend only for a future separately registered point-in-time-universe design with official/licensed constituent history and stable identifiers.
+- No returns analysis, model training, purchases, or orders. Preview, Friday review, January gate, and trading permissions unchanged.
+- Sheet row 300; registry 66 lines.

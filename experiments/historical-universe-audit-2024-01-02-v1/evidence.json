@@ -1,0 +1,36 @@
+{
+  "audit": "historical-universe-audit-2024-01-02-v1",
+  "audit_date": "2024-01-02",
+  "verdict": "partially reproducible from accessible data",
+  "original_133_seed_list": {
+    "documented_membership_rule_found": false,
+    "historical_membership_reconstructible": false,
+    "label": "fixed-universe replay"
+  },
+  "alternative": {
+    "name": "S&P 500",
+    "scope_limit": "one large-cap index, not the full U.S. market and not the original 133-name universe",
+    "members_on_audit_date_examples": ["UBER", "JBL", "BLDR", "WHR", "ZION", "META", "RVTY"],
+    "not_members_on_audit_date_examples": ["SEE", "ALK", "SEDG"],
+    "subsequently_left_examples": [
+      {"ticker": "WHR", "deletion_effective": "2024-03-18"},
+      {"ticker": "ZION", "deletion_effective": "2024-03-18"}
+    ],
+    "identity_examples": [
+      {"company": "Meta Platforms", "cik": "1326801", "ticker_change": "FB -> META", "effective": "2022-06-09", "cusip_unchanged": true},
+      {"company": "Revvity", "cik": "31791", "ticker_change": "PKI -> RVTY", "effective": "2023-05-16", "cusip": "714046109"}
+    ]
+  },
+  "unknown_vs_not_member": "Absence from selected-changes evidence is membership unknown, not proof of non-membership.",
+  "recommendation": "Stop after this example; extend only for a future separately registered point-in-time-universe design with official/licensed constituent history and stable identifiers.",
+  "scope_compliance": {
+    "returns_analysis": false,
+    "model_training": false,
+    "purchases": false,
+    "orders": false,
+    "preview_changed": false,
+    "friday_review_changed": false,
+    "january_gate_changed": false,
+    "trading_permissions_changed": false
+  }
+}
