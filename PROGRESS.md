@@ -2693,3 +2693,10 @@ Sheet row 298; registry 64 lines.
 ## 2026-12-09 — Historical-universe audit accepted and closed
 
 User accepted and closed the January 2, 2024 audit. Keep 133-name results labeled “fixed-universe replay.” Treat the S&P 500 example as separately sourced evidence of individual membership changes, not a verified full January 2 roster. No further reconstruction, purchase, or backtest for this workstream. Friday's operating review and January's gate stay unchanged.
+
+## 2026-12-09 — Synthetic portfolio risk report + 10-Q novelty audit — COMPLETED
+
+- Portfolio risk: identical $100k/five-$20k/sector weights; correlation 0.10→0.80 raises estimated volatility 11.38%→19.28%. Hypothetical broad/sector shock losses kept separate. No sizing rule, veto, or broker call.
+- Filing novelty: return-blind decile-midpoint sample of 10 development-period 10-Qs, 30 claims — already public 16, materially updated 4, first found 7, unknown 3. “First found” is not proof of no earlier disclosure.
+- January handoff rehearsal and sell-study design remain queued, not started. Friday review, reserved windows, closed experiments, January gate, and order permissions unchanged.
+- Sheet rows 301–302; registry 68 lines.

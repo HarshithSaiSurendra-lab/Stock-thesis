@@ -1,0 +1,21 @@
+{
+  "sample": [
+    "CB",
+    "KMB",
+    "MDT",
+    "UPS",
+    "APD",
+    "AMT",
+    "HON",
+    "ORCL",
+    "ETN",
+    "AAPL"
+  ],
+  "claims": 30,
+  "counts": {
+    "already public": 16,
+    "first found in filing": 7,
+    "unknown": 3,
+    "materially updated": 4
+  }
+}
