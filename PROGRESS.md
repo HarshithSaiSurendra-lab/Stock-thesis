@@ -3967,3 +3967,11 @@ Sheet row 288; research registry 54 lines.
 - Halt distinction + fee-inclusive cash-only ledger test (ledger $697.903495 vs v3 $697.302, difference $0.601495, documented as an intentional approximation) on the research branch. Legacy + v2 preserved, untouched.
 
 Agentic-p0 suite **506 passed** (Milo re-ran it). Research suite 452 passed. Sheet row 289; research registry 55 lines.
+
+## 2026-12-10 — Pilot handoff preparation v1
+
+- Preparation/read-only only; submissions disabled and unscheduled.
+- Live-trend execution test target Dec 14–18; not H7, profitability proof, or January soak.
+- Freeze adapter, consume-once morning handoff, quote/positions/risk/kill rechecks, blocked=no order, timeout=no second submission, evidence ledger, protective-stop fake rehearsal, independent `ats-pilot-readback` proposed.
+- Proposed bounds: paper only, live disabled, one one-share entry/session, $1,000/entry and $2,500 total caps.
+- Tests: 15 passed. Explicit GO/NO-GO Fri Dec 11 by 5 p.m. ET; separate yes required to enable/schedule submissions. Sheet row 303; registry 82 lines.
