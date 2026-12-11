@@ -4,8 +4,9 @@ import json, sys, tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from datetime import datetime, timezone
-from test_pilot_handoff import make_env, freeze, write_preview
-from pilot_handoff import FreezeRefused, PilotStore, evidence_from_decision_log, freeze_from_preview
+from test_pilot_handoff import make_env, freeze, write_preview, _restart_handoff
+from pilot_handoff import (FreezeRefused, MorningHandoff, PilotStore,
+                           evidence_from_decision_log, freeze_from_preview)
 
 root = Path(__file__).resolve().parents[2]
 scenarios = []
@@ -66,6 +67,53 @@ with tempfile.TemporaryDirectory() as td:
     r = handoff.run("2026-12-14", None)
     scenarios.append({"scenario":"blocked_no_signal","outcome":r["outcome"],
       "submit_calls":broker._store.submit_calls})
+    # Delayed-fill trace: morning submits DAY limit and exits unfilled;
+    # the fill lands later; only the 16:35 read-back detects it.
+    from datetime import timedelta
+    broker, store, manager, handoff, clock = make_env(td/"delayed-fill")
+    d = freeze(store); r = handoff.run("2026-12-14", d.decision_id)
+    coid = r["client_order_id"]
+    still_open = handoff.monitor_open_order(
+        d.decision_id, coid, check_label="ats-pilot-readback-16:35")
+    broker._store.fill(coid, "fill-late-1", 1.0, 100.05)
+    clock["now"] = clock["now"] + timedelta(hours=7)  # 09:35 -> 16:35 ET
+    restarted = _restart_handoff(broker, store, manager, handoff.guardian, clock)
+    detected = restarted.monitor_open_order(
+        d.decision_id, coid, check_label="ats-pilot-readback-16:35")
+    again = restarted.monitor_open_order(
+        d.decision_id, coid, check_label="ats-pilot-readback-16:35")
+    scenarios.append({"scenario":"delayed_fill_trace_16h35_readback",
+      "morning_outcome":r["outcome"],
+      "before_fill":still_open["monitor_status"],
+      "after_fill":detected["monitor_status"],
+      "stop_confirmed":detected["stop_confirmed"],
+      "stop_qty":detected.get("stop_qty"),
+      "detection_latency_seconds":detected["detection_latency_seconds"],
+      "restart_second_monitor":again["monitor_status"],
+      "trail_attach_calls":len(broker._store.trail_calls),
+      "submit_calls":broker._store.submit_calls,
+      "live_submit_calls":broker._store.live_submit_calls})
+    # Ambiguous stop acknowledgment: attach returns a stop that never
+    # appears in lookup/open orders; monitor must not retry blindly.
+    broker, store, manager, handoff, clock = make_env(td/"ambiguous-stop")
+    d = freeze(store); r = handoff.run("2026-12-14", d.decision_id)
+    coid = r["client_order_id"]
+    broker._store.fill(coid, "fill-ambig-1", 1.0, 100.05)
+    attempts = []
+    def drop_attach(symbol, qty, trail_pct, client_order_id=None):
+        attempts.append(client_order_id)
+        return {"id": "ghost", "client_order_id": client_order_id,
+                "symbol": symbol, "trail_pct": trail_pct}
+    broker.paper.attach_trailing_stop = drop_attach
+    clock["now"] = clock["now"] + timedelta(hours=7)
+    first = handoff.monitor_open_order(d.decision_id, coid)
+    restarted = _restart_handoff(broker, store, manager, handoff.guardian, clock)
+    second = restarted.monitor_open_order(d.decision_id, coid)
+    scenarios.append({"scenario":"ambiguous_stop_ack_no_retry",
+      "first_monitor":first["monitor_status"],
+      "second_monitor_after_restart":second["monitor_status"],
+      "attach_attempts":len(attempts),
+      "stop_confirmed":second["stop_confirmed"]})
     for name, kwargs in [("positions_unavailable",{"positions_failure":"unavailable"}),
                          ("kill_switch",{"kill":True}),
                          ("guardian_cap",{"guardian_notional":50.0})]:
@@ -90,6 +138,6 @@ out = {"rehearsal":"pilot-handoff-rehearsal-v1","strategy":"live-trend",
  "label":"execution test only; not H7, not profitability proof, not January soak",
  "submissions_enabled":False,"scheduled":False,"scenarios":scenarios,
  "existing_read_only_evidence_dec7_9":existing,
- "assertions_passed": all(s["submit_calls"] <= 1 for s in scenarios) and len(existing)==3 and any(s["scenario"]=="freeze_adapter_synthetic_pass_day" and s["duplicate_refused"] for s in scenarios) and any(s["scenario"]=="protective_trailing_stop_fake_fill" and s["trail_attach_calls"]==1 and s["cancel_confirmed"] for s in scenarios)}
+ "assertions_passed": all(s["submit_calls"] <= 1 for s in scenarios if "submit_calls" in s) and len(existing)==3 and any(s["scenario"]=="freeze_adapter_synthetic_pass_day" and s["duplicate_refused"] for s in scenarios) and any(s["scenario"]=="protective_trailing_stop_fake_fill" and s["trail_attach_calls"]==1 and s["cancel_confirmed"] for s in scenarios) and any(s["scenario"]=="delayed_fill_trace_16h35_readback" and s["after_fill"]=="filled_stop_confirmed" and s["trail_attach_calls"]==1 and abs(s["detection_latency_seconds"]-25200) <= 120 for s in scenarios) and any(s["scenario"]=="ambiguous_stop_ack_no_retry" and s["attach_attempts"]==1 and s["second_monitor_after_restart"]=="filled_stop_unconfirmed" for s in scenarios)}
 Path(__file__).with_name("rehearsal.json").write_text(json.dumps(out,indent=2)+"\n")
 print(json.dumps(out,indent=2))

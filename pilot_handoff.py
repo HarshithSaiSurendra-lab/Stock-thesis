@@ -38,6 +38,21 @@ OUTCOMES = {"no_signal", "unsafe_to_submit", "submitted_unfilled",
 
 @dataclass(frozen=True)
 class PilotBounds:
+    """Pilot bounds.
+
+    ``max_pilot_notional`` ($2,500) is a CUMULATIVE cap on submitted
+    pilot buys: every submitted entry counts at its submission limit
+    price the moment it is submitted, whether it later fills or not.
+    A working (open) buy also counts toward outstanding exposure
+    while it is open, at the same submission price; a filled buy
+    counts toward outstanding exposure at its position notional; an
+    expired/cancelled unfilled buy releases outstanding exposure but
+    never releases cumulative submitted notional.  Outstanding
+    exposure at entry prices is therefore bounded by the same $2,500;
+    there is no separate market-value outstanding cap — market drift
+    can move a held position's notional above its entry price.
+    """
+
     start_session: str = "2026-12-14"
     end_session: str = "2026-12-18"
     max_new_entries_per_session: int = 1
@@ -138,6 +153,17 @@ class PilotStore:
               payload_json TEXT NOT NULL,
               updated_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS fill_monitor_checks (
+              id INTEGER PRIMARY KEY AUTOINCREMENT,
+              decision_id TEXT NOT NULL,
+              entry_client_order_id TEXT NOT NULL,
+              check_label TEXT NOT NULL,
+              monitor_status TEXT NOT NULL,
+              payload_json TEXT NOT NULL,
+              checked_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_fill_monitor_decision
+              ON fill_monitor_checks(decision_id, checked_at);
             """)
 
     def freeze(self, decision: FrozenDecision) -> FrozenDecision:
@@ -237,11 +263,35 @@ class PilotStore:
         return [json.loads(r[0]) for r in rows]
 
     def submitted_notional(self) -> float:
+        """Cumulative submitted pilot notional (the $2,500 cap base).
+
+        Sums the submission-price notional of every submitted entry,
+        filled or unfilled.  Fill-monitor rows are stored in a
+        separate table precisely so they never double-count here, and
+        an expired/cancelled unfilled entry stays counted: the cap is
+        cumulative, not outstanding exposure.
+        """
         total = 0.0
         for rec in self.evidence():
             if rec.get("outcome") in {"submitted_unfilled", "submitted_filled"}:
                 total += float(rec.get("submitted_notional") or 0.0)
         return total
+
+    def record_monitor_check(self, record: dict) -> dict:
+        with self.conn:
+            self.conn.execute(
+                "INSERT INTO fill_monitor_checks(decision_id,entry_client_order_id,"
+                "check_label,monitor_status,payload_json,checked_at) VALUES(?,?,?,?,?,?)",
+                (record["decision_id"], record["entry_client_order_id"],
+                 record["check_label"], record["monitor_status"],
+                 _canonical(record), record["checked_at"]))
+        return record
+
+    def monitor_checks(self, decision_id: str) -> list[dict]:
+        rows = self.conn.execute(
+            "SELECT payload_json FROM fill_monitor_checks WHERE decision_id=? ORDER BY id",
+            (decision_id,)).fetchall()
+        return [json.loads(r[0]) for r in rows]
 
     def submitted_entries(self, session_date: str) -> int:
         return sum(1 for r in self.evidence(session_date)
@@ -867,3 +917,169 @@ class MorningHandoff:
             broker_leg=self.broker, order_manager=self.manager,
             client_order_id=client_order_id,
             symbol=row["decision"]["symbol"]) | {"intent_after_reconcile": intent}
+
+    def outstanding_exposure(self, symbol: Optional[str] = None) -> dict:
+        """Outstanding pilot exposure from broker state (read-only).
+
+        Held positions at position notional plus the unfilled remainder
+        of open pilot buys at their limit price (filled_avg_price
+        fallback).  A working buy counts here while it is open; an
+        expired/cancelled unfilled buy drops out.  This is exposure,
+        not the cumulative cap: see PilotBounds.
+        """
+        positions = self.broker.positions() or {}
+        open_orders = self.broker.open_orders() or []
+        held = 0.0
+        for sym, payload in positions.items():
+            if symbol is None or sym == symbol:
+                held += float(payload.get("notional") or 0.0)
+        working = 0.0
+        for order in open_orders:
+            if symbol is not None and str(order.get("symbol")) != symbol:
+                continue
+            if str(order.get("side", "")).lower() != "buy":
+                continue
+            remaining = float(order.get("qty") or 0.0) - float(order.get("filled_qty") or 0.0)
+            if remaining <= 0:
+                continue
+            price = order.get("limit_price")
+            if price is None:
+                price = order.get("filled_avg_price")
+            working += remaining * float(price or 0.0)
+        return {"held_notional": held, "working_buy_notional": working,
+                "outstanding_notional": held + working}
+
+    def monitor_open_order(self, decision_id: str, entry_client_order_id: str,
+                           *, check_label: str = "ats-pilot-readback-16:35",
+                           now: Optional[datetime] = None) -> dict:
+        """Detect a delayed fill and confirm the protective stop.
+
+        This is the delayed-fill monitor, owned by the proposed
+        ``ats-pilot-readback`` job (16:35 ET, Dec 14-18).  It reuses
+        the existing lifecycle only: ``OrderManager.reconcile_open_intents``
+        adopts the broker's current order status by lookup, then
+        ``independent_broker_readback`` reads order/positions/open
+        orders, then ``attach_protective_stop`` attaches the stop for
+        the actual filled quantity.  It never submits an entry and
+        never re-submits anything.
+
+        The morning job exits when it submits; it does NOT watch the
+        order afterwards.  Detection latency is therefore the gap
+        between the morning submission (~09:35 ET) and this check
+        (16:35 ET): about 7h00m worst case for a fill just after
+        submission.  The 16:30 decision report and 17:30 heartbeat do
+        not detect fills (read-only report; heartbeat file only), so
+        16:35 is the only same-day detector in the current schedule.
+
+        Restart-safe: the broker/intent stores are persistent, the
+        reconcile is lookup-only, the stop id is deterministic, and a
+        second monitor call returns ``already_attached`` without a
+        second attach.  An ambiguous stop acknowledgment is recorded
+        ``filled_stop_unconfirmed`` and is never blindly retried: the
+        position stays unprotected-unconfirmed until a human resolves
+        it from the broker's own records.
+        """
+        checked = now or self.now_fn()
+        row = self.store.get(decision_id)
+        if row is None:
+            return {"decision_id": decision_id,
+                    "entry_client_order_id": entry_client_order_id,
+                    "check_label": check_label, "checked_at": _now_iso(checked),
+                    "monitor_status": "unknown_decision", "stop_confirmed": False,
+                    "detection_latency_seconds": None}
+        decision = row["decision"]
+        symbol = decision["symbol"]
+
+        submission_ts = None
+        for rec in self.store.evidence():
+            if rec.get("decision_id") == decision_id and rec.get("submission_timestamp"):
+                submission_ts = rec["submission_timestamp"]
+        latency = None
+        if submission_ts:
+            try:
+                submitted_at = _parse_ts(submission_ts)
+                latency = (checked.astimezone(timezone.utc) - submitted_at).total_seconds()
+            except FreezeRefused:
+                latency = None
+
+        # Adopt the broker's current status first (lookup-only, B16).
+        try:
+            adopted = self.manager.reconcile_open_intents(
+                lookup_fn=self.broker.get_by_client_order_id,
+                symbol=symbol, account="paper")
+        except Exception as exc:  # noqa: BLE001 - lookup failure is a monitor result
+            adopted = []
+            lookup_error = f"{type(exc).__name__}: {exc}"
+        else:
+            lookup_error = None
+        readback = independent_broker_readback(
+            broker_leg=self.broker, order_manager=self.manager,
+            client_order_id=entry_client_order_id, symbol=symbol)
+        broker_order = readback.get("broker_order") or {}
+        filled = float(broker_order.get("filled_qty") or 0.0)
+        held = float((readback.get("position") or {}).get("qty") or 0.0)
+        order_status = str(broker_order.get("status") or "").lower()
+        intent_status = readback.get("intent_status")
+        exposure = self.outstanding_exposure(symbol)
+        base = {"decision_id": decision_id,
+                "entry_client_order_id": entry_client_order_id,
+                "symbol": symbol, "check_label": check_label,
+                "checked_at": _now_iso(checked),
+                "detection_latency_seconds": latency,
+                "submission_timestamp": submission_ts,
+                "broker_status": order_status or None,
+                "intent_status": intent_status,
+                "filled_qty": filled, "held_qty": held,
+                "broker_order_id": broker_order.get("broker_order_id"),
+                "reconciled_intents": len(adopted),
+                "lookup_error": lookup_error,
+                "readback": readback,
+                "outstanding_exposure": exposure,
+                "stop_confirmed": False, "stop": None,
+                "submit_calls_observed": None}
+
+        if not broker_order and intent_status not in {"FILLED", "SUBMITTED",
+                                                      "PARTIALLY_FILLED", "DONE_FOR_DAY"}:
+            result = {**base, "monitor_status": "fill_unconfirmed",
+                      "reason": "broker lookup inconclusive; no stop attempted"}
+            return self.store.record_monitor_check(result)
+        if filled > 0:
+            if held <= 0:
+                result = {**base, "monitor_status": "filled_position_missing",
+                          "reason": "broker reports a fill but no held position; manual resolution required"}
+                return self.store.record_monitor_check(result)
+            attach = self.attach_protective_stop(decision_id, entry_client_order_id)
+            stop_coid = f"{entry_client_order_id}-trail"
+            qty = min(1.0, filled, held)
+            rb = self._protective_readback(stop_coid, symbol)
+            open_stop = rb["open_stop"]
+            confirmed = bool(
+                attach.get("status") == "attached_confirmed" and open_stop
+                and str(open_stop.get("symbol")) == symbol
+                and str(open_stop.get("side")).lower() == "sell"
+                and str(open_stop.get("order_type")).lower() == "trailing_stop"
+                and abs(float(open_stop.get("qty") or 0) - qty) <= 1e-9)
+            if confirmed:
+                result = {**base, "monitor_status": "filled_stop_confirmed",
+                          "stop_confirmed": True, "stop": open_stop,
+                          "stop_status": attach.get("status"),
+                          "stop_qty": qty}
+            else:
+                result = {**base, "monitor_status": "filled_stop_unconfirmed",
+                          "stop_confirmed": False, "stop": open_stop,
+                          "stop_status": attach.get("status"),
+                          "stop_qty": qty,
+                          "reason": "stop attach not confirmable by lookup + open orders; "
+                                    "do not retry blindly; position unprotected-unconfirmed"}
+            return self.store.record_monitor_check(result)
+        if order_status in {"expired", "cancelled", "canceled", "rejected"}:
+            result = {**base, "monitor_status": "expired_unfilled",
+                      "reason": f"DAY order ended {order_status} with no fill"}
+            return self.store.record_monitor_check(result)
+        if order_status in {"submitted", "partially_filled", "done_for_day"} or not order_status:
+            result = {**base, "monitor_status": "still_open_unfilled",
+                      "reason": "entry order still working, no fill yet; no stop (nothing held)"}
+            return self.store.record_monitor_check(result)
+        result = {**base, "monitor_status": "fill_unconfirmed",
+                  "reason": f"unrecognized broker status {order_status!r}; no stop attempted"}
+        return self.store.record_monitor_check(result)
