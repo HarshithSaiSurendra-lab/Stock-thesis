@@ -3975,3 +3975,12 @@ Agentic-p0 suite **506 passed** (Milo re-ran it). Research suite 452 passed. She
 - Freeze adapter, consume-once morning handoff, quote/positions/risk/kill rechecks, blocked=no order, timeout=no second submission, evidence ledger, protective-stop fake rehearsal, independent `ats-pilot-readback` proposed.
 - Proposed bounds: paper only, live disabled, one one-share entry/session, $1,000/entry and $2,500 total caps.
 - Tests: 15 passed. Explicit GO/NO-GO Fri Dec 11 by 5 p.m. ET; separate yes required to enable/schedule submissions. Sheet row 303; registry 82 lines.
+
+## 2026-12-10 — Pilot delayed-fill trace — COMPLETED (fake broker only)
+
+- DAY limit submitted 09:35, job ends unfilled; fill detected by proposed `ats-pilot-readback` 16:35 ET, worst-case latency 25,200s (~7h). Daily preview/decision report/heartbeat do not detect fills.
+- Protective stop confirmed only by deterministic `<entry>-trail` order-id lookup plus open-order quantity `min(1, filled, held)`. Restart returns already-attached; ambiguous acknowledgment stays `filled_stop_unconfirmed`, no blind retry.
+- $2,500 cap is cumulative submitted notional; working buys also count toward outstanding exposure while open; expired/cancelled unfilled buys release outstanding exposure but not cumulative notional. No separate market-value outstanding cap.
+- Monitoring owners: delayed fills `ats-pilot-readback` Dec 14–18 16:35 ET (proposed); post-Dec 18 `ats-pilot-closeout` Dec 21 09:35 ET (proposed). If Friday GO does not approve/schedule both, NO-GO for submissions; read-only continues. If no eligible Friday decision, "no Monday entry".
+- Simulated pass only. Unverified against Alpaca paper: 09:35 quote freshness/spread, DAY acceptance/fill timing, trailing stop accepted after close, DAY partial-fill expiry, real read-back latency. A 16:35-attached stop cannot protect the overnight gap.
+- Tests: 19 passed. Sheet row 304; registry 83 lines. Commit 0bf0eea, remote 06f5e9d, tree clean. Submissions disabled/unscheduled.
